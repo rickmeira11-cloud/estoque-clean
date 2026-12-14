@@ -9,6 +9,8 @@ import { createClient } from '@/lib/supabase/client'
 const AGENDA_URL = 'https://calendariopoiema.vercel.app/'
 const AGENDA_DIAS = 14
 const CULTOS_DIAS = 30
+const PRESENCA_DIAS = 45 // cobre o último domingo e os 4 anteriores
+const ESTAVEL_PCT = 5    // variação até ±5% conta como estável
 const DIAS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb']
 
 // Data local (toISOString mudaria o dia à noite no fuso do Brasil)
@@ -31,6 +33,12 @@ type ChurchData = {
   emMinisterio: number
   emGrupo: number
   distribuicao: { name: string; value: number }[]
+  possiveisLideres: Named[]
+  presenca: {
+    domingo: string | null; total: number; adultosCriancas: number
+    media: number | null; semanas: number; variacao: number | null
+    domingoPendente: string | null
+  }
 }
 
 async function loadEvents(churchId: string): Promise<EventItem[]> {
@@ -48,14 +56,14 @@ async function loadChurch(churchId: string): Promise<ChurchData> {
   const sb = createClient()
   const hoje = new Date()
   const results = await Promise.all([
-    sb.from('members').select('id, full_name, birth_date, submitted_at').eq('church_id', churchId).eq('is_active', true),
+    sb.from('members').select('id, full_name, birth_date, submitted_at, wants_to_host_group').eq('church_id', churchId).eq('is_active', true),
     sb.from('ministries').select('id, name').eq('church_id', churchId).eq('is_active', true),
     sb.from('ministry_members').select('ministry_id, member_id, role').eq('is_active', true),
     sb.from('small_groups').select('id, name').eq('church_id', churchId).eq('is_active', true),
     sb.from('small_group_members').select('small_group_id, member_id, role'),
     sb.from('event_types').select('id, name').eq('church_id', churchId),
     sb.from('events').select('id, name, event_date, event_type_id').eq('church_id', churchId).eq('is_active', true)
-      .gte('event_date', isoDay(addDays(hoje, -CULTOS_DIAS))).lt('event_date', isoDay(hoje)).order('event_date', { ascending: false }),
+      .gte('event_date', isoDay(addDays(hoje, -PRESENCA_DIAS))).lte('event_date', isoDay(hoje)).order('event_date', { ascending: false }),
   ])
   const failed = results.find(r => r.error)
   if (failed?.error) throw failed.error
@@ -65,6 +73,7 @@ async function loadChurch(churchId: string): Promise<ChurchData> {
   const cultoType = types.find(t => t.name.toLowerCase().includes('culto'))
   const cultos = cultoType ? past.filter(e => e.event_type_id === cultoType.id) : []
   let cultosSemPresenca: ChurchData['cultosSemPresenca'] = []
+  const presenca: ChurchData['presenca'] = { domingo: null, total: 0, adultosCriancas: 0, media: null, semanas: 0, variacao: null, domingoPendente: null }
   if (cultos.length) {
     const fields = await sb.from('event_type_fields').select('id').eq('event_type_id', cultoType.id).eq('field_type', 'number').eq('is_active', true)
     if (fields.error) throw fields.error
@@ -72,9 +81,36 @@ async function loadChurch(churchId: string): Promise<ChurchData> {
     if (fieldIds.length) {
       const values = await sb.from('event_field_values').select('event_id, field_id, value_number').in('event_id', cultos.map(c => c.id))
       if (values.error) throw values.error
-      const filled = new Set((values.data || []).filter((v: any) => v.value_number != null).map((v: any) => `${v.event_id}:${v.field_id}`))
-      cultosSemPresenca = cultos.filter(c => fieldIds.some(f => !filled.has(`${c.id}:${f}`)))
+      const filled = new Map<string, number>((values.data || []).filter((v: any) => v.value_number != null)
+        .map((v: any) => [`${v.event_id}:${v.field_id}`, Number(v.value_number)]))
+      const completo = (id: string) => fieldIds.every(f => filled.has(`${id}:${f}`))
+
+      const limite = isoDay(addDays(hoje, -CULTOS_DIAS))
+      cultosSemPresenca = cultos.filter(c => c.event_date >= limite && c.event_date < isoDay(hoje) && !completo(c.id))
         .map(c => ({ id: c.id, name: c.name, date: c.event_date }))
+
+      // Público por domingo: soma de todos os cultos do dia. Domingo com culto
+      // sem preenchimento fica de fora, para não parecer queda.
+      const porDomingo = new Map<string, any[]>()
+      for (const c of cultos) {
+        if (new Date(c.event_date + 'T12:00:00').getDay() !== 0) continue
+        porDomingo.set(c.event_date, [...(porDomingo.get(c.event_date) || []), c])
+      }
+      const domingos = [...porDomingo.keys()].sort().reverse()
+      const ok = domingos.filter(d => porDomingo.get(d)!.every(c => completo(c.id)))
+      const soma = (d: string) => porDomingo.get(d)!.reduce((t, c) => t + fieldIds.reduce((a, f) => a + filled.get(`${c.id}:${f}`)!, 0), 0)
+      const ultimo = ok[0]
+      if (ultimo) {
+        const anteriores = ok.slice(1, 5)
+        presenca.domingo = ultimo
+        presenca.total = soma(ultimo)
+        presenca.semanas = anteriores.length
+        if (anteriores.length) {
+          presenca.media = anteriores.reduce((t, d) => t + soma(d), 0) / anteriores.length
+          if (presenca.media > 0) presenca.variacao = (presenca.total - presenca.media) / presenca.media * 100
+        }
+      }
+      presenca.domingoPendente = domingos.find(d => d < isoDay(hoje) && (!ultimo || d > ultimo)) ?? null
     }
   }
 
@@ -88,6 +124,8 @@ async function loadChurch(churchId: string): Promise<ChurchData> {
 
   const comLider = new Set(minLinks.filter(l => l.role === 'lider').map(l => l.ministry_id))
   const comLiderGrupo = new Set(grpLinks.filter(l => l.role === 'leader').map(l => l.small_group_id))
+
+  const lideresDeGrupo = new Set(grpMembers.filter(l => l.role === 'leader').map(l => l.member_id))
 
   // Semana atual, de segunda a domingo (compara só mês e dia)
   const segunda = addDays(hoje, -((hoje.getDay() + 6) % 7))
@@ -105,6 +143,9 @@ async function loadChurch(churchId: string): Promise<ChurchData> {
     semVinculo: members.filter(m => !emMinisterio.has(m.id) && !emGrupo.has(m.id))
       .map(m => ({ id: m.id, name: m.full_name })).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')),
     cultosSemPresenca,
+    presenca,
+    possiveisLideres: members.filter(m => m.wants_to_host_group === 'Sim' && !lideresDeGrupo.has(m.id))
+      .map(m => ({ id: m.id, name: m.full_name })).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')),
     ministerios: ministries.length,
     grupos: groups.length,
     emMinisterio: emMinisterio.size,
@@ -134,12 +175,36 @@ function BigNumber({ label, value, sub, href, children }: { label: string; value
   )
 }
 
-function Pendencia({ label, items, href }: { label: string; items: string[]; href: string }) {
+function Presenca({ p }: { p: ChurchData['presenca'] }) {
+  const v = p.variacao
+  const trend = v == null ? null : Math.abs(v) <= ESTAVEL_PCT
+    ? { seta: '→', texto: 'estável', cor: 'var(--text-3)' }
+    : v > 0 ? { seta: '↑', texto: 'subindo', cor: 'var(--ok)' } : { seta: '↓', texto: 'caindo', cor: 'var(--empty)' }
+  return (
+    <div style={{ ...panel, borderTop: '3px solid var(--brand)' }}>
+      <Link href="/relatorios?area=igreja" style={{ textDecoration: 'none' }}>
+        <div style={{ fontSize: '11px', fontWeight: 600, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Presença nos cultos</div>
+        <div style={{ fontSize: '38px', fontWeight: 700, color: 'var(--text-1)', lineHeight: 1.2, fontFamily: 'var(--font-mono)' }}>{p.domingo ? p.total : '—'}</div>
+        <div style={muted}>{p.domingo ? `domingo ${brDay(p.domingo)} · adultos + crianças` : 'nenhum domingo preenchido'}</div>
+        {trend && v != null && (
+          <div style={{ fontSize: '12px', color: trend.cor, fontWeight: 600, marginTop: '4px' }}>
+            {trend.seta} {trend.texto} {v > 0 ? '+' : ''}{Math.round(v)}%
+            <span style={{ ...muted, fontWeight: 400 }}> vs média {Math.round(p.media!)} ({p.semanas} {p.semanas === 1 ? 'domingo' : 'domingos'})</span>
+          </div>
+        )}
+        {p.domingo && v == null && <div style={muted}>sem domingos anteriores para comparar</div>}
+        {p.domingoPendente && <div style={{ fontSize: '12px', color: 'var(--low)', marginTop: '4px' }}>Falta preencher {brDay(p.domingoPendente)}</div>}
+      </Link>
+    </div>
+  )
+}
+
+function Pendencia({ label, items, href, action = 'Resolver', tone = 'alerta' }: { label: string; items: string[]; href: string; action?: string; tone?: 'alerta' | 'oportunidade' }) {
   const n = items.length
   return (
     <details style={{ borderTop: '1px solid var(--border)' }}>
       <summary style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '10px 0', cursor: n ? 'pointer' : 'default', listStyle: 'none' }}>
-        <span style={{ minWidth: '34px', textAlign: 'center', padding: '2px 8px', borderRadius: '99px', fontSize: '12px', fontWeight: 700, background: n ? 'var(--low-dim)' : 'var(--ok-dim)', color: n ? 'var(--low)' : 'var(--ok)' }}>{n || '✓'}</span>
+        <span style={{ minWidth: '34px', textAlign: 'center', padding: '2px 8px', borderRadius: '99px', fontSize: '12px', fontWeight: 700, background: tone === 'oportunidade' ? 'var(--brand-dim)' : n ? 'var(--low-dim)' : 'var(--ok-dim)', color: tone === 'oportunidade' ? 'var(--brand-light)' : n ? 'var(--low)' : 'var(--ok)' }}>{n || (tone === 'alerta' ? '✓' : 0)}</span>
         <span style={{ fontSize: '13px', color: 'var(--text-1)', flex: 1 }}>{label}</span>
         {n > 0 && <span style={muted}>ver ▾</span>}
       </summary>
@@ -148,7 +213,7 @@ function Pendencia({ label, items, href }: { label: string; items: string[]; hre
           <ul style={{ ...muted, margin: '0 0 6px', padding: 0, listStyle: 'none', maxHeight: '160px', overflowY: 'auto', color: 'var(--text-2)' }}>
             {items.map((t, i) => <li key={i} style={{ padding: '2px 0' }}>{t}</li>)}
           </ul>
-          <Link href={href} style={link}>Resolver →</Link>
+          <Link href={href} style={link}>{action} →</Link>
         </div>
       )}
     </details>
@@ -205,6 +270,7 @@ export default function ChurchOverview({ churchId, isAdmin }: { churchId: string
       {!isAdmin ? <div style={{ marginBottom: '14px' }}>{agenda}</div> : !data ? (error ? null : skeleton) : (
         <>
           <div style={grid(220)}>
+            <Presenca p={data.presenca}/>
             <BigNumber label="Membros ativos" value={data.ativos} href="/membros"/>
             <BigNumber label="Novos no mês" value={data.novosMes} sub="cadastros recebidos neste mês" href="/membros"/>
             <BigNumber label="Aniversariantes da semana" value={data.aniversariantes.length} href="/relatorios?area=igreja">
@@ -227,6 +293,9 @@ export default function ChurchOverview({ churchId, isAdmin }: { churchId: string
 
           <div style={{ ...panel, marginBottom: '14px' }}>
             <div style={title}><span>Ministérios e grupos</span></div>
+            <div style={{ marginBottom: '14px' }}>
+              <Pendencia label="Possíveis novos líderes (querem anfitriar um 2ou+)" items={data.possiveisLideres.map(m => m.name)} href="/admin/grupos" action="Ver grupos" tone="oportunidade"/>
+            </div>
             <div style={{ ...grid(260), marginBottom: 0, gap: '24px' }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
                 {[
