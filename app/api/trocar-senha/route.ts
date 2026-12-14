@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import { NextRequest, NextResponse } from 'next/server'
+import { problemaSenha } from '@/lib/senha'
 
 const adminClient = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -9,17 +10,26 @@ const adminClient = createClient(
 
 export async function POST(request: NextRequest) {
   try {
-    const { novaSenha } = await request.json()
-    if (!novaSenha || novaSenha.length < 6) {
-      return NextResponse.json({ error: 'Senha deve ter pelo menos 6 caracteres' }, { status: 400 })
-    }
+    const { novaSenha, senhaAtual } = await request.json()
     const auth = request.headers.get('Authorization')
     if (!auth) return NextResponse.json({ error: 'Nao autenticado' }, { status: 401 })
     const token = auth.replace('Bearer ', '')
     const { data: { user }, error: userErr } = await adminClient.auth.getUser(token)
     if (userErr || !user) return NextResponse.json({ error: 'Sessao invalida' }, { status: 401 })
 
-    // Trocar senha via admin sem precisar da senha atual
+    const problema = problemaSenha(novaSenha)
+    if (problema) return NextResponse.json({ error: problema }, { status: 400 })
+
+    // A senha atual só é dispensada na troca obrigatória (primeiro acesso)
+    const { data: profile, error: profileErr } = await adminClient.from('profiles').select('must_change_password').eq('id', user.id).single()
+    if (profileErr) return NextResponse.json({ error: profileErr.message }, { status: 500 })
+    if (!profile.must_change_password) {
+      if (!senhaAtual) return NextResponse.json({ error: 'Informe a senha atual' }, { status: 400 })
+      const checker = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { auth: { autoRefreshToken: false, persistSession: false } })
+      const { error: senhaErr } = await checker.auth.signInWithPassword({ email: user.email!, password: senhaAtual })
+      if (senhaErr) return NextResponse.json({ error: 'Senha atual incorreta' }, { status: 403 })
+    }
+
     const { error: updateErr } = await adminClient.auth.admin.updateUserById(user.id, { password: novaSenha })
     if (updateErr) return NextResponse.json({ error: updateErr.message }, { status: 400 })
 

@@ -154,6 +154,12 @@ export function TopNav() {
                   Selecionar Igreja
                 </button>
               )}
+              <button onClick={() => { setUserOpen(false); window.location.href = '/trocar-senha' }} style={{width:'100%',padding:'10px 14px',background:'transparent',border:'none',borderBottom:'1px solid var(--border)',cursor:'pointer',textAlign:'left',display:'flex',alignItems:'center',gap:'8px',fontSize:'13px',color:'var(--text-2)'}}
+                onMouseEnter={e=>e.currentTarget.style.background='var(--bg-3)'}
+                onMouseLeave={e=>e.currentTarget.style.background='transparent'}>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+                Trocar senha
+              </button>
               {!subscribed && (
           <button onClick={requestPermission} style={{width:'100%',padding:'10px 16px',background:'transparent',border:'none',borderBottom:'1px solid var(--border)',cursor:'pointer',textAlign:'left',display:'flex',alignItems:'center',gap:'12px',color:'var(--brand-light)',transition:'background 0.1s'}}
             onMouseEnter={e=>e.currentTarget.style.background='var(--bg-3)'}
@@ -264,6 +270,10 @@ export function TopNav() {
             <span style={{fontSize:'14px'}}>Ativar notificações</span>
           </button>
         )}
+        <button onClick={() => { setMenuOpen(false); window.location.href = '/trocar-senha' }} style={{width:'100%',padding:'10px 16px',background:'transparent',border:'none',cursor:'pointer',textAlign:'left',display:'flex',alignItems:'center',gap:'12px',color:'var(--text-2)'}}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+          <span style={{fontSize:'14px'}}>Trocar senha</span>
+        </button>
         <button onClick={logout} style={{width:'100%',padding:'10px 16px',background:'transparent',border:'none',cursor:'pointer',textAlign:'left',display:'flex',alignItems:'center',gap:'12px',color:'var(--empty)',transition:'background 0.1s'}}
           onMouseEnter={e=>e.currentTarget.style.background='var(--bg-3)'}
           onMouseLeave={e=>e.currentTarget.style.background='transparent'}>
