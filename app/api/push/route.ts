@@ -12,7 +12,7 @@ export async function POST(req: NextRequest) {
   try {
     const { title, body, url, tag, userId } = await req.json()
     const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!)
-    let query = sb.from('push_subscriptions').select('subscription').eq('church_id', CHURCH_ID)
+    let query = sb.from('push_subscriptions').select('id, subscription').eq('church_id', CHURCH_ID)
     if (userId) query = query.eq('user_id', userId)
     const { data: subs } = await query
     if (!subs || subs.length === 0) return NextResponse.json({ ok: true, sent: 0 })
@@ -25,7 +25,9 @@ export async function POST(req: NextRequest) {
       catch (err: any) {
         failed++
         if (err.statusCode === 410 || err.statusCode === 404) {
-          await sb.from('push_subscriptions').delete().eq('subscription', s.subscription)
+          // Inscrição morta (app desinstalado ou permissão revogada): remove pelo id, pois filtrar pela coluna jsonb não funciona
+          const { error: delErr } = await sb.from('push_subscriptions').delete().eq('id', s.id)
+          if (delErr) console.error('Falha ao remover inscrição expirada:', delErr.message)
         }
       }
     }))
