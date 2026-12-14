@@ -191,7 +191,7 @@ export default function EstoquePage() {
         <SearchInput value={search} onChange={setSearch} placeholder="Buscar..." />
         <select value={filterStatus} onChange={e=>setFilterStatus(e.target.value)}><option value="all">Todos os status</option><option value="ok">OK</option><option value="low">Baixo</option><option value="empty">Zerado</option></select>
         <select value={filterCat} onChange={e=>setFilterCat(e.target.value)}><option value="all">Todas as categorias</option>{categories.map(c=><option key={c} value={c}>{c}</option>)}</select>
-        <select value={filterLoc} onChange={e=>setFilterLoc(e.target.value)}><option value="all">Todos os depósitos</option>{locations.map((l:any)=><option key={l.id} value={l.name}>{l.name}</option>)}</select>
+        <select value={filterLoc} onChange={e=>setFilterLoc(e.target.value)}><option value="all">Todos os depósitos</option>{locations.map((l:any)=><option key={l.id} value={l.id}>{l.name}</option>)}</select>
       </div>
       {loading?(<div style={{display:'flex',flexDirection:'column',gap:'8px'}}>{[1,2,3,4,5].map(i=><div key={i} className="skeleton" style={{height:'52px',borderRadius:'8px'}}/>)}</div>):(
         <Card className="ui-estoque">
@@ -213,7 +213,7 @@ export default function EstoquePage() {
 ))}</tr></thead>
             <tbody>
               {filtered.length===0?(<tr><td colSpan={7} style={{padding:'40px',textAlign:'center',color:'var(--text-3)',fontSize:'13px'}}>Nenhum produto encontrado</td></tr>):filtered.map(p=>{
-                const locId=filterLoc!=='all'?locations.find((l)=>l.name===filterLoc)?.id:null;const displayQty=locId?(locBalance[p.id+'|'+locId]||0):p.quantity;const sKey=displayQty===0?'empty':displayQty<=p.min_stock?'low':'ok';const {label,tone}=S[sKey]
+                const locId=filterLoc!=='all'?filterLoc:null;const displayQty=locId?(locBalance[p.id+'|'+locId]||0):p.quantity;const sKey=displayQty===0?'empty':displayQty<=p.min_stock?'low':'ok';const {label,tone}=S[sKey]
                 return (<tr key={p.id} style={{borderBottom:'1px solid var(--border)'}} onMouseEnter={e=>(e.currentTarget.style.background='var(--bg-3)')} onMouseLeave={e=>(e.currentTarget.style.background='transparent')}>
                   <td style={{padding:'12px 14px'}}><div style={{fontSize:'13px',fontWeight:'500'}}>{p.name}</div>{p.notes&&<div style={{fontSize:'11px',color:'var(--text-3)',marginTop:'2px'}}>{p.notes}</div>}</td>
                   <td style={{padding:'12px 14px',fontSize:'12px',color:'var(--text-2)'}}>{p.category||'—'}</td>
@@ -230,7 +230,7 @@ export default function EstoquePage() {
           {/* Cards mobile */}
           <div className="estoque-cards">
             {filtered.length===0?(<div style={{padding:'40px',textAlign:'center',color:'var(--text-3)',fontSize:'13px'}}>Nenhum produto encontrado</div>):filtered.map(p=>{
-              const locId=filterLoc!=='all'?locations.find((l)=>l.name===filterLoc)?.id:null
+              const locId=filterLoc!=='all'?filterLoc:null
               const displayQty=locId?(locBalance[p.id+'|'+locId]||0):p.quantity
               const sKey=displayQty===0?'empty':displayQty<=p.min_stock?'low':'ok'
               const {label,tone,color}=S[sKey]
