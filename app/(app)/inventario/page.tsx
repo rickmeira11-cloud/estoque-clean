@@ -72,7 +72,8 @@ export default function InventarioFisicoPage() {
       .select('id,name')
       .eq('church_id', profile!.church_id)
       .eq('barcode', scanBarcode.trim())
-      .single()
+      .eq('is_active', true)
+      .maybeSingle()
 
     if (!prod) {
       if (await confirmDialog({ title: 'Produto não encontrado', message: 'Nenhum produto com o código "' + scanBarcode + '".\nDeseja cadastrar agora?', confirmLabel: 'Cadastrar', danger: false })) {

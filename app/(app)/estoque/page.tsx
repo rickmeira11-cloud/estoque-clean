@@ -156,9 +156,9 @@ export default function EstoquePage() {
     if(error){
       let msg=error.message
       if(error.code==='23505'&&error.message.includes('products_church_barcode_unique')){
-        // Diz qual produto já usa o código (pode estar desativado e fora da lista)
-        const {data:other}=await sb.from('products').select('name,is_active').eq('church_id',profile.church_id).eq('barcode',payload.barcode!).maybeSingle()
-        msg='Já existe um produto com esse código de barras'+(other?': '+other.name+(other.is_active?'':' (desativado)'):'')+'.'
+        // Diz qual produto ativo já usa o código
+        const {data:other}=await sb.from('products').select('name').eq('church_id',profile.church_id).eq('barcode',payload.barcode!).eq('is_active',true).maybeSingle()
+        msg='Já existe um produto com esse código de barras'+(other?': '+other.name:'')+'.'
       }
       setFormError(msg);setSaving(false);return
     }
