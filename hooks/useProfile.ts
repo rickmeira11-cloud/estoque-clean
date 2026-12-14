@@ -28,6 +28,9 @@ export function useProfile() {
     try {
       const saved = (localStorage.getItem(THEME_KEY) as 'light' | 'dark') || 'light'
       setThemeState(saved)
+      // Reaplica o atributo: se o React recriar a página (erro de hidratação),
+      // o data-theme posto pelo script anti-flash se perde
+      document.documentElement.setAttribute('data-theme', saved)
     } catch {}
     load()
   }, [])

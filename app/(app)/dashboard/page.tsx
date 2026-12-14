@@ -307,7 +307,10 @@ export default function DashboardPage() {
     return { semNF, semValor, semLocal, total }
   }, [patItems])
 
-  const hora = new Date().getHours()
+  // Só no navegador: no HTML gerado no build, a data ficaria velha e causaria
+  // erro de hidratação (que apagava o data-theme e deixava a tela escura)
+  const [agora, setAgora] = useState<Date | null>(null)
+  useEffect(() => { setAgora(new Date()) }, [])
   const firstName = profile?.name?.split(' ')[0] || ''
   // Admin começa com a seção recolhida; quem só opera estoque já a vê aberta
   const showStock = stockOpen ?? !isAdmin
@@ -318,10 +321,10 @@ export default function DashboardPage() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '24px', flexWrap: 'wrap', gap: '12px' }}>
         <div>
           <h1 style={{ fontSize: '22px', fontWeight: '600', letterSpacing: '-0.02em' }}>
-            {hora < 12 ? 'Bom dia' : hora < 18 ? 'Boa tarde' : 'Boa noite'}{firstName ? `, ${firstName}` : ''}!
+            {!agora ? 'Olá' : agora.getHours() < 12 ? 'Bom dia' : agora.getHours() < 18 ? 'Boa tarde' : 'Boa noite'}{firstName ? `, ${firstName}` : ''}!
           </h1>
           <p style={{ fontSize: '13px', color: 'var(--text-3)', marginTop: '4px' }}>
-            {profile?.church?.name} · {new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}
+            {profile?.church?.name} {agora && `· ${agora.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}`}
           </p>
         </div>
       </div>
