@@ -4,7 +4,7 @@ import { usePathname, useSearchParams } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { useProfile } from '@/hooks/useProfile'
 import { CONFIG } from '@/lib/config'
-import { NAV_GROUPS, NAV_HOME, type NavItem } from '@/lib/nav'
+import { NAV_EXTRA, NAV_GROUPS, NAV_HOME, type NavItem } from '@/lib/nav'
 
 const OPEN_KEY = 'gestao_nav_open'
 
@@ -74,6 +74,7 @@ export function NavMenu({ onNavigate, collapsed = false, onExpand }: Props) {
   return (
     <nav aria-label="Navegação principal" style={{ padding: '8px 0' }}>
       {renderItem(NAV_HOME, false)}
+      {NAV_EXTRA.filter(visible).map(item => renderItem(item, false))}
       {NAV_GROUPS.map(group => {
         const items = group.items.filter(visible)
         if (items.length === 0) return null

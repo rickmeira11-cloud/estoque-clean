@@ -34,6 +34,11 @@ export const NAV_HOME: NavItem = {
   icon: 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6',
 }
 
+// Itens de primeiro nível ao lado do Dashboard, fora dos grupos
+export const NAV_EXTRA: NavItem[] = [
+  { href: 'https://calendariopoiema.vercel.app/', label: 'Calendário', icon: ICON.calendar, external: true, mainChurchOnly: true },
+]
+
 export const NAV_GROUPS: NavGroup[] = [
   { id: 'estoque', label: 'Estoque', icon: ICON.box, items: [
     { href: '/estoque',       label: 'Estoque',           icon: ICON.box },
@@ -60,6 +65,5 @@ export const NAV_GROUPS: NavGroup[] = [
     { href: '/relatorios?area=estoque', label: 'Estoque', icon: ICON.box },
     { href: '/relatorios?area=igreja',  label: 'Igreja',  icon: ICON.people, access: 'admin' },
     { href: '/relatorios?area=sistema', label: 'Sistema', icon: ICON.chart,  access: 'super_admin' },
-    { href: 'https://calendariopoiema.vercel.app/', label: 'Calendário', icon: ICON.calendar, external: true, mainChurchOnly: true },
   ] },
 ]
