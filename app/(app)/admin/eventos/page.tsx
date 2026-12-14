@@ -1,6 +1,12 @@
 'use client'
 import { confirmDialog } from '@/components/ConfirmDialog'
-import DataTable, { RowButton, Badge } from '@/components/DataTable'
+import Table from '@/components/ui/Table'
+import PageHeader from '@/components/ui/PageHeader'
+import Button from '@/components/ui/Button'
+import Card from '@/components/ui/Card'
+import Icon from '@/components/ui/Icon'
+import SearchInput from '@/components/ui/SearchInput'
+import StatusBadge, { ActiveBadge } from '@/components/ui/StatusBadge'
 import { useEffect, useState, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useProfile } from '@/hooks/useProfile'
@@ -15,13 +21,6 @@ type EventType = { id: string; name: string }
 type Event = { id: string; name: string; event_date: string | null; event_time: string | null; description: string | null; is_active: boolean; event_type_id: string | null; event_type?: EventType | null }
 type RegisteredMember = { id: string; full_name: string }
 type Attachment = { id: string; file_url: string; file_name: string; file_size: number | null; created_at: string }
-
-const INPUT_STYLE: React.CSSProperties = {
-  width: '100%', padding: '7px 10px', background: 'var(--bg-3)',
-  border: '1px solid var(--border)', borderRadius: '6px',
-  fontSize: '13px', color: 'var(--text-1)', boxSizing: 'border-box', outline: 'none',
-}
-const L: React.CSSProperties = { fontSize: '12px', color: 'var(--text-2)', display: 'block', marginBottom: '4px' }
 
 const blankForm = { name: '', date: '', time: '', event_type_id: '', desc: '' }
 
@@ -301,82 +300,73 @@ export default function EventosPage() {
   }
 
   return (
-    <div style={{ padding: '24px 20px', maxWidth: '900px', margin: '0 auto' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '24px', flexWrap: 'wrap', gap: '12px' }}>
-        <div>
-          <h1 style={{ fontSize: '22px', fontWeight: '600', letterSpacing: '-0.02em' }}>Eventos</h1>
-          <p style={{ fontSize: '13px', color: 'var(--text-3)', marginTop: '4px' }}>Gerencie os eventos para vincular movimentações</p>
-        </div>
-        {isAdmin && (
-          <button onClick={openNew} style={{ padding: '8px 18px', borderRadius: '6px', background: 'var(--brand)', color: '#fff', border: 'none', cursor: 'pointer', fontSize: '13px', fontWeight: '500' }}>
-            + Novo evento
-          </button>
-        )}
-      </div>
+    <div className="ui-page ui-page-wide">
+      <PageHeader title="Eventos" description="Gerencie os eventos para vincular movimentações"
+        action={isAdmin && <Button variant="primary" icon="add" onClick={openNew}>Novo evento</Button>} />
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '10px', marginBottom: '16px' }}>
-        <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Buscar por nome..." style={INPUT_STYLE} />
-        <select value={filterType} onChange={e => setFilterType(e.target.value)} style={INPUT_STYLE}>
+      <div className="ui-filters">
+        <SearchInput value={search} onChange={setSearch} placeholder="Buscar por nome..." />
+        <select value={filterType} onChange={e => setFilterType(e.target.value)} aria-label="Tipo de evento">
           <option value="">Todos os tipos</option>
           {eventTypes.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
         </select>
-        <input type="date" value={filterFrom} onChange={e => setFilterFrom(e.target.value)} style={INPUT_STYLE} title="De" />
-        <input type="date" value={filterTo} onChange={e => setFilterTo(e.target.value)} style={INPUT_STYLE} title="Até" />
+        <input type="date" value={filterFrom} onChange={e => setFilterFrom(e.target.value)} title="De" />
+        <input type="date" value={filterTo} onChange={e => setFilterTo(e.target.value)} title="Até" />
       </div>
 
       {showForm && (
-        <div ref={formRef} style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', padding: '20px', marginBottom: '20px' }}>
-          <h3 style={{ fontSize: '14px', fontWeight: '600', marginBottom: '16px' }}>{editId ? 'Editar evento' : 'Novo evento'}</h3>
-          {error && <div style={{ marginBottom: '12px', padding: '8px 12px', borderRadius: '6px', background: 'rgba(239,68,68,0.1)', color: 'var(--empty)', fontSize: '13px' }}>{error}</div>}
+        <Card ref={formRef} className="ui-form">
+          <h2 className="ui-section-title">{editId ? 'Editar evento' : 'Novo evento'}</h2>
+          {error && <div className="ui-alert ui-alert-danger" role="alert"><Icon name="error" />{error}</div>}
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px', marginBottom: '12px' }}>
+          <div className="ui-form-grid">
             <div>
-              <label style={L}>Nome *</label>
-              <input value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} placeholder="Ex: Culto Domingo, Retiro Jovens..." style={INPUT_STYLE} />
+              <label className="ui-label">Nome *</label>
+              <input value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} placeholder="Ex: Culto Domingo, Retiro Jovens..." />
             </div>
             <div>
-              <label style={L}>Data do evento</label>
-              <input type="date" value={form.date} onChange={e => setForm(f => ({ ...f, date: e.target.value }))} style={INPUT_STYLE} />
+              <label className="ui-label">Data do evento</label>
+              <input type="date" value={form.date} onChange={e => setForm(f => ({ ...f, date: e.target.value }))} />
             </div>
             <div>
-              <label style={L}>Horário</label>
-              <input type="time" value={form.time} onChange={e => setForm(f => ({ ...f, time: e.target.value }))} style={INPUT_STYLE} />
+              <label className="ui-label">Horário</label>
+              <input type="time" value={form.time} onChange={e => setForm(f => ({ ...f, time: e.target.value }))} />
             </div>
             <div>
-              <label style={L}>Tipo de evento</label>
-              <select value={form.event_type_id} onChange={e => handleTypeChange(e.target.value)} style={INPUT_STYLE}>
+              <label className="ui-label">Tipo de evento</label>
+              <select value={form.event_type_id} onChange={e => handleTypeChange(e.target.value)}>
                 <option value="">— Sem tipo —</option>
                 {eventTypes.map(et => <option key={et.id} value={et.id}>{et.name}</option>)}
               </select>
             </div>
             <div>
-              <label style={L}>Descrição</label>
-              <input value={form.desc} onChange={e => setForm(f => ({ ...f, desc: e.target.value }))} placeholder="Opcional" style={INPUT_STYLE} />
+              <label className="ui-label">Descrição</label>
+              <input value={form.desc} onChange={e => setForm(f => ({ ...f, desc: e.target.value }))} placeholder="Opcional" />
             </div>
           </div>
 
           {/* Campos personalizados do tipo */}
           {customFieldDefs.length > 0 && (
-            <div style={{ marginTop: '16px', paddingTop: '16px', borderTop: '1px solid var(--border)' }}>
-              <div style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-2)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '10px' }}>Campos do tipo</div>
+            <div className="ui-divider">
+              <div className="ui-sub-title" style={{ marginBottom: 'var(--space-3)' }}>Campos do tipo</div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                 {customFieldDefs.map(def => (
                   <div key={def.id}>
-                    <label style={L}>{def.label}{def.is_required ? ' *' : ''}</label>
+                    <label className="ui-label">{def.label}{def.is_required ? ' *' : ''}</label>
                     {def.field_type === 'number' && (
-                      <input type="number" value={customValues[def.id] ?? ''} onChange={e => setCustomValue(def.id, e.target.value)} style={INPUT_STYLE} />
+                      <input type="number" value={customValues[def.id] ?? ''} onChange={e => setCustomValue(def.id, e.target.value)} />
                     )}
                     {def.field_type === 'text' && (
-                      <input type="text" value={customValues[def.id] ?? ''} onChange={e => setCustomValue(def.id, e.target.value)} style={INPUT_STYLE} />
+                      <input type="text" value={customValues[def.id] ?? ''} onChange={e => setCustomValue(def.id, e.target.value)} />
                     )}
                     {def.field_type === 'textarea' && (
-                      <textarea value={customValues[def.id] ?? ''} onChange={e => setCustomValue(def.id, e.target.value)} rows={4} style={{ ...INPUT_STYLE, resize: 'vertical' }} />
+                      <textarea value={customValues[def.id] ?? ''} onChange={e => setCustomValue(def.id, e.target.value)} rows={4} style={{ resize: 'vertical' }} />
                     )}
                     {def.field_type === 'date' && (
-                      <input type="date" value={customValues[def.id] ?? ''} onChange={e => setCustomValue(def.id, e.target.value)} style={INPUT_STYLE} />
+                      <input type="date" value={customValues[def.id] ?? ''} onChange={e => setCustomValue(def.id, e.target.value)} />
                     )}
                     {def.field_type === 'boolean' && (
-                      <select value={customValues[def.id] ?? ''} onChange={e => setCustomValue(def.id, e.target.value)} style={INPUT_STYLE}>
+                      <select value={customValues[def.id] ?? ''} onChange={e => setCustomValue(def.id, e.target.value)}>
                         <option value="">— Não informado —</option>
                         <option value="true">Sim</option>
                         <option value="false">Não</option>
@@ -388,7 +378,7 @@ export default function EventosPage() {
                           value={memberSearch[def.id] ?? ''}
                           onChange={e => handleMemberSearch(def.id, e.target.value)}
                           placeholder="Buscar membro por nome..."
-                          style={INPUT_STYLE}
+                         
                         />
                         {(memberResults[def.id] || []).length > 0 && (
                           <div style={{ marginTop: '4px', border: '1px solid var(--border)', borderRadius: '6px', overflow: 'hidden' }}>
@@ -408,9 +398,9 @@ export default function EventosPage() {
                           {(customMembers[def.id] || []).map(mid => {
                             const m = memberOptions.find(o => o.id === mid)
                             return (
-                              <span key={mid} style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '3px 8px', borderRadius: '99px', background: 'var(--brand-dim)', color: 'var(--brand-light)', fontSize: '12px' }}>
+                              <span key={mid} className="ui-badge ui-badge-info">
                                 {m?.full_name || mid}
-                                <button onClick={() => removeMember(def.id, mid)} style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', padding: 0, lineHeight: 1 }}>✕</button>
+                                <button type="button" className="ui-chip-remove" aria-label={`Remover ${m?.full_name || mid}`} onClick={() => removeMember(def.id, mid)}><Icon name="close" size={12} /></button>
                               </span>
                             )
                           })}
@@ -425,8 +415,8 @@ export default function EventosPage() {
 
           {/* Anexos */}
           {editId && (
-            <div style={{ marginTop: '16px', paddingTop: '16px', borderTop: '1px solid var(--border)' }}>
-              <div style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-2)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '10px' }}>Anexos</div>
+            <div className="ui-divider">
+              <div className="ui-sub-title" style={{ marginBottom: 'var(--space-3)' }}>Anexos</div>
               <input ref={fileInputRef} type="file" accept="application/pdf,image/*" disabled={uploading}
                 onChange={e => { const f = e.target.files?.[0]; if (f) handleUpload(f) }}
                 style={{ fontSize: '13px', color: 'var(--text-2)', marginBottom: '10px' }} />
@@ -434,9 +424,9 @@ export default function EventosPage() {
               {attachments.length > 0 && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                   {attachments.map(att => (
-                    <div key={att.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '7px 10px', borderRadius: '6px', background: 'var(--bg-3)', border: '1px solid var(--border)' }}>
-                      <a href={att.file_url} target="_blank" rel="noreferrer" style={{ fontSize: '12px', color: 'var(--brand-light)', textDecoration: 'none', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{att.file_name}</a>
-                      <button onClick={() => removeAttachment(att)} style={{ padding: '3px 8px', borderRadius: '5px', background: 'transparent', border: '1px solid rgba(239,68,68,0.3)', color: 'var(--empty)', cursor: 'pointer', fontSize: '11px', flexShrink: 0 }}>Remover</button>
+                    <div key={att.id} className="ui-file-row">
+                      <a href={att.file_url} target="_blank" rel="noreferrer"><Icon name="file" size={14} />{att.file_name}</a>
+                      <Button size="sm" variant="danger" icon="delete" onClick={() => removeAttachment(att)}>Remover</Button>
                     </div>
                   ))}
                 </div>
@@ -444,15 +434,15 @@ export default function EventosPage() {
             </div>
           )}
 
-          <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end', marginTop: '18px' }}>
-            <button onClick={() => setShowForm(false)} disabled={saving} style={{ padding: '7px 14px', borderRadius: '6px', background: 'var(--bg-3)', color: 'var(--text-1)', border: '1px solid var(--border)', cursor: saving ? 'not-allowed' : 'pointer', fontSize: '13px' }}>Cancelar</button>
-            <button onClick={handleSave} disabled={saving} style={{ padding: '7px 14px', borderRadius: '6px', background: 'var(--brand)', color: '#fff', border: 'none', cursor: saving ? 'not-allowed' : 'pointer', fontSize: '13px', fontWeight: '500', opacity: saving ? 0.7 : 1 }}>{saving ? 'Salvando...' : 'Salvar'}</button>
+          <div className="ui-actions">
+            <Button onClick={() => setShowForm(false)} disabled={saving}>Cancelar</Button>
+            <Button variant="primary" onClick={handleSave} disabled={saving}>{saving ? 'Salvando...' : 'Salvar'}</Button>
           </div>
-        </div>
+        </Card>
       )}
 
       {flash && (
-        <div style={{ marginBottom: '16px', padding: '10px 16px', borderRadius: '8px', background: 'var(--ok-dim)', color: 'var(--ok)', fontSize: '13px', fontWeight: '500' }}>✓ {flash}</div>
+        <div className="ui-alert ui-alert-success" role="status"><Icon name="success" />{flash}</div>
       )}
 
       {loading ? (
@@ -460,23 +450,23 @@ export default function EventosPage() {
           {[1,2,3].map(i => <div key={i} style={{ height: '48px', background: 'var(--bg-3)', borderRadius: '8px', opacity: 0.6 }} />)}
         </div>
       ) : events.length === 0 ? (
-        <div style={{ textAlign: 'center', padding: '60px 0', color: 'var(--text-3)', fontSize: '14px' }}>📅 Nenhum evento cadastrado ainda.</div>
+        <Card className="ui-empty">Nenhum evento cadastrado ainda.</Card>
       ) : filteredEvents.length === 0 ? (
-        <div style={{ textAlign: 'center', padding: '60px 0', color: 'var(--text-3)', fontSize: '14px' }}>Nenhum evento encontrado para esse filtro.</div>
+        <Card className="ui-empty">Nenhum evento encontrado para esse filtro.</Card>
       ) : (
-        <DataTable
+        <Table
           rows={filteredEvents}
           rowKey={ev => ev.id}
           dimmed={ev => !ev.is_active}
           columns={[
             { header: 'Nome', kind: 'primary', sortValue: ev => ev.name, cell: ev => <>{ev.name}{ev.description && <div style={{ fontSize: '11px', fontWeight: 400, color: 'var(--text-3)' }}>{ev.description}</div>}</> },
             { header: 'Data', sortValue: ev => ev.event_date || '', cell: ev => ev.event_date ? new Date(ev.event_date + 'T12:00:00').toLocaleDateString('pt-BR') + (ev.event_time ? ` às ${ev.event_time.slice(0,5)}` : '') : '—' },
-            { header: 'Tipo', sortValue: ev => ev.event_type?.name || '', cell: ev => ev.event_type ? <Badge tone="brand">{ev.event_type.name}</Badge> : '—' },
-            { header: 'Status', align: 'center', cell: ev => <Badge tone={ev.is_active ? 'ok' : 'muted'}>{ev.is_active ? 'Ativo' : 'Inativo'}</Badge> },
+            { header: 'Tipo', sortValue: ev => ev.event_type?.name || '', cell: ev => ev.event_type ? <StatusBadge tone="info">{ev.event_type.name}</StatusBadge> : '—' },
+            { header: 'Status', align: 'center', cell: ev => <ActiveBadge active={ev.is_active} /> },
             ...(isAdmin ? [{ header: 'Ações', kind: 'actions' as const, cell: (ev: (typeof filteredEvents)[number]) => <>
-              <RowButton onClick={() => openEdit(ev)}>Editar</RowButton>
-              <RowButton tone={ev.is_active ? 'danger' : 'ok'} onClick={() => onToggle(ev)}>{ev.is_active ? 'Desativar' : 'Ativar'}</RowButton>
-              <RowButton tone="danger" onClick={() => onDelete(ev)} title="Excluir">✕</RowButton>
+              <Button size="sm" onClick={() => openEdit(ev)}>Editar</Button>
+              <Button size="sm" variant={ev.is_active ? 'danger' : 'secondary'} onClick={() => onToggle(ev)}>{ev.is_active ? 'Desativar' : 'Ativar'}</Button>
+              <Button size="sm" variant="danger" icon="delete" onClick={() => onDelete(ev)} title="Excluir" aria-label="Excluir" />
             </> }] : []),
           ]}
         />
