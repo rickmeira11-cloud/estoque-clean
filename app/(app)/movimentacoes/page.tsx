@@ -454,7 +454,7 @@ export default function MovimentacoesPage() {
 
                   {/* Fornecedor e Valor — apenas para entradas */}
                   {type === 'in' && (
-                    <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:'12px' }}>
+                    <div className="form-2col" style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:'12px' }}>
                       <div>
                         <label style={L}>Fornecedor <span style={{ fontWeight:'400' }}>(opcional)</span></label>
                         <input value={supplier} onChange={e => setSupplier(e.target.value)} placeholder="Ex: Atacadão, Dona Maria..."/>

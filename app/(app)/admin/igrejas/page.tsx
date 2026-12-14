@@ -132,7 +132,7 @@ export default function IgrejasPage() {
 
   return (
     <div style={{ maxWidth: '800px' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '24px', gap: '12px' }}>
+      <div className="page-head" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '24px', gap: '12px' }}>
         <div style={{ minWidth: 0 }}>
           <h1 style={{ fontSize: '22px', fontWeight: '600' }}>Igrejas</h1>
           <p style={{ fontSize: '13px', color: 'var(--text-3)', marginTop: '4px' }}>Organizações cadastradas no sistema</p>

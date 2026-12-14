@@ -171,7 +171,7 @@ export default function UsuariosPage() {
 
   return (
     <div style={{ maxWidth: '1100px' }}>
-      <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', marginBottom:'24px', gap:'12px' }}>
+      <div className="page-head" style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', marginBottom:'24px', gap:'12px' }}>
         <div><h1 style={{ fontSize:'22px', fontWeight:'600' }}>Usuarios</h1><p style={{ fontSize:'13px', color:'var(--text-3)', marginTop:'4px' }}>Gerencie acessos e vinculos com igrejas</p></div>
         <div style={{ display: 'flex', gap: '8px', flexShrink: 0 }}>
           <div style={{ display: 'flex', border: '1px solid var(--border)', borderRadius: '8px', overflow: 'hidden' }}>
@@ -264,7 +264,7 @@ export default function UsuariosPage() {
               </div>
               <div style={{ display:'flex', flexDirection:'column', gap:'8px' }}>
                 {userChurches.map((uc, idx) => (
-                  <div key={idx} style={{ display:'grid', gridTemplateColumns:'1fr 150px auto', gap:'8px', alignItems:'center', padding:'10px 12px', borderRadius:'8px', background:'var(--bg-3)', border:'1px solid var(--border)' }}>
+                  <div className="church-link-row" key={idx} style={{ display:'grid', gridTemplateColumns:'1fr 150px auto', gap:'8px', alignItems:'center', padding:'10px 12px', borderRadius:'8px', background:'var(--bg-3)', border:'1px solid var(--border)' }}>
                     <select value={uc.church_id} onChange={e => updateChurch(idx, 'church_id', e.target.value)}>{churches.map(c => <option key={c.id} value={c.id} disabled={userChurches.some((u,i) => i !== idx && u.church_id === c.id)}>{c.name}{c.city ? ' - ' + c.city : ''}</option>)}</select>
                     <select value={uc.role} onChange={e => updateChurch(idx, 'role', e.target.value)}>{Object.entries(ROLES).map(([k,v]) => <option key={k} value={k}>{v}</option>)}</select>
                     <button type="button" onClick={() => removeChurch(idx)} style={{ padding:'6px 10px', background:'transparent', border:'1px solid var(--border)', borderRadius:'6px', fontSize:'12px', color:'var(--empty)', cursor:'pointer' }}>x</button>

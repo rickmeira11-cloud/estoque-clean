@@ -155,3 +155,36 @@ select option { background: var(--bg-3); }
   .dashboard-period { gap: 4px !important; }
   .dashboard-period button { padding: 4px 10px !important; font-size: 11px !important; }
 }
+
+/* ── Ajustes de telas estreitas ───────────────────── */
+@media (max-width: 768px) {
+  /* Toda tabela rola dentro do próprio bloco, sem alargar a página */
+  .app-main div:has(> table) { overflow-x: auto !important; max-width: 100%; }
+  .app-main div:has(> div > table) { min-width: 0; }
+  .app-main [style*='display: grid'] > * { min-width: 0; }
+
+  /* Abaixo de 16px o iOS dá zoom ao focar o campo */
+  input, select, textarea { font-size: 16px !important; max-width: 100%; }
+
+  .page-head { flex-wrap: wrap; gap: 12px !important; }
+  .page-head > :first-child { flex: 1 1 100%; }
+
+  /* Linhas de lista: texto em cima, botões embaixo */
+  .list-row { flex-wrap: wrap !important; gap: 10px !important; }
+  .list-row > :first-child { flex: 1 1 100% !important; flex-wrap: wrap; }
+  .list-row > :last-child { flex-wrap: wrap; }
+
+  .split-view, .stack-mobile { grid-template-columns: minmax(0, 1fr) !important; }
+
+  .member-head { display: none !important; }
+  .member-row { display: flex !important; flex-wrap: wrap; column-gap: 10px !important; row-gap: 4px !important; }
+  .member-row > :first-child { flex: 1 1 calc(100% - 80px); }
+  .member-row > span { order: 1; white-space: normal !important; }
+}
+
+@media (max-width: 480px) {
+  .form-2col { grid-template-columns: minmax(0, 1fr) !important; }
+  .form-2col > * { grid-column: 1 / -1 !important; }
+  .church-link-row { grid-template-columns: minmax(0, 1fr) auto !important; }
+  .church-link-row > select:first-child { grid-column: 1 / -1; }
+}

@@ -459,7 +459,7 @@ export default function MembrosPage() {
       ) : (
         <div style={{ border: '1px solid var(--border)', borderRadius: 'var(--radius)', overflow: 'hidden' }}>
           {/* Header da tabela */}
-          <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr 1.5fr 90px', gap: '0', background: 'var(--bg-3)', borderBottom: '1px solid var(--border)', padding: '8px 14px', fontSize: '11px', fontWeight: '600', color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+          <div className="member-head" style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr 1.5fr 90px', gap: '0', background: 'var(--bg-3)', borderBottom: '1px solid var(--border)', padding: '8px 14px', fontSize: '11px', fontWeight: '600', color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
             <span>Nome</span>
             <span>Bairro</span>
             <span>Telefone</span>
@@ -468,7 +468,7 @@ export default function MembrosPage() {
           </div>
 
           {filtered.map((m, idx) => (
-            <div
+            <div className="member-row"
               key={m.id}
               onClick={() => { setSelected(m); setEditing(false); setSaveErr(null) }}
               style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr 1.5fr 90px', gap: '0', padding: '10px 14px', borderBottom: idx < filtered.length - 1 ? '1px solid var(--border)' : 'none', cursor: 'pointer', background: 'var(--bg-card)', alignItems: 'center', opacity: m.is_active ? 1 : 0.55, transition: 'background 0.1s' }}
@@ -528,7 +528,7 @@ export default function MembrosPage() {
               {!editing ? (
                 // Modo leitura
                 <>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0 20px' }}>
+                  <div className="form-2col" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0 20px' }}>
                     {[
                       ['Telefone', selected.phone],
                       ['Bairro', selected.neighborhood],
@@ -597,7 +597,7 @@ export default function MembrosPage() {
                 <>
                   {saveErr && <div style={{ marginBottom: '12px', padding: '8px 12px', borderRadius: 'var(--radius-sm)', background: 'var(--empty-dim)', color: 'var(--empty)', fontSize: '12px' }}>Erro: {saveErr}</div>}
 
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px 16px' }}>
+                  <div className="form-2col" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px 16px' }}>
                     <FormField label="Nome completo">
                       <input value={form.full_name} onChange={e => set('full_name', e.target.value)} style={INPUT_STYLE}
                         onFocus={e => e.target.style.borderColor = 'var(--brand)'} onBlur={e => e.target.style.borderColor = 'var(--border)'}/>
@@ -711,7 +711,7 @@ export default function MembrosPage() {
             <div style={{ padding: '16px 20px 20px', overflowY: 'auto', flex: 1 }}>
               {createErr && <div style={{ marginBottom: '12px', padding: '8px 12px', borderRadius: 'var(--radius-sm)', background: 'var(--empty-dim)', color: 'var(--empty)', fontSize: '12px' }}>Erro: {createErr}</div>}
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px 16px' }}>
+              <div className="form-2col" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px 16px' }}>
                 <FormField label="Nome completo">
                   <input value={createForm.full_name} onChange={e => setCreateField('full_name', e.target.value)} style={INPUT_STYLE}
                     onFocus={e => e.target.style.borderColor = 'var(--brand)'} onBlur={e => e.target.style.borderColor = 'var(--border)'}/>

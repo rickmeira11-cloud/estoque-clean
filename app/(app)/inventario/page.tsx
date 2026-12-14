@@ -316,7 +316,7 @@ export default function InventarioFisicoPage() {
       {showNew && (
         <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', padding: '20px', marginBottom: '20px' }}>
           <h3 style={{ fontSize: '14px', fontWeight: '600', marginBottom: '16px' }}>Novo inventário físico</h3>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' }}>
+          <div className="form-2col" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' }}>
             <div>
               <label style={L}>Nome *</label>
               <input value={newName} onChange={e => setNewName(e.target.value)} placeholder="Ex: Inventário Maio 2026"/>

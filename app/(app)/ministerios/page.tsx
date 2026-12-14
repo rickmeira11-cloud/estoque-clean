@@ -55,6 +55,13 @@ export default function MinisteriosAdminPage() {
   const [selectedMemberName, setSelectedMemberName] = useState('')
   const [showDropdown, setShowDropdown] = useState(false)
 
+  // Em tela estreita o painel fica abaixo da lista: rola até ele ao selecionar
+  useEffect(() => {
+    if (selected?.id && window.matchMedia('(max-width: 768px)').matches) {
+      document.getElementById('min-detalhe')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }
+  }, [selected?.id])
+
   useEffect(() => {
     if (profile?.church_id) {
       load()
@@ -236,7 +243,7 @@ export default function MinisteriosAdminPage() {
 
   return (
     <div style={{ maxWidth: '1100px' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
+      <div className="page-head" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
         <div>
           <h1 style={{ fontSize: '22px', fontWeight: '600' }}>Ministérios</h1>
           <p style={{ fontSize: '13px', color: 'var(--text-3)', marginTop: '4px' }}>Gerencie ministérios e seus membros</p>
@@ -304,7 +311,7 @@ export default function MinisteriosAdminPage() {
         </div>
       )}
 
-      <div style={{ display: viewMode === 'lista' ? 'none' : 'grid', gridTemplateColumns: selected ? '280px 1fr' : '1fr', gap: '16px' }}>
+      <div className="split-view" style={{ display: viewMode === 'lista' ? 'none' : 'grid', gridTemplateColumns: selected ? '280px 1fr' : '1fr', gap: '16px' }}>
         {/* Lista de ministérios */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
           {loading ? (
@@ -349,7 +356,7 @@ export default function MinisteriosAdminPage() {
 
         {/* Detalhe do ministério selecionado */}
         {selected && (
-          <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: '12px', overflow: 'hidden' }}>
+          <div id="min-detalhe" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: '12px', overflow: 'hidden' }}>
             <div style={{ height: '80px', background: selected.cover_image_url ? `url(${selected.cover_image_url}) center/cover` : 'linear-gradient(135deg, #1a1a2e 0%, #16213e 60%, #0f3460 100%)', display: 'flex', alignItems: 'flex-end', padding: '12px 16px', position: 'relative' }}>
               <div style={{ fontSize: '16px', fontWeight: '700', color: '#fff', textShadow: '0 1px 4px rgba(0,0,0,0.6)' }}>{selected.name}</div>
               <button onClick={() => setSelected(null)} style={{ position: 'absolute', top: '10px', right: '10px', width: '26px', height: '26px', borderRadius: '50%', background: 'rgba(0,0,0,0.4)', border: '1px solid rgba(255,255,255,0.15)', color: '#fff', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '12px' }}>✕</button>
@@ -415,7 +422,7 @@ export default function MinisteriosAdminPage() {
       {showMinForm && (
         <div ref={formRef} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.65)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 50, padding: '20px' }}
           onClick={e => e.target === e.currentTarget && setShowMinForm(false)}>
-          <div className="fade-up" style={{ background: 'var(--bg-2)', border: '1px solid var(--border-md)', borderRadius: '16px', padding: '28px', width: '100%', maxWidth: '440px' }}>
+          <div className="fade-up" style={{ background: 'var(--bg-2)', border: '1px solid var(--border-md)', borderRadius: '16px', padding: '28px', width: '100%', maxWidth: '440px', maxHeight: '90vh', overflowY: 'auto' }}>
             <h2 style={{ fontSize: '16px', fontWeight: '600', marginBottom: '20px' }}>{editMinId ? 'Editar' : 'Novo'} ministério</h2>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
               <div><label style={L}>Nome *</label><input ref={firstRef} value={minForm.name} onChange={e => setMinForm(f => ({ ...f, name: e.target.value }))} placeholder="Ex: Ministério de Louvor"/></div>
