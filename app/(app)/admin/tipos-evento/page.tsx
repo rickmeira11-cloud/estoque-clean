@@ -1,4 +1,5 @@
 'use client'
+import { confirmDialog } from '@/components/ConfirmDialog'
 import DataTable, { RowButton, Badge, type Column } from '@/components/DataTable'
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
@@ -75,13 +76,14 @@ export default function TiposEventoPage() {
   }
 
   async function onDelete(et: EventType): Promise<string | null> {
-    if (!confirm(`Excluir tipo "${et.name}"? Eventos vinculados perderão o tipo.`)) return null
+    if (!(await confirmDialog({ title: 'Excluir tipo de evento', message: `Excluir tipo "${et.name}"? Eventos vinculados perderão o tipo.`, confirmLabel: 'Excluir' }))) return null
     await createClient().from('event_types').delete().eq('id', et.id)
     await load()
     return 'Tipo excluído!'
   }
 
   async function onToggle(et: EventType) {
+    if (et.is_active && !(await confirmDialog({ title: 'Desativar tipo de evento', message: `Desativar o tipo "${et.name}"?`, confirmLabel: 'Desativar' }))) return
     await createClient().from('event_types').update({ is_active: !et.is_active }).eq('id', et.id)
     await load()
   }
@@ -137,6 +139,7 @@ export default function TiposEventoPage() {
   }
 
   async function toggleFieldActive(f: TypeField) {
+    if (f.is_active && !(await confirmDialog({ title: 'Desativar campo', message: 'Desativar este campo do tipo de evento?', confirmLabel: 'Desativar' }))) return
     await createClient().from('event_type_fields').update({ is_active: !f.is_active }).eq('id', f.id)
     await load()
   }

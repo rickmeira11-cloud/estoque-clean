@@ -1,4 +1,5 @@
 'use client'
+import { confirmDialog } from '@/components/ConfirmDialog'
 import { RowButton, Badge } from '@/components/DataTable'
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
@@ -44,6 +45,7 @@ export default function DepositosPage() {
   }
 
   async function onToggle(loc: Location) {
+    if (loc.is_active && !(await confirmDialog({ title: 'Desativar depósito', message: `Desativar o depósito "${loc.name}"?`, confirmLabel: 'Desativar' }))) return
     await createClient().from('locations').update({ is_active: !loc.is_active }).eq('id', loc.id)
     await load()
   }

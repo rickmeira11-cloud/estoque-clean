@@ -1,4 +1,5 @@
 'use client'
+import { confirmDialog } from '@/components/ConfirmDialog'
 import DataTable, { RowButton, Badge, type Column } from '@/components/DataTable'
 import { useEffect, useState, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
@@ -118,6 +119,7 @@ export default function GruposPage() {
   }
 
   async function onToggle(g: SmallGroup) {
+    if (g.is_active && !(await confirmDialog({ title: 'Desativar grupo', message: `Desativar o grupo "${g.name}"?`, confirmLabel: 'Desativar' }))) return
     await createClient().from('small_groups').update({ is_active: !g.is_active, updated_at: new Date().toISOString() }).eq('id', g.id)
     await load()
   }
@@ -167,7 +169,7 @@ export default function GruposPage() {
   }
 
   async function removeMem(memId: string) {
-    if (!confirm('Remover este membro do grupo?')) return
+    if (!(await confirmDialog({ title: 'Remover do grupo', message: 'Remover este membro do grupo?', confirmLabel: 'Remover' }))) return
     await createClient().from('small_group_members').delete().eq('id', memId)
     await load()
     showFlash('Membro removido.')

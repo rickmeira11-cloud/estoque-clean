@@ -1,5 +1,6 @@
 ﻿// @ts-nocheck
 'use client'
+import { confirmDialog } from '@/components/ConfirmDialog'
 import DataTable, { RowButton, Badge } from '@/components/DataTable'
 import { useEffect, useState, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
@@ -125,6 +126,7 @@ export default function IgrejasPage() {
   }
 
   async function toggleActive(c) {
+    if (c.is_active && !(await confirmDialog({ title: 'Desativar igreja', message: `Desativar a igreja "${c.name}"?`, confirmLabel: 'Desativar' }))) return
     await createClient().from('churches').update({ is_active: !c.is_active }).eq('id', c.id)
     await load()
   }

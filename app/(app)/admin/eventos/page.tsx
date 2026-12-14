@@ -1,4 +1,5 @@
 'use client'
+import { confirmDialog } from '@/components/ConfirmDialog'
 import DataTable, { RowButton, Badge } from '@/components/DataTable'
 import { useEffect, useState, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
@@ -260,13 +261,14 @@ export default function EventosPage() {
   }
 
   async function onDelete(ev: Event) {
-    if (!confirm(`Excluir "${ev.name}"?`)) return
+    if (!(await confirmDialog({ title: 'Excluir evento', message: `Excluir "${ev.name}"?`, confirmLabel: 'Excluir' }))) return
     await createClient().from('events').delete().eq('id', ev.id)
     await load()
     showFlash('Evento excluído!')
   }
 
   async function onToggle(ev: Event) {
+    if (ev.is_active && !(await confirmDialog({ title: 'Desativar evento', message: `Desativar "${ev.name}"?`, confirmLabel: 'Desativar' }))) return
     await createClient().from('events').update({ is_active: !ev.is_active }).eq('id', ev.id)
     await load()
   }
@@ -293,7 +295,7 @@ export default function EventosPage() {
   }
 
   async function removeAttachment(att: Attachment) {
-    if (!confirm(`Remover anexo "${att.file_name}"?`)) return
+    if (!(await confirmDialog({ title: 'Remover anexo', message: `Remover anexo "${att.file_name}"?`, confirmLabel: 'Remover' }))) return
     await createClient().from('event_attachments').delete().eq('id', att.id)
     setAttachments(a => a.filter(x => x.id !== att.id))
   }

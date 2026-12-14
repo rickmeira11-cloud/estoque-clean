@@ -1,4 +1,5 @@
 'use client'
+import { confirmDialog } from '@/components/ConfirmDialog'
 import DataTable, { RowButton, Badge } from '@/components/DataTable'
 import { useEffect, useState, useRef } from 'react'
 import { useRouter } from 'next/navigation'
@@ -114,7 +115,7 @@ export default function InventarioFisicoPage() {
       .single()
 
     if (!prod) {
-      if (confirm('Produto com código "' + scanBarcode + '" não encontrado.\nDeseja cadastrar este produto agora?')) {
+      if (await confirmDialog({ title: 'Produto não encontrado', message: 'Nenhum produto com o código "' + scanBarcode + '".\nDeseja cadastrar agora?', confirmLabel: 'Cadastrar', danger: false })) {
         router.push('/estoque?barcode=' + encodeURIComponent(scanBarcode))
       } else {
         setScanError2('Produto não encontrado: ' + scanBarcode)
@@ -223,7 +224,7 @@ export default function InventarioFisicoPage() {
   async function closeInventory() {
     if (!selected) return
     const uncounted = items.filter(i => i.counted_qty === null).length
-    if (uncounted > 0 && !confirm(`${uncounted} item(s) não contado(s). Deseja fechar mesmo assim? Itens não contados serão ignorados.`)) return
+    if (uncounted > 0 && !(await confirmDialog({ title: 'Fechar inventário', message: `${uncounted} item(s) não contado(s). Deseja fechar mesmo assim? Itens não contados serão ignorados.`, confirmLabel: 'Fechar mesmo assim' }))) return
 
     setSaving(true); setError(null)
     const sb = createClient()

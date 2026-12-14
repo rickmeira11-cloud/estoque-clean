@@ -1,4 +1,5 @@
 'use client'
+import { confirmDialog } from '@/components/ConfirmDialog'
 import { useEffect, useState, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useProfile } from '@/hooks/useProfile'
@@ -29,7 +30,7 @@ export default function EstoquePage() {
   const [saving,setSaving]=useState(false)
   const formRef  = useRef(null)
   const firstRef = useRef(null)
-  function handleClose(){if(formsDiffer(form,formSnapshot)&&!confirm('Existem alterações não salvas. Deseja fechar sem salvar?'))return;setShowModal(false);setEditItem(null);setForm(blank)}
+  async function handleClose(){if(formsDiffer(form,formSnapshot)&&!(await confirmDialog({title:'Alterações não salvas',message:'Deseja fechar sem salvar?',confirmLabel:'Fechar sem salvar'})))return;setShowModal(false);setEditItem(null);setForm(blank)}
   const [formError,setFormError]=useState<string|null>(null)
   useEffect(()=>{
     if(!profile?.church_id)return
@@ -149,7 +150,7 @@ export default function EstoquePage() {
     if(!data||data.length===0){setFormError('Nenhum dado retornado — verifique RLS no Supabase.');setSaving(false);return}
     setShowModal(false);setSaving(false);load()
   }
-  async function deactivate(id:string){await createClient().from('products').update({is_active:false}).eq('id',id);load()}
+  async function deactivate(id:string){if(!(await confirmDialog({title:'Desativar item',message:'Desativar este item do estoque?',confirmLabel:'Desativar'})))return;await createClient().from('products').update({is_active:false}).eq('id',id);load()}
   const filtered=products.filter(p=>{const s=getStatus(p);const ms=!search||p.name.toLowerCase().includes(search.toLowerCase())||(p.category||'').toLowerCase().includes(search.toLowerCase());return ms&&(filterStatus==='all'||s===filterStatus)&&(filterCat==='all'||p.category===filterCat)&&(filterLoc==='all'||productsByLoc[filterLoc]?.has(p.id))}).sort((a,b)=>{
   const dir=sortDir==='asc'?1:-1
   if(sortCol==='name') return a.name.localeCompare(b.name)*dir

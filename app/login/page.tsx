@@ -37,7 +37,7 @@ export default function LoginPage() {
       alignItems: 'center',
       justifyContent: 'center',
       padding: '20px',
-      fontFamily: "'Helvetica Neue', Helvetica, Arial, system-ui, sans-serif",
+      fontFamily: 'var(--font-sans)',
     }}>
 
       {/* Decoração de fundo */}
@@ -127,7 +127,7 @@ export default function LoginPage() {
                   borderRadius: '10px', fontSize: '14px', color: 'var(--text-1)',
                   outline: 'none', boxSizing: 'border-box',
                   transition: 'border-color 0.2s, box-shadow 0.2s',
-                  fontFamily: "'Helvetica Neue', Helvetica, Arial, system-ui, sans-serif",
+                  fontFamily: 'var(--font-sans)',
                 }}
                 onFocus={e => { e.target.style.borderColor = 'var(--brand)'; e.target.style.boxShadow = '0 0 0 3px var(--brand-dim)' }}
                 onBlur={e => { e.target.style.borderColor = 'var(--border)'; e.target.style.boxShadow = 'none' }}
@@ -156,7 +156,7 @@ export default function LoginPage() {
                   borderRadius: '10px', fontSize: '14px', color: 'var(--text-1)',
                   outline: 'none', boxSizing: 'border-box',
                   transition: 'border-color 0.2s, box-shadow 0.2s',
-                  fontFamily: "'Helvetica Neue', Helvetica, Arial, system-ui, sans-serif",
+                  fontFamily: 'var(--font-sans)',
                 }}
                 onFocus={e => { e.target.style.borderColor = 'var(--brand)'; e.target.style.boxShadow = '0 0 0 3px var(--brand-dim)' }}
                 onBlur={e => { e.target.style.borderColor = 'var(--border)'; e.target.style.boxShadow = 'none' }}
@@ -175,7 +175,7 @@ export default function LoginPage() {
               letterSpacing: '0.02em',
               boxShadow: loading ? 'none' : '0 4px 16px rgba(99,102,241,0.3)',
               transition: 'all 0.2s',
-              fontFamily: "'Helvetica Neue', Helvetica, Arial, system-ui, sans-serif",
+              fontFamily: 'var(--font-sans)',
             }}
             onMouseEnter={e => { if (!loading) { (e.target as HTMLButtonElement).style.transform = 'translateY(-1px)'; (e.target as HTMLButtonElement).style.boxShadow = '0 6px 20px rgba(99,102,241,0.4)' }}}
             onMouseLeave={e => { (e.target as HTMLButtonElement).style.transform = 'translateY(0)'; (e.target as HTMLButtonElement).style.boxShadow = loading ? 'none' : '0 4px 16px rgba(99,102,241,0.3)' }}
@@ -203,7 +203,7 @@ export default function LoginPage() {
             borderRadius: '10px', fontSize: '14px', color: 'var(--text-2)',
             cursor: loading ? 'not-allowed' : 'pointer',
             display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px',
-            fontFamily: "'Helvetica Neue', Helvetica, Arial, system-ui, sans-serif",
+            fontFamily: 'var(--font-sans)',
             transition: 'all 0.2s',
           }}
           onMouseEnter={e => { if (!loading) (e.currentTarget.style.borderColor = 'var(--border-hi)') }}

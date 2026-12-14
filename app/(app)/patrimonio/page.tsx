@@ -1,4 +1,5 @@
 'use client'
+import { confirmDialog } from '@/components/ConfirmDialog'
 import DataTable, { RowButton } from '@/components/DataTable'
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
@@ -952,10 +953,10 @@ export default function PatrimonioPage() {
                     <span style={{ fontSize: '13px', color: 'var(--low)', fontWeight: '600' }}>Aplicando {bulkProgress.done}/{bulkProgress.total}...</span>
                   ) : (
                     <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-                      <button onClick={() => { if (confirm('Aprovar as ' + selectedIds.size + ' propostas selecionadas?')) aprovarEmLote(pendingChanges.filter(p => selectedIds.has(p.id))) }} disabled={selectedIds.size === 0} style={{ padding: '6px 12px', borderRadius: 'var(--radius-sm)', background: selectedIds.size === 0 ? 'var(--bg-3)' : 'var(--brand)', color: selectedIds.size === 0 ? 'var(--text-3)' : '#fff', border: 'none', cursor: selectedIds.size === 0 ? 'default' : 'pointer', fontSize: '12px', fontWeight: '500' }}>Aprovar selecionadas</button>
-                      <button onClick={() => { if (confirm('Rejeitar as ' + selectedIds.size + ' propostas selecionadas?')) rejeitarEmLote(pendingChanges.filter(p => selectedIds.has(p.id))) }} disabled={selectedIds.size === 0} style={{ padding: '6px 12px', borderRadius: 'var(--radius-sm)', background: 'transparent', border: '1px solid var(--border)', color: selectedIds.size === 0 ? 'var(--text-3)' : 'var(--text-2)', cursor: selectedIds.size === 0 ? 'default' : 'pointer', fontSize: '12px' }}>Rejeitar selecionadas</button>
-                      <button onClick={() => { if (confirm('Aprovar TODAS as ' + pendingChanges.length + ' propostas pendentes?')) aprovarEmLote(pendingChanges) }} style={{ padding: '6px 12px', borderRadius: 'var(--radius-sm)', background: 'var(--ok-dim)', color: 'var(--ok)', border: '1px solid var(--ok)', cursor: 'pointer', fontSize: '12px', fontWeight: '600' }}>Aprovar todas</button>
-                      <button onClick={() => { if (confirm('Rejeitar TODAS as ' + pendingChanges.length + ' propostas pendentes?')) rejeitarEmLote(pendingChanges) }} style={{ padding: '6px 12px', borderRadius: 'var(--radius-sm)', background: 'var(--empty-dim)', color: 'var(--empty)', border: '1px solid var(--empty)', cursor: 'pointer', fontSize: '12px', fontWeight: '600' }}>Rejeitar todas</button>
+                      <button onClick={async () => { if (await confirmDialog({ title: 'Aprovar propostas', message: 'Aprovar as ' + selectedIds.size + ' propostas selecionadas?', confirmLabel: 'Aprovar', danger: false })) aprovarEmLote(pendingChanges.filter(p => selectedIds.has(p.id))) }} disabled={selectedIds.size === 0} style={{ padding: '6px 12px', borderRadius: 'var(--radius-sm)', background: selectedIds.size === 0 ? 'var(--bg-3)' : 'var(--brand)', color: selectedIds.size === 0 ? 'var(--text-3)' : '#fff', border: 'none', cursor: selectedIds.size === 0 ? 'default' : 'pointer', fontSize: '12px', fontWeight: '500' }}>Aprovar selecionadas</button>
+                      <button onClick={async () => { if (await confirmDialog({ title: 'Rejeitar propostas', message: 'Rejeitar as ' + selectedIds.size + ' propostas selecionadas?', confirmLabel: 'Rejeitar' })) rejeitarEmLote(pendingChanges.filter(p => selectedIds.has(p.id))) }} disabled={selectedIds.size === 0} style={{ padding: '6px 12px', borderRadius: 'var(--radius-sm)', background: 'transparent', border: '1px solid var(--border)', color: selectedIds.size === 0 ? 'var(--text-3)' : 'var(--text-2)', cursor: selectedIds.size === 0 ? 'default' : 'pointer', fontSize: '12px' }}>Rejeitar selecionadas</button>
+                      <button onClick={async () => { if (await confirmDialog({ title: 'Aprovar propostas', message: 'Aprovar TODAS as ' + pendingChanges.length + ' propostas pendentes?', confirmLabel: 'Aprovar', danger: false })) aprovarEmLote(pendingChanges) }} style={{ padding: '6px 12px', borderRadius: 'var(--radius-sm)', background: 'var(--ok-dim)', color: 'var(--ok)', border: '1px solid var(--ok)', cursor: 'pointer', fontSize: '12px', fontWeight: '600' }}>Aprovar todas</button>
+                      <button onClick={async () => { if (await confirmDialog({ title: 'Rejeitar propostas', message: 'Rejeitar TODAS as ' + pendingChanges.length + ' propostas pendentes?', confirmLabel: 'Rejeitar' })) rejeitarEmLote(pendingChanges) }} style={{ padding: '6px 12px', borderRadius: 'var(--radius-sm)', background: 'var(--empty-dim)', color: 'var(--empty)', border: '1px solid var(--empty)', cursor: 'pointer', fontSize: '12px', fontWeight: '600' }}>Rejeitar todas</button>
                     </div>
                   )}
                 </div>
@@ -1044,7 +1045,7 @@ function PatrimonioDetalhe({ item, ministries, onBack, onEdit, isAdmin, profile 
 
   // Excluir = inativar (nunca delete físico) + registrar no audit_log
   async function excluirBem() {
-    if (!confirm('Excluir "' + item.name + '" do patrimônio?')) return
+    if (!(await confirmDialog({ title: 'Excluir do patrimônio', message: 'Excluir "' + item.name + '" do patrimônio?', confirmLabel: 'Excluir' }))) return
     const sb = createClient()
     await sb.from('patrimonio').update({ is_active: false }).eq('id', item.id)
     try { await sb.from('audit_log').insert({ church_id: profile.church_id, user_id: profile.id, action: 'deactivate_patrimonio', entity: 'patrimonio', description: 'Inativou ' + item.name + ' do patrimônio' }) } catch (_) {}

@@ -115,7 +115,7 @@ export default function MinisteriosPublicPage() {
   )
 
   return (
-    <div style={{ minHeight: '100vh', background: 'var(--bg)', color: 'var(--text-1)', fontFamily: 'system-ui, sans-serif' }}>
+    <div style={{ minHeight: '100vh', background: 'var(--bg)', color: 'var(--text-1)', fontFamily: 'var(--font-sans)' }}>
       {/* Header público */}
       <div style={{ borderBottom: '1px solid var(--border)', background: 'var(--bg-card)', backdropFilter: 'blur(20px)', position: 'sticky', top: 0, zIndex: 40 }}>
         <div style={{ maxWidth: '1000px', margin: '0 auto', padding: '0 20px', height: '56px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px' }}>

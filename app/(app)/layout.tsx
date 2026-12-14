@@ -1,5 +1,6 @@
 ﻿'use client'
 import { TopNav } from '@/components/TopNav'
+import { ConfirmHost } from '@/components/ConfirmDialog'
 import { ScrollToTop } from '@/components/ScrollToTop'
 import { useProfile } from '@/hooks/useProfile'
 import { useRouter, usePathname } from 'next/navigation'
@@ -28,6 +29,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         </div>
       </main>
       <ScrollToTop />
+      <ConfirmHost />
     </div>
   )
 }

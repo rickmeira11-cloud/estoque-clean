@@ -1,5 +1,6 @@
 // @ts-nocheck
 'use client'
+import { confirmDialog } from '@/components/ConfirmDialog'
 import DataTable, { RowButton, Badge } from '@/components/DataTable'
 import { useEffect, useState, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
@@ -61,7 +62,7 @@ export default function UsuariosPage() {
   }
 
   async function handleReject(userId) {
-    if (!confirm('Rejeitar este cadastro? O usuário será excluído permanentemente.')) return
+    if (!(await confirmDialog({ title: 'Rejeitar cadastro', message: 'Rejeitar este cadastro? O usuário será excluído permanentemente.', confirmLabel: 'Rejeitar e excluir' }))) return
     await createClient().auth.admin.deleteUser(userId).catch(() => null)
     await createClient().from('profiles').delete().eq('id', userId)
     await loadPendentes()
@@ -140,6 +141,7 @@ export default function UsuariosPage() {
   }
 
   async function toggleActive(u) {
+    if (u.is_active && !(await confirmDialog({ title: 'Desativar usuário', message: `Desativar o acesso de "${u.name}"?`, confirmLabel: 'Desativar' }))) return
     await createClient().from('profiles').update({ is_active: !u.is_active }).eq('id', u.id); await loadAll()
   }
 

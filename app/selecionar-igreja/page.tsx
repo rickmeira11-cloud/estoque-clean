@@ -68,7 +68,7 @@ export default function SelecionarIgrejaPage() {
       minHeight:'100vh',
       background:'radial-gradient(ellipse at 60% 0%, var(--brand-dim) 0%, transparent 60%), var(--bg)',
       display:'flex', alignItems:'center', justifyContent:'center', padding:'20px',
-      fontFamily:"'Helvetica Neue', Helvetica, Arial, system-ui, sans-serif",
+      fontFamily:'var(--font-sans)',
     }}>
       <div style={{ width:'100%', maxWidth:'440px' }}>
         <div style={{ textAlign:'center', marginBottom:'32px' }}>

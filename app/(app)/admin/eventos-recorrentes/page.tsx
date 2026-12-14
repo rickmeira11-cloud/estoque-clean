@@ -1,4 +1,5 @@
 'use client'
+import { confirmDialog } from '@/components/ConfirmDialog'
 import DataTable, { RowButton, Badge } from '@/components/DataTable'
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
@@ -74,12 +75,13 @@ export default function EventosRecorrentesPage() {
   }
 
   async function toggle(r: Rule) {
+    if (r.is_active && !(await confirmDialog({ title: 'Desativar regra', message: `Desativar a regra "${r.name}"?`, confirmLabel: 'Desativar' }))) return
     await createClient().from('recurring_events').update({ is_active: !r.is_active }).eq('id', r.id)
     await load()
   }
 
   async function remove(r: Rule) {
-    if (!confirm('Excluir a regra "' + r.name + '"?')) return
+    if (!(await confirmDialog({ title: 'Excluir regra', message: 'Excluir a regra "' + r.name + '"?', confirmLabel: 'Excluir' }))) return
     await createClient().from('recurring_events').delete().eq('id', r.id)
     setSuccess('Regra excluída!'); setTimeout(() => setSuccess(''), 3000)
     await load()

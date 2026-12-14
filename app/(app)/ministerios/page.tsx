@@ -1,4 +1,5 @@
 'use client'
+import { confirmDialog } from '@/components/ConfirmDialog'
 import DataTable, { RowButton, Badge } from '@/components/DataTable'
 import { useEffect, useState, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
@@ -112,6 +113,7 @@ export default function MinisteriosAdminPage() {
   }
 
   async function toggleMinActive(m: Ministry) {
+    if (m.is_active && !(await confirmDialog({ title: 'Desativar ministério', message: `Desativar o ministério "${m.name}"?`, confirmLabel: 'Desativar' }))) return
     await createClient().from('ministries').update({ is_active: !m.is_active }).eq('id', m.id)
     await load()
   }
@@ -201,7 +203,7 @@ export default function MinisteriosAdminPage() {
   }
 
   async function removeMem(id: string) {
-    if (!confirm('Remover este membro do ministério?')) return
+    if (!(await confirmDialog({ title: 'Remover do ministério', message: 'Remover este membro do ministério?', confirmLabel: 'Remover' }))) return
     await createClient().from('ministry_members').update({ is_active: false }).eq('id', id)
     await load()
     flash('Membro removido.')

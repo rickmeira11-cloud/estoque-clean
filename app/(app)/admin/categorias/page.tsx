@@ -1,4 +1,5 @@
 'use client'
+import { confirmDialog } from '@/components/ConfirmDialog'
 import { RowButton } from '@/components/DataTable'
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
@@ -64,7 +65,7 @@ export default function CategoriasPage() {
   }
 
   async function onDelete(cat: Category): Promise<string | null> {
-    if (!confirm(`Excluir categoria "${cat.name}"? Os produtos com esta categoria não serão afetados.`)) return null
+    if (!(await confirmDialog({ title: 'Excluir categoria', message: `Excluir categoria "${cat.name}"? Os produtos com esta categoria não serão afetados.`, confirmLabel: 'Excluir' }))) return null
     await createClient().from('product_categories').delete().eq('id', cat.id)
     await load()
     return 'Categoria excluída!'
