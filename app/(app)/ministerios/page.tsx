@@ -1,6 +1,12 @@
 'use client'
 import { confirmDialog } from '@/components/ConfirmDialog'
-import DataTable, { RowButton, Badge } from '@/components/DataTable'
+import Table from '@/components/ui/Table'
+import PageHeader from '@/components/ui/PageHeader'
+import Button from '@/components/ui/Button'
+import Card from '@/components/ui/Card'
+import Icon from '@/components/ui/Icon'
+import SearchInput from '@/components/ui/SearchInput'
+import StatusBadge, { ActiveBadge } from '@/components/ui/StatusBadge'
 import { useEffect, useState, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useProfile } from '@/hooks/useProfile'
@@ -223,9 +229,6 @@ export default function MinisteriosAdminPage() {
     flash('Foto atualizada!')
   }
 
-  const L = { display: 'block' as const, fontSize: '11px', color: 'var(--text-3)', marginBottom: '5px' }
-  const INPUT_S: React.CSSProperties = { width: '100%', padding: '9px 12px', background: 'var(--bg-3)', border: '1px solid var(--border)', borderRadius: '8px', fontSize: '13px', color: 'var(--text-1)', outline: 'none', boxSizing: 'border-box' }
-
   const searchLower = search.trim().toLowerCase()
   const filteredMinistries = searchLower
     ? ministries.filter(m => m.name.toLowerCase().includes(searchLower) || (m.members || []).some(mb => mb.is_active && mb.name.toLowerCase().includes(searchLower)))
@@ -242,14 +245,14 @@ export default function MinisteriosAdminPage() {
   // Membros de um ministério: usado na linha aberta da lista e no painel de cards
   const renderMembers = (ministry: Ministry) => (
     <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
-        <div style={{ fontSize: '13px', fontWeight: '500', color: 'var(--text-1)' }}>Membros ({activeMembers(ministry).length})</div>
-        <button onClick={openNewMem} style={{ padding: '6px 14px', background: 'var(--brand)', color: '#fff', border: 'none', borderRadius: '7px', fontSize: '12px', fontWeight: '500', cursor: 'pointer' }}>+ Membro</button>
+      <div className="ui-panel-head">
+        <div className="ui-sub-title">Membros ({activeMembers(ministry).length})</div>
+        <Button variant="primary" size="sm" icon="userAdd" onClick={openNewMem}>Membro</Button>
       </div>
       {activeMembers(ministry).length === 0 ? (
-        <div style={{ textAlign: 'center', padding: '30px', fontSize: '13px', color: 'var(--text-3)' }}>Nenhum membro cadastrado.</div>
+        <div className="ui-empty">Nenhum membro cadastrado.</div>
       ) : (
-        <DataTable<MinMember>
+        <Table<MinMember>
           rows={activeMembers(ministry)}
           rowKey={mb => mb.id}
           columns={[
@@ -259,11 +262,11 @@ export default function MinisteriosAdminPage() {
               </div>
             ) },
             { header: 'Membro', kind: 'primary', sortValue: mb => mb.name, cell: mb => mb.name },
-            { header: 'Papel', align: 'center', sortValue: mb => ROLE_LABEL[mb.role], cell: mb => <Badge tone={mb.role === 'lider' || mb.role === 'lider_assistente' ? 'brand' : 'muted'}>{ROLE_LABEL[mb.role]}</Badge> },
+            { header: 'Papel', align: 'center', sortValue: mb => ROLE_LABEL[mb.role], cell: mb => <StatusBadge tone={mb.role === 'lider' || mb.role === 'lider_assistente' ? 'info' : 'neutral'}>{ROLE_LABEL[mb.role]}</StatusBadge> },
             { header: 'Bio / função', cell: mb => mb.bio || '—' },
             { header: 'Ações', kind: 'actions', cell: mb => <>
-              <RowButton onClick={() => openEditMem(mb)}>Editar</RowButton>
-              <RowButton tone="danger" onClick={() => removeMem(mb.id)} title="Remover">✕</RowButton>
+              <Button size="sm" icon="edit" onClick={() => openEditMem(mb)}>Editar</Button>
+              <Button size="sm" variant="danger" icon="close" onClick={() => removeMem(mb.id)} title="Remover" aria-label="Remover" />
             </> },
           ]}
         />
@@ -273,55 +276,45 @@ export default function MinisteriosAdminPage() {
   )
 
   if (!isAdmin) return (
-    <div style={{ maxWidth: '600px' }}>
-      <h1 style={{ fontSize: '22px', fontWeight: '600' }}>Ministérios</h1>
-      <p style={{ fontSize: '13px', color: 'var(--text-3)', marginTop: '8px' }}>Você não tem permissão para gerenciar ministérios.</p>
+    <div className="ui-page">
+      <PageHeader title="Ministérios" description="Você não tem permissão para gerenciar ministérios." />
     </div>
   )
 
   return (
-    <div style={{ maxWidth: '1100px' }}>
-      <div className="page-head" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
-        <div>
-          <h1 style={{ fontSize: '22px', fontWeight: '600' }}>Ministérios</h1>
-          <p style={{ fontSize: '13px', color: 'var(--text-3)', marginTop: '4px' }}>Gerencie ministérios e seus membros</p>
-        </div>
-        <div style={{ display: 'flex', gap: '8px' }}>
-          <div style={{ display: 'flex', border: '1px solid var(--border)', borderRadius: '8px', overflow: 'hidden' }}>
-            {([['lista', 'Lista'], ['painel', 'Cards'], ['membros', 'Todos os membros']] as const).map(([mode, label]) => (
-              <button key={mode} onClick={() => setViewMode(mode)} style={{ padding: '7px 12px', background: viewMode === mode ? 'var(--bg-3)' : 'transparent', border: 'none', borderRight: mode === 'membros' ? 'none' : '1px solid var(--border)', fontSize: '12px', color: viewMode === mode ? 'var(--text-1)' : 'var(--text-3)', cursor: 'pointer' }}>{label}</button>
+    <div className="ui-page ui-page-wide">
+      <PageHeader title="Ministérios" description="Gerencie ministérios e seus membros"
+        action={<div className="ui-head-actions">
+          <div className="ui-segment">
+            {([['lista', 'Lista', 'list'], ['painel', 'Cards', 'cards'], ['membros', 'Todos os membros', 'members']] as const).map(([mode, label, icon]) => (
+              <button key={mode} type="button" aria-pressed={viewMode === mode} onClick={() => setViewMode(mode)}><Icon name={icon} size={14} />{label}</button>
             ))}
           </div>
-          <button onClick={openNewMin} style={{ padding: '9px 18px', background: 'var(--brand)', color: '#fff', border: 'none', borderRadius: '8px', fontSize: '13px', fontWeight: '500', cursor: 'pointer' }}>
-            + Novo ministério
-          </button>
-        </div>
-      </div>
+          <Button variant="primary" icon="add" onClick={openNewMin}>Novo ministério</Button>
+        </div>} />
 
-      <div style={{ marginBottom: '14px' }}>
-        <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Buscar ministério ou membro..." style={{ maxWidth: '320px' }} />
-      </div>
+      <SearchInput value={search} onChange={setSearch} placeholder="Buscar ministério ou membro..." />
 
-      {success && <div className="fade-up" style={{ marginBottom: '14px', padding: '10px 14px', borderRadius: '8px', background: 'var(--ok-dim)', border: '1px solid rgba(34,197,94,0.2)', fontSize: '13px', color: 'var(--ok)' }}>{success}</div>}
-      {error && <div style={{ marginBottom: '14px', padding: '10px 14px', borderRadius: '8px', background: 'var(--empty-dim)', fontSize: '13px', color: 'var(--empty)' }}>{error}<button onClick={() => setError(null)} style={{ marginLeft: '10px', background: 'none', border: 'none', color: 'var(--empty)', cursor: 'pointer' }}>✕</button></div>}
+      {success && <div className="ui-alert ui-alert-success" role="status"><Icon name="success" />{success}</div>}
+      {error && <div className="ui-alert ui-alert-danger" role="alert"><Icon name="error" />{error}<Button size="sm" icon="close" aria-label="Fechar aviso" onClick={() => setError(null)} /></div>}
 
       {viewMode === 'membros' && (
-        loading ? <div className="skeleton" style={{ height: '120px', borderRadius: '10px' }}/>
+        loading ? <div className="skeleton" style={{ height: '120px', borderRadius: 'var(--radius)' }}/>
         : filteredMemberRows.length === 0 ? (
-          <div style={{ padding: '40px', textAlign: 'center', fontSize: '13px', color: 'var(--text-3)' }}>{search.trim() ? 'Nenhum membro encontrado para essa busca.' : 'Nenhum membro cadastrado nos ministérios.'}</div>
+          <Card className="ui-empty">{search.trim() ? 'Nenhum membro encontrado para essa busca.' : 'Nenhum membro cadastrado nos ministérios.'}</Card>
         ) : (
-          <DataTable
+          <Table
             rows={filteredMemberRows}
             rowKey={mb => mb.id}
             columns={[
               { header: 'Foto', kind: 'avatar', cell: mb => <Avatar name={mb.name} photo={mb.photo_url} size={28}/> },
               { header: 'Membro', kind: 'primary', sortValue: mb => mb.name, cell: mb => mb.name },
               { header: 'Ministério', sortValue: mb => mb._ministry, cell: mb => mb._ministry },
-              { header: 'Papel', align: 'center', sortValue: mb => ROLE_LABEL[mb.role], cell: mb => <Badge tone={mb.role === 'lider' || mb.role === 'lider_assistente' ? 'brand' : 'muted'}>{ROLE_LABEL[mb.role]}</Badge> },
+              { header: 'Papel', align: 'center', sortValue: mb => ROLE_LABEL[mb.role], cell: mb => <StatusBadge tone={mb.role === 'lider' || mb.role === 'lider_assistente' ? 'info' : 'neutral'}>{ROLE_LABEL[mb.role]}</StatusBadge> },
               { header: 'Bio / função', cell: mb => mb.bio || '—' },
               { header: 'Ações', kind: 'actions', cell: mb => <>
-                <RowButton onClick={() => { setSelected(mb._ministryObj); openEditMem(mb) }}>Editar</RowButton>
-                <RowButton tone="danger" onClick={() => removeMem(mb.id)} title="Remover">✕</RowButton>
+                <Button size="sm" icon="edit" onClick={() => { setSelected(mb._ministryObj); openEditMem(mb) }}>Editar</Button>
+                <Button size="sm" variant="danger" icon="close" onClick={() => removeMem(mb.id)} title="Remover" aria-label="Remover" />
               </> },
             ]}
           />
@@ -329,11 +322,11 @@ export default function MinisteriosAdminPage() {
       )}
 
       {viewMode === 'lista' && (
-        loading ? <div className="skeleton" style={{ height: '120px', borderRadius: '10px' }}/>
+        loading ? <div className="skeleton" style={{ height: '120px', borderRadius: 'var(--radius)' }}/>
         : filteredMinistries.length === 0 ? (
-          <div style={{ padding: '40px', textAlign: 'center', fontSize: '13px', color: 'var(--text-3)' }}>{ministries.length === 0 ? 'Nenhum ministério cadastrado.' : 'Nenhum ministério encontrado para essa busca.'}</div>
+          <Card className="ui-empty">{ministries.length === 0 ? 'Nenhum ministério cadastrado.' : 'Nenhum ministério encontrado para essa busca.'}</Card>
         ) : (
-          <DataTable<Ministry>
+          <Table<Ministry>
             rows={filteredMinistries}
             rowKey={m => m.id}
             dimmed={m => !m.is_active}
@@ -342,11 +335,11 @@ export default function MinisteriosAdminPage() {
               { header: 'Encontros', cell: m => m.meeting_schedule || '—' },
               { header: 'Local', cell: m => m.location || '—' },
               { header: 'Membros', align: 'center', sortValue: m => activeMembers(m).length, cell: m => activeMembers(m).length },
-              { header: 'Status', align: 'center', cell: m => <Badge tone={m.is_active ? 'ok' : 'muted'}>{m.is_active ? 'Ativo' : 'Inativo'}</Badge> },
+              { header: 'Status', align: 'center', cell: m => <ActiveBadge active={m.is_active} /> },
               { header: 'Ações', kind: 'actions', cell: m => <>
-                <RowButton tone={selected?.id === m.id ? 'active' : 'default'} onClick={() => setSelected(selected?.id === m.id ? null : m)}>Membros</RowButton>
-                <RowButton onClick={() => openEditMin(m)}>Editar</RowButton>
-                <RowButton tone={m.is_active ? 'danger' : 'ok'} onClick={() => toggleMinActive(m)}>{m.is_active ? 'Desativar' : 'Ativar'}</RowButton>
+                <Button size="sm" variant={selected?.id === m.id ? 'primary' : 'secondary'} onClick={() => setSelected(selected?.id === m.id ? null : m)}>Membros</Button>
+                <Button size="sm" onClick={() => openEditMin(m)}>Editar</Button>
+                <Button size="sm" variant={m.is_active ? 'danger' : 'secondary'} onClick={() => toggleMinActive(m)}>{m.is_active ? 'Desativar' : 'Ativar'}</Button>
               </> },
             ]}
             expanded={m => selected?.id === m.id && renderMembers(selected)}
@@ -360,52 +353,40 @@ export default function MinisteriosAdminPage() {
           {loading ? (
             [1,2,3].map(i => <div key={i} className="skeleton" style={{ height: '72px', borderRadius: '10px' }}/>)
           ) : ministries.length === 0 ? (
-            <div style={{ textAlign: 'center', padding: '40px 20px', fontSize: '13px', color: 'var(--text-3)', background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: '12px' }}>
-              Nenhum ministério cadastrado.<br/>Clique em "+ Novo ministério" para começar.
-            </div>
+            <Card className="ui-empty">Nenhum ministério cadastrado.<br/>Clique em "Novo ministério" para começar.</Card>
           ) : filteredMinistries.length === 0 ? (
-            <div style={{ textAlign: 'center', padding: '40px 20px', fontSize: '13px', color: 'var(--text-3)', background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: '12px' }}>
-              Nenhum ministério encontrado para essa busca.
-            </div>
+            <Card className="ui-empty">Nenhum ministério encontrado para essa busca.</Card>
           ) : filteredMinistries.map(m => (
-            <div key={m.id}
+            <Card key={m.id}
               onClick={() => setSelected(m)}
-              style={{ background: 'var(--bg-card)', border: `1px solid ${selected?.id === m.id ? 'var(--brand)' : 'var(--border)'}`, borderRadius: '10px', overflow: 'hidden', transition: 'border-color 0.15s', opacity: m.is_active ? 1 : 0.5 }}>
-              <div style={{ padding: '12px 14px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px' }}>
-                  <div style={{ minWidth: 0 }}>
-                    <div style={{ fontSize: '13px', fontWeight: '500', color: 'var(--text-1)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{m.name}</div>
-                    <div style={{ fontSize: '11px', color: 'var(--text-3)', marginTop: '3px', display: 'flex', gap: '10px' }}>
-                      {m.meeting_schedule && <span>{m.meeting_schedule}</span>}
-                      <span>{m.members?.filter(mb => mb.is_active).length || 0} membro(s)</span>
-                    </div>
+              style={{ borderColor: selected?.id === m.id ? 'var(--brand)' : undefined, opacity: m.is_active ? 1 : 0.5, cursor: 'pointer' }}>
+              <div className="ui-panel-head" style={{ alignItems: 'flex-start', marginBottom: 0 }}>
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ fontSize: 'var(--fs-body)', fontWeight: 'var(--fw-bold)', color: 'var(--text-1)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{m.name}</div>
+                  <div style={{ fontSize: 'var(--fs-caption)', color: 'var(--text-3)', marginTop: 'var(--space-1)', display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)' }}>
+                    {m.meeting_schedule && <span>{m.meeting_schedule}</span>}
+                    <span>{m.members?.filter(mb => mb.is_active).length || 0} membro(s)</span>
                   </div>
-                  <span style={{ fontSize: '10px', padding: '2px 8px', borderRadius: '99px', background: m.is_active ? 'var(--ok-dim)' : 'rgba(255,255,255,0.05)', color: m.is_active ? 'var(--ok)' : 'var(--text-3)', flexShrink: 0 }}>
-                    {m.is_active ? 'Ativo' : 'Inativo'}
-                  </span>
                 </div>
+                <ActiveBadge active={m.is_active} />
               </div>
-              <div style={{ display: 'flex', borderTop: '1px solid var(--border)' }}>
-                <button onClick={e => { e.stopPropagation(); openEditMin(m) }} style={{ flex: 1, padding: '10px', background: 'transparent', border: 'none', borderRight: '1px solid var(--border)', fontSize: '13px', color: 'var(--text-2)', cursor: 'pointer', fontWeight: '500' }}>
-                  Editar
-                </button>
-                <button onClick={e => { e.stopPropagation(); toggleMinActive(m) }} style={{ flex: 1, padding: '10px', background: 'transparent', border: 'none', fontSize: '13px', color: m.is_active ? 'var(--empty)' : 'var(--ok)', cursor: 'pointer', fontWeight: '500' }}>
-                  {m.is_active ? 'Desativar' : 'Ativar'}
-                </button>
+              <div className="ui-card-actions">
+                <Button size="sm" icon="edit" onClick={e => { e.stopPropagation(); openEditMin(m) }}>Editar</Button>
+                <Button size="sm" variant={m.is_active ? 'danger' : 'secondary'} icon={m.is_active ? 'deactivate' : 'activate'} onClick={e => { e.stopPropagation(); toggleMinActive(m) }}>{m.is_active ? 'Desativar' : 'Ativar'}</Button>
               </div>
-            </div>
+            </Card>
           ))}
         </div>
 
         {/* Detalhe do ministério selecionado */}
         {selected && (
-          <div id="min-detalhe" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: '12px', overflow: 'hidden' }}>
+          <div id="min-detalhe" className="ui-card" style={{ padding: 0, overflow: 'hidden', alignSelf: 'start' }}>
             <div style={{ height: '80px', background: selected.cover_image_url ? `url(${selected.cover_image_url}) center/cover` : 'linear-gradient(135deg, #1a1a2e 0%, #16213e 60%, #0f3460 100%)', display: 'flex', alignItems: 'flex-end', padding: '12px 16px', position: 'relative' }}>
               <div style={{ fontSize: '16px', fontWeight: '700', color: '#fff', textShadow: '0 1px 4px rgba(0,0,0,0.6)' }}>{selected.name}</div>
-              <button onClick={() => setSelected(null)} style={{ position: 'absolute', top: '10px', right: '10px', width: '26px', height: '26px', borderRadius: '50%', background: 'rgba(0,0,0,0.4)', border: '1px solid rgba(255,255,255,0.15)', color: '#fff', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '12px' }}>✕</button>
+              <Button size="sm" icon="close" aria-label="Fechar detalhes" onClick={() => setSelected(null)} style={{ position: 'absolute', top: 'var(--space-2)', right: 'var(--space-2)', background: 'rgba(0,0,0,0.4)', borderColor: 'rgba(255,255,255,0.15)', color: '#fff' }} />
             </div>
 
-            <div style={{ padding: '16px' }}>{renderMembers(selected)}</div>
+            <div style={{ padding: 'var(--space-4)' }}>{renderMembers(selected)}</div>
           </div>
         )}
       </div>
@@ -421,39 +402,42 @@ export default function MinisteriosAdminPage() {
 
       {/* Modal — Ministério */}
       {showMinForm && (
-        <div ref={formRef} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.65)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 50, padding: '20px' }}
-          onClick={e => e.target === e.currentTarget && setShowMinForm(false)}>
-          <div className="fade-up" style={{ background: 'var(--bg-2)', border: '1px solid var(--border-md)', borderRadius: '16px', padding: '28px', width: '100%', maxWidth: '440px', maxHeight: '90vh', overflowY: 'auto' }}>
-            <h2 style={{ fontSize: '16px', fontWeight: '600', marginBottom: '20px' }}>{editMinId ? 'Editar' : 'Novo'} ministério</h2>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-              <div><label style={L}>Nome *</label><input ref={firstRef} value={minForm.name} onChange={e => setMinForm(f => ({ ...f, name: e.target.value }))} placeholder="Ex: Ministério de Louvor"/></div>
-              <div><label style={L}>Descrição</label><textarea value={minForm.description} onChange={e => setMinForm(f => ({ ...f, description: e.target.value }))} style={{ resize: 'none', height: '72px' }} placeholder="Breve descrição do ministério"/></div>
-              <div><label style={L}>Horário dos encontros</label><input value={minForm.meeting_schedule} onChange={e => setMinForm(f => ({ ...f, meeting_schedule: e.target.value }))} placeholder="Ex: Sábados às 19h"/></div>
-              <div><label style={L}>Local</label><input value={minForm.location} onChange={e => setMinForm(f => ({ ...f, location: e.target.value }))} placeholder="Ex: Sala 3"/></div>
+        <div ref={formRef} className="ui-overlay" onClick={e => e.target === e.currentTarget && setShowMinForm(false)}>
+          <Card className="ui-modal fade-up" style={{ maxWidth: '440px' }}>
+            <div className="ui-modal-head">
+              <h2 className="ui-section-title" style={{ flex: 1, margin: 0 }}>{editMinId ? 'Editar' : 'Novo'} ministério</h2>
+              <Button size="sm" icon="close" aria-label="Fechar" onClick={() => setShowMinForm(false)} />
             </div>
-            {error && <div style={{ marginTop: '12px', padding: '8px 12px', borderRadius: '8px', background: 'var(--empty-dim)', fontSize: '13px', color: 'var(--empty)' }}>{error}</div>}
-            <div style={{ display: 'flex', gap: '10px', marginTop: '20px' }}>
-              <button onClick={saveMin} disabled={saving} style={{ flex: 1, padding: '10px', background: 'var(--brand)', color: '#fff', border: 'none', borderRadius: '8px', fontSize: '13px', fontWeight: '500', cursor: 'pointer', opacity: saving ? 0.7 : 1 }}>
-                {saving ? 'Salvando...' : editMinId ? 'Salvar' : 'Criar ministério'}
-              </button>
-              <button onClick={() => setShowMinForm(false)} style={{ padding: '10px 16px', background: 'transparent', border: '1px solid var(--border)', borderRadius: '8px', fontSize: '13px', color: 'var(--text-2)', cursor: 'pointer' }}>Cancelar</button>
+            <div className="ui-modal-body" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
+              <div><label className="ui-label">Nome *</label><input ref={firstRef} value={minForm.name} onChange={e => setMinForm(f => ({ ...f, name: e.target.value }))} placeholder="Ex: Ministério de Louvor"/></div>
+              <div><label className="ui-label">Descrição</label><textarea value={minForm.description} onChange={e => setMinForm(f => ({ ...f, description: e.target.value }))} style={{ resize: 'none', height: '72px' }} placeholder="Breve descrição do ministério"/></div>
+              <div><label className="ui-label">Horário dos encontros</label><input value={minForm.meeting_schedule} onChange={e => setMinForm(f => ({ ...f, meeting_schedule: e.target.value }))} placeholder="Ex: Sábados às 19h"/></div>
+              <div><label className="ui-label">Local</label><input value={minForm.location} onChange={e => setMinForm(f => ({ ...f, location: e.target.value }))} placeholder="Ex: Sala 3"/></div>
+              {error && <div className="ui-alert ui-alert-danger" role="alert" style={{ margin: 0 }}>{error}</div>}
             </div>
-          </div>
+            <div className="ui-actions ui-modal-foot">
+              <Button onClick={() => setShowMinForm(false)}>Cancelar</Button>
+              <Button variant="primary" onClick={saveMin} disabled={saving}>{saving ? 'Salvando...' : editMinId ? 'Salvar' : 'Criar ministério'}</Button>
+            </div>
+          </Card>
         </div>
       )}
 
       {/* Modal — Membro */}
       {showMemForm && (
-        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.65)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 50, padding: '20px' }}
-          onClick={e => e.target === e.currentTarget && setShowMemForm(false)}>
-          <div className="fade-up" style={{ background: 'var(--bg-2)', border: '1px solid var(--border-md)', borderRadius: '16px', padding: '28px', width: '100%', maxWidth: '480px', maxHeight: '90vh', overflowY: 'auto' }}>
-            <h2 style={{ fontSize: '16px', fontWeight: '600', marginBottom: '20px' }}>{editMemId ? 'Editar' : 'Adicionar'} membro</h2>
+        <div className="ui-overlay" onClick={e => e.target === e.currentTarget && setShowMemForm(false)}>
+          <Card className="ui-modal fade-up" style={{ maxWidth: '480px' }}>
+            <div className="ui-modal-head">
+              <h2 className="ui-section-title" style={{ flex: 1, margin: 0 }}>{editMemId ? 'Editar' : 'Adicionar'} membro</h2>
+              <Button size="sm" icon="close" aria-label="Fechar" onClick={() => setShowMemForm(false)} />
+            </div>
+            <div className="ui-modal-body">
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
 
               {/* Busca de membro cadastrado */}
               <div>
-                <label style={L}>Membro cadastrado *</label>
+                <label className="ui-label">Membro cadastrado *</label>
                 <div style={{ position: 'relative' }}>
                   <input
                     value={memberSearch}
@@ -461,10 +445,10 @@ export default function MinisteriosAdminPage() {
                     onFocus={() => { if (memberResults.length > 0) setShowDropdown(true) }}
                     onBlur={() => setTimeout(() => setShowDropdown(false), 150)}
                     placeholder="Buscar por nome..."
-                    style={{ ...INPUT_S, borderColor: memForm.member_id ? 'var(--ok)' : 'var(--border)' }}
+                    style={{ borderColor: memForm.member_id ? 'var(--ok)' : undefined }}
                   />
                   {memForm.member_id && (
-                    <div style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)', color: 'var(--ok)', fontSize: '14px' }}>✓</div>
+                    <div style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)', color: 'var(--ok)', display: 'flex' }}><Icon name="success" size={14} /></div>
                   )}
                   {showDropdown && memberResults.length > 0 && (
                     <div style={{ position: 'absolute', top: '100%', left: 0, right: 0, background: 'var(--bg-2)', border: '1px solid var(--border-md)', borderRadius: '8px', zIndex: 100, boxShadow: '0 8px 24px rgba(0,0,0,0.3)', maxHeight: '200px', overflowY: 'auto', marginTop: '4px' }}>
@@ -489,16 +473,16 @@ export default function MinisteriosAdminPage() {
 
               {/* Papel + Bio */}
               <div>
-                <label style={L}>Papel no ministério</label>
-                <select value={memForm.role} onChange={e => setMemForm(f => ({ ...f, role: e.target.value as MemberRole }))} style={{ ...INPUT_S, cursor: 'pointer' }}>
+                <label className="ui-label">Papel no ministério</label>
+                <select value={memForm.role} onChange={e => setMemForm(f => ({ ...f, role: e.target.value as MemberRole }))}>
                   <option value="lider">Líder</option>
                   <option value="lider_assistente">Líder de Equipe</option>
                   <option value="membro">Membro</option>
                 </select>
               </div>
               <div>
-                <label style={L}>Bio / função</label>
-                <input value={memForm.bio} onChange={e => setMemForm(f => ({ ...f, bio: e.target.value }))} placeholder="Ex: Guitarrista, Vocal..." style={INPUT_S}/>
+                <label className="ui-label">Bio / função</label>
+                <input value={memForm.bio} onChange={e => setMemForm(f => ({ ...f, bio: e.target.value }))} placeholder="Ex: Guitarrista, Vocal..."/>
               </div>
 
               {/* Foto */}
@@ -510,8 +494,8 @@ export default function MinisteriosAdminPage() {
                       : (selectedMemberName.charAt(0).toUpperCase() || '?')
                     }
                   </div>
-                  <div style={{ position: 'absolute', bottom: 0, right: 0, width: '20px', height: '20px', background: 'var(--brand)', borderRadius: '50%', border: '2px solid var(--bg-2)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+                  <div style={{ position: 'absolute', bottom: 0, right: 0, width: '20px', height: '20px', background: 'var(--brand)', borderRadius: '50%', border: '2px solid var(--bg-2)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff' }}>
+                    <Icon name="upload" size={10} />
                   </div>
                 </div>
                 <div>
@@ -524,14 +508,13 @@ export default function MinisteriosAdminPage() {
               </div>
             </div>
 
-            {error && <div style={{ marginTop: '12px', padding: '8px 12px', borderRadius: '8px', background: 'var(--empty-dim)', fontSize: '13px', color: 'var(--empty)' }}>{error}</div>}
-            <div style={{ display: 'flex', gap: '10px', marginTop: '20px' }}>
-              <button onClick={saveMem} disabled={saving} style={{ flex: 1, padding: '10px', background: 'var(--brand)', color: '#fff', border: 'none', borderRadius: '8px', fontSize: '13px', fontWeight: '500', cursor: 'pointer', opacity: saving ? 0.7 : 1 }}>
-                {saving ? 'Salvando...' : editMemId ? 'Salvar' : 'Adicionar'}
-              </button>
-              <button onClick={() => setShowMemForm(false)} style={{ padding: '10px 16px', background: 'transparent', border: '1px solid var(--border)', borderRadius: '8px', fontSize: '13px', color: 'var(--text-2)', cursor: 'pointer' }}>Cancelar</button>
+            {error && <div className="ui-alert ui-alert-danger" role="alert" style={{ margin: 'var(--space-3) 0 0' }}>{error}</div>}
             </div>
-          </div>
+            <div className="ui-actions ui-modal-foot">
+              <Button onClick={() => setShowMemForm(false)}>Cancelar</Button>
+              <Button variant="primary" onClick={saveMem} disabled={saving}>{saving ? 'Salvando...' : editMemId ? 'Salvar' : 'Adicionar'}</Button>
+            </div>
+          </Card>
         </div>
       )}
     </div>

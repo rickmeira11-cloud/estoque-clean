@@ -334,3 +334,7 @@ details[open] > summary .ui-chevron { transform: rotate(90deg); }
 .ui-modal-body { padding: var(--space-4) var(--space-5) var(--space-5); overflow-y: auto; flex: 1; }
 .ui-modal-foot { padding: var(--space-3) var(--space-5); border-top: 1px solid var(--border); flex-shrink: 0; }
 a.ui-badge { text-decoration: none; }
+.ui-overlay { position: fixed; inset: 0; background: var(--overlay); backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; z-index: 50; padding: var(--space-5); }
+.ui-panel-head { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); margin-bottom: var(--space-3); }
+.ui-card-actions { display: flex; gap: var(--space-2); margin-top: var(--space-3); }
+.ui-card-actions > .ui-btn { flex: 1; }
