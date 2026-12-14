@@ -37,24 +37,20 @@ export default function NfePage() {
     if (locs && locs.length === 1) setLocationId(locs[0].id)
   }
 
+  // Casamento automático só com certeza: código de barras igual ou nome igual
+  // (ignorando maiúsculas, acentos e espaços). O resto fica pendente para escolha manual.
   function matchItems(items: NFeItem[]): NFeItem[] {
+    const normalize = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, '')
     return items.map(item => {
-      // Tentar casar por EAN primeiro
-      if (item.cEAN && item.cEAN !== '0' && item.cEAN !== 'SEM GTIN') {
-        const byEan = products.find(p => p.barcode === item.cEAN)
-        if (byEan) return { ...item, matched: { id: byEan.id, name: byEan.name }, selectedProductId: byEan.id }
-      }
-      // Tentar casar por nome (normalizado)
-      const normalize = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '')
-      const byName = products.find(p => normalize(p.name) === normalize(item.xProd))
-      if (byName) return { ...item, matched: { id: byName.id, name: byName.name }, selectedProductId: byName.id }
-      // Tentar casar por nome parcial
-      const byPartial = products.find(p =>
-        normalize(item.xProd).includes(normalize(p.name)) ||
-        normalize(p.name).includes(normalize(item.xProd).slice(0, 6))
-      )
-      if (byPartial) return { ...item, matched: { id: byPartial.id, name: byPartial.name }, selectedProductId: byPartial.id }
-      return { ...item, matched: null, selectedProductId: '' }
+      const byEan = item.cEAN && item.cEAN !== '0' && item.cEAN !== 'SEM GTIN'
+        ? products.find(p => p.barcode === item.cEAN)
+        : undefined
+      // Dois produtos com o mesmo nome: ambíguo, não escolhe
+      const sameName = products.filter(p => normalize(p.name) === normalize(item.xProd))
+      const found = byEan ?? (sameName.length === 1 ? sameName[0] : undefined)
+      return found
+        ? { ...item, matched: { id: found.id, name: found.name }, selectedProductId: found.id, manual: false }
+        : { ...item, matched: null, selectedProductId: '', manual: false }
     })
   }
 
@@ -108,7 +104,7 @@ export default function NfePage() {
     if (!nfe) return
     const prod = products.find(p => p.id === productId)
     const newItems = nfe.items.map((item, i) =>
-      i === idx ? { ...item, selectedProductId: productId, matched: prod ? { id: prod.id, name: prod.name } : null } : item
+      i === idx ? { ...item, selectedProductId: productId, manual: true, matched: prod ? { id: prod.id, name: prod.name } : null } : item
     )
     setNfe({ ...nfe, items: newItems })
   }
@@ -205,7 +201,7 @@ export default function NfePage() {
             </div>
             <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
               <StatusBadge tone="success">{matched.length} casados</StatusBadge>
-              {unmatched.length > 0 && <StatusBadge tone="warning">{unmatched.length} não casados</StatusBadge>}
+              {unmatched.length > 0 && <StatusBadge tone="warning">{unmatched.length} pendente(s)</StatusBadge>}
               <Button size="sm" icon="close" onClick={() => { setNfe(null); if (fileRef.current) fileRef.current.value = '' }}>Cancelar</Button>
             </div>
           </Card>
@@ -221,6 +217,7 @@ export default function NfePage() {
             </div>
             <div style={{ fontSize: '13px', color: 'var(--text-3)' }}>
               <strong style={{ color: 'var(--ok)' }}>{selected.length}</strong> item(s) serão importados
+              {unmatched.length > 0 && <span style={{ color: 'var(--low)' }}> · {unmatched.length} pendente(s) ficarão de fora</span>}
             </div>
             <Button variant="primary" icon="success" onClick={handleImport} disabled={importing || !locationId || selected.length === 0}
               style={selected.length > 0 && locationId ? { background: 'var(--ok)' } : undefined}>
@@ -257,14 +254,14 @@ export default function NfePage() {
                     <td style={{ padding: '10px 12px', minWidth: '200px' }}>
                       <select value={item.selectedProductId || ''} onChange={e => updateItemProduct(idx, e.target.value)}
                         style={{ fontSize: '12px', padding: '4px 8px' }}>
-                        <option value="">— Ignorar item —</option>
+                        <option value="">— Não importar —</option>
                         {products.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
                       </select>
                     </td>
                     <td style={{ padding: '10px 12px', textAlign: 'center' }}>
                       {item.selectedProductId
-                        ? <StatusBadge tone="success">{item.matched ? 'Auto' : 'Manual'}</StatusBadge>
-                        : <StatusBadge tone="warning">Ignorado</StatusBadge>}
+                        ? <StatusBadge tone={item.manual ? 'info' : 'success'}>{item.manual ? 'Manual' : 'Auto'}</StatusBadge>
+                        : <StatusBadge tone="warning">Pendente</StatusBadge>}
                     </td>
                   </tr>
                 ))}

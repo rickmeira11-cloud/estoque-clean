@@ -7,6 +7,8 @@ export type NFeItem = {
   cProd: string
   matched?: { id: string; name: string } | null
   selectedProductId?: string
+  /** true quando o produto foi escolhido à mão na conferência */
+  manual?: boolean
 }
 
 export type NFeData = {

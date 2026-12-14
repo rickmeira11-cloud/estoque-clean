@@ -190,32 +190,47 @@ export default function InventarioFisicoPage() {
     setSaving(true); setError(null)
     const sb = createClient()
 
-    // Gerar ajustes para diferenças
+    // Gerar ajustes para diferenças (entrada se sobrou, saída se faltou).
+    // Vão num único insert: o banco grava todos ou nenhum, então uma recusa não
+    // deixa ajuste pela metade e a nova tentativa não aplica nada em dobro.
     const diffs = items.filter(i => i.counted_qty !== null && i.difference !== 0)
     if (diffs.length > 0) {
-      const adjustments = diffs.map(i => ({
+      const { data: saved, error: adjErr } = await sb.from('stock_movements').insert(diffs.map(i => ({
         church_id:   profile!.church_id,
         product_id:  i.product_id,
         location_id: i.location_id,
-        type:        'adjustment' as const,
+        type:        i.difference < 0 ? 'out' : 'in',
         quantity:    Math.abs(i.difference),
         note:        `Ajuste inventário físico: ${i.difference > 0 ? '+' : ''}${i.difference} un`,
-      }))
-      // Para ajustes negativos, usar saída
-      for (const adj of adjustments) {
-        const diff = items.find(i => i.product_id === adj.product_id && i.location_id === adj.location_id)?.difference || 0
-        if (diff < 0) {
-          await sb.from('stock_movements').insert({ ...adj, type: 'out', quantity: Math.abs(diff) })
-        } else {
-          await sb.from('stock_movements').insert({ ...adj, type: 'in', quantity: diff })
-        }
+      }))).select('id')
+
+      if (adjErr || saved?.length !== diffs.length) {
+        // Aponta os itens cuja baixa é maior que o saldo atual do depósito
+        const { data: bal } = await sb.from('product_location_balance')
+          .select('product_id,location_id,location_quantity')
+          .eq('church_id', profile!.church_id)
+        const semSaldo = diffs.filter(i => i.difference < 0 && bal &&
+          -i.difference > ((bal as any[]).find(b => b.product_id === i.product_id && b.location_id === i.location_id)?.location_quantity ?? 0))
+        setError('O inventário NÃO foi fechado: não foi possível gravar os ajustes. ' +
+          (adjErr?.message || 'O banco não confirmou todos os ajustes.') +
+          (semSaldo.length ? ' Saldo atual menor que a baixa em: ' + semSaldo.map(i => `${i.product.name} (${i.location.name})`).join(', ') + '.' : ''))
+        setSaving(false)
+        return
       }
     }
 
     // Fechar inventario
-    await sb.from('physical_inventories')
+    const { data: closed, error: closeErr } = await sb.from('physical_inventories')
       .update({ status: 'closed', closed_by: profile!.id, closed_at: new Date().toISOString() })
       .eq('id', selected.id)
+      .select('id')
+    if (closeErr || !closed?.length) {
+      setError((diffs.length > 0
+        ? 'Os ajustes foram gravados, mas o inventário não foi marcado como fechado. Não clique em "Fechar inventário" de novo, para não ajustar em dobro. '
+        : 'O inventário não foi fechado. ') + (closeErr?.message || ''))
+      setSaving(false)
+      return
+    }
 
     setSuccess(true)
     setTimeout(() => setSuccess(false), 3000)
