@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { mapRowPlanilha, normalizeMinisterio, resolveMinistryId } from '@/lib/patrimonio-planilha'
 
+import { requireAdmin } from '@/lib/api-auth'
+
 const CHURCH_ID = '8db14705-9da8-4844-8b01-a73845297831'
 const CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSIVLMBw4H-EDIBNUqjLppbAIFZxrFfDoIbxfpULz2kKd46Z6JUx4ew-nxUjn---R21kR-l9k42OBIs/pub?gid=0&single=true&output=csv'
 
@@ -31,7 +33,10 @@ export async function GET() {
   return Response.json({ ok: true, message: 'Job de sync do patrimônio com a planilha. Use POST para executar.' })
 }
 
-export async function POST() {
+export async function POST(request: Request) {
+  const auth = await requireAdmin(request)
+  if (auth.error) return auth.error
+
   try {
     const sb = createClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,

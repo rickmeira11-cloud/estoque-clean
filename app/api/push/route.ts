@@ -1,9 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 
+import { requireAdmin } from '@/lib/api-auth'
+
 const CHURCH_ID = '8db14705-9da8-4844-8b01-a73845297831'
 
 export async function POST(req: NextRequest) {
+  const { error } = await requireAdmin(req, { allowCron: true })
+  if (error) return error
+
   try {
     const { title, body, url, tag, userId } = await req.json()
     const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!)
@@ -31,8 +36,11 @@ export async function POST(req: NextRequest) {
 }
 
 export async function PUT(req: NextRequest) {
+  const { error, userId } = await requireAdmin(req)
+  if (error) return error
+
   try {
-    const { subscription, userId } = await req.json()
+    const { subscription } = await req.json()
     const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!)
     await sb.from('push_subscriptions').upsert({ church_id: CHURCH_ID, user_id: userId, subscription, updated_at: new Date().toISOString() }, { onConflict: 'user_id' })
     return NextResponse.json({ ok: true })

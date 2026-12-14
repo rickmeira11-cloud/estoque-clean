@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 
+import { requireAdmin } from '@/lib/api-auth'
+
 const CHURCH_ID = '8db14705-9da8-4844-8b01-a73845297831'
 
 export async function GET() {
@@ -33,7 +35,10 @@ function shouldCreate(rule: any, target: Date): boolean {
   return false
 }
 
-export async function POST() {
+export async function POST(request: Request) {
+  const auth = await requireAdmin(request, { allowCron: true })
+  if (auth.error) return auth.error
+
   try {
     const sb = createClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,

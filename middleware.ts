@@ -76,6 +76,7 @@ export const config = {
     '/ministerios',
     '/historico',
     '/inventario',
+    '/membros',
     '/mural',
     '/nfe',
     '/trocar-senha',

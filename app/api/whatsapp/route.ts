@@ -97,7 +97,7 @@ export async function POST(request: Request) {
         if (zerados.length > 0) {
           await fetch(baseUrl + '/api/push', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', Authorization: auth },
             body: JSON.stringify({
               title: '🔴 Estoque zerado!',
               body: zerados.map(p => p.name).join(', '),
@@ -110,7 +110,7 @@ export async function POST(request: Request) {
         if (baixos.length > 0) {
           await fetch(baseUrl + '/api/push', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', Authorization: auth },
             body: JSON.stringify({
               title: '🟡 Estoque baixo',
               body: baixos.map(p => p.name + ' (' + p.quantity + ')').join(', '),
