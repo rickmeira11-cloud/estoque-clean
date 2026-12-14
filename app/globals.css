@@ -298,6 +298,14 @@ select option { background: var(--bg-3); }
 .ui-segment button { display: inline-flex; align-items: center; gap: var(--space-1); padding: 0 var(--space-3); min-height: 34px; background: transparent; border: none; font-size: 12px; color: var(--text-3); cursor: pointer; }
 .ui-segment button + button { border-left: 1px solid var(--border-md); }
 .ui-segment button[aria-pressed='true'] { background: var(--bg-3); color: var(--text-1); }
+.ui-alert-warning { background: var(--low-dim); color: var(--low); }
+.ui-alert-list { display: block; }
+.ui-alert-list > strong { display: block; margin-bottom: var(--space-1); }
+.ui-alert-list > div { font-size: 12px; color: var(--text-2); margin-top: 2px; }
+.ui-stat-label { font-size: var(--fs-caption); font-weight: var(--fw-medium); color: var(--text-3); text-transform: uppercase; letter-spacing: 0.05em; }
+.ui-stat-value { font-size: var(--fs-title); font-weight: var(--fw-bold); font-family: var(--font-mono); margin-top: var(--space-1); }
+.ui-meta { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-3); font-size: var(--fs-body); color: var(--text-3); }
+.ui-meta > span { display: inline-flex; align-items: center; gap: var(--space-1); }
 .ui-alert-info { background: var(--brand-dim); color: var(--text-2); }
 .ui-alert > svg { flex-shrink: 0; }
 .ui-toast { position: fixed; bottom: var(--space-5); right: var(--space-5); z-index: 1000; display: flex; align-items: center; gap: var(--space-2); padding: var(--space-3) var(--space-4); border-radius: var(--radius-sm); background: var(--ok); color: #fff; font-size: var(--fs-body); font-weight: var(--fw-medium); box-shadow: 0 4px 12px rgba(0,0,0,0.3); }

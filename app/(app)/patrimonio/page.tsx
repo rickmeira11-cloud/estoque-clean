@@ -1,6 +1,13 @@
 'use client'
 import { confirmDialog } from '@/components/ConfirmDialog'
-import DataTable, { RowButton } from '@/components/DataTable'
+import PageHeader from '@/components/ui/PageHeader'
+import Card from '@/components/ui/Card'
+import Button from '@/components/ui/Button'
+import StatusBadge, { type StatusTone } from '@/components/ui/StatusBadge'
+import Table from '@/components/ui/Table'
+import Icon from '@/components/ui/Icon'
+import SearchInput from '@/components/ui/SearchInput'
+import ViewToggle from '@/components/ui/ViewToggle'
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useProfile } from '@/hooks/useProfile'
@@ -52,16 +59,11 @@ type Movimentacao = {
   to_ministry?: { name: string } | null
 }
 
-const L: React.CSSProperties = {
-  display: 'block', fontSize: '11px', fontWeight: '500',
-  color: 'var(--text-3)', marginBottom: '5px', textTransform: 'uppercase', letterSpacing: '0.05em'
-}
-
-const STATUS_CFG: Record<string, { label: string; color: string; bg: string }> = {
-  ativo:          { label: 'Ativo',          color: 'var(--ok)',    bg: 'var(--ok-dim)' },
-  em_manutencao:  { label: 'Em manutenção',  color: 'var(--low)',   bg: 'var(--low-dim)' },
-  emprestado:     { label: 'Emprestado',     color: 'var(--info)',  bg: 'var(--info-dim)' },
-  baixado:        { label: 'Baixado',        color: 'var(--empty)', bg: 'var(--empty-dim)' },
+const STATUS_CFG: Record<string, { label: string; tone: StatusTone }> = {
+  ativo:          { label: 'Ativo',          tone: 'success' },
+  em_manutencao:  { label: 'Em manutenção',  tone: 'warning' },
+  emprestado:     { label: 'Emprestado',     tone: 'info' },
+  baixado:        { label: 'Baixado',        tone: 'danger' },
 }
 
 // Formatar valor no padrao brasileiro: R$ 1.000,00
@@ -570,66 +572,42 @@ export default function PatrimonioPage() {
   const totalAquisicao = items.reduce((s, p) => s + valorAquisicaoTotal(p), 0)
   const totalAtual = items.reduce((s, p) => s + valorAtual(p), 0)
 
-  if (loading) return <div style={{ padding: '40px', textAlign: 'center', color: 'var(--text-3)' }}>Carregando...</div>
+  if (loading) return <div className="ui-empty">Carregando...</div>
 
   return (
-    <div>
+    <div className="ui-page-wide">
       {detail ? (
         <PatrimonioDetalhe item={detail} ministries={ministries} onBack={() => { setDetail(null); loadBase() }} onEdit={(p) => { setReturnToDetailId(p.id); openEdit(p) }} isAdmin={isAdmin} profile={profile}/>
       ) : (
       <>
       {/* Header */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '20px', flexWrap: 'wrap', gap: '12px' }}>
-        <div>
-          <h1 style={{ fontSize: '22px', fontWeight: '600', letterSpacing: '-0.02em' }}>Patrimônio</h1>
-          <p style={{ fontSize: '13px', color: 'var(--text-3)', marginTop: '4px' }}>Gestão de bens imobilizados</p>
-        </div>
-        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+      <PageHeader title="Patrimônio" description="Gestão de bens imobilizados" action={
+        <div className="ui-head-actions">
           {pendingChanges.length > 0 && (
-            <button onClick={() => setShowPending(true)} style={{ padding: '8px 14px', borderRadius: 'var(--radius-sm)', background: 'var(--low-dim)', border: '1px solid var(--low)', color: 'var(--low)', cursor: 'pointer', fontSize: '13px', fontWeight: '600' }}>
-              🔔 Mudanças pendentes ({pendingChanges.length})
-            </button>
+            <Button icon="notice" onClick={() => setShowPending(true)}>Mudanças pendentes <StatusBadge tone="warning">{pendingChanges.length}</StatusBadge></Button>
           )}
           {isAdmin && (
-            <button onClick={verificarPlanilha} disabled={syncing} style={{ padding: '8px 14px', borderRadius: 'var(--radius-sm)', background: 'var(--bg-3)', border: '1px solid var(--border)', color: 'var(--text-1)', cursor: 'pointer', fontSize: '13px' }}>
-              {syncing ? 'Verificando...' : '🔄 Verificar planilha agora'}
-            </button>
+            <Button icon="sync" onClick={verificarPlanilha} disabled={syncing}>{syncing ? 'Verificando...' : 'Verificar planilha agora'}</Button>
           )}
           {isAdmin && (
-            <label style={{ padding: '8px 14px', borderRadius: 'var(--radius-sm)', background: 'var(--bg-3)', border: '1px solid var(--border)', color: 'var(--text-1)', cursor: 'pointer', fontSize: '13px', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-              📥 Importar planilha
+            <label className="ui-btn ui-btn-secondary ui-btn-md">
+              <Icon name="upload" />Importar planilha
               <input type="file" accept=".csv" onChange={handleImportFile} style={{ display: 'none' }}/>
             </label>
           )}
           {items.length > 0 && (
             <>
-              <button onClick={exportDepreciacao} style={{ padding: '8px 14px', borderRadius: 'var(--radius-sm)', background: '#1a6e3c', color: '#fff', border: 'none', cursor: 'pointer', fontSize: '13px', fontWeight: '500' }}>
-                Excel
-              </button>
-              <button onClick={exportDepreciacaoPDF} style={{ padding: '8px 14px', borderRadius: 'var(--radius-sm)', background: '#b91c1c', color: '#fff', border: 'none', cursor: 'pointer', fontSize: '13px', fontWeight: '500' }}>
-                PDF
-              </button>
+              <Button icon="file" onClick={exportDepreciacao}>Excel</Button>
+              <Button icon="file" onClick={exportDepreciacaoPDF}>PDF</Button>
             </>
           )}
-          {isAdmin && (
-            <button onClick={openNew} style={{ padding: '8px 18px', borderRadius: 'var(--radius-sm)', background: 'var(--brand)', color: '#fff', border: 'none', cursor: 'pointer', fontSize: '13px', fontWeight: '500' }}>
-              + Novo bem
-            </button>
-          )}
+          {isAdmin && <Button variant="primary" icon="add" onClick={openNew}>Novo bem</Button>}
         </div>
-      </div>
+      } />
 
-      {success && (
-        <div style={{ marginBottom: '16px', padding: '10px 16px', borderRadius: '8px', background: 'var(--ok-dim)', color: 'var(--ok)', fontSize: '13px', fontWeight: '500' }}>
-          ✓ {success}
-        </div>
-      )}
+      {success && <div className="ui-alert ui-alert-success" role="status"><Icon name="success" />{success}</div>}
 
-      {syncMsg && (
-        <div style={{ marginBottom: '16px', padding: '10px 16px', borderRadius: '8px', background: 'var(--bg-3)', color: 'var(--text-2)', fontSize: '13px' }}>
-          {syncMsg}
-        </div>
-      )}
+      {syncMsg && <div className="ui-alert ui-alert-info" role="status"><Icon name="info" />{syncMsg}</div>}
 
       {/* Alertas de emprestimos pendentes */}
       {emprestimos.length > 0 && (() => {
@@ -643,32 +621,28 @@ export default function PatrimonioPage() {
         })
         if (vencidos.length === 0 && proximos.length === 0 && emprestimos.length === 0) return null
         return (
-          <div style={{ marginBottom: '20px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+          <>
             {vencidos.length > 0 && (
-              <div style={{ padding: '12px 16px', borderRadius: 'var(--radius)', background: 'var(--empty-dim)', border: '1px solid var(--empty-dim)' }}>
-                <div style={{ fontSize: '13px', fontWeight: '600', color: 'var(--empty)', marginBottom: '6px' }}>
-                  🔴 {vencidos.length} empréstimo(s) com devolução vencida
-                </div>
+              <div className="ui-alert ui-alert-danger ui-alert-list">
+                <strong>{vencidos.length} empréstimo(s) com devolução vencida</strong>
                 {vencidos.map(e => (
-                  <div key={e.id} style={{ fontSize: '12px', color: 'var(--text-2)', marginTop: '2px' }}>
-                    <strong>{e.patrimonio?.name}</strong> — {e.responsible_person} · venceu em {new Date(e.expected_return_date + 'T12:00:00').toLocaleDateString('pt-BR')}
+                  <div key={e.id}>
+                    <b>{e.patrimonio?.name}</b> — {e.responsible_person} · venceu em {new Date(e.expected_return_date + 'T12:00:00').toLocaleDateString('pt-BR')}
                   </div>
                 ))}
               </div>
             )}
             {proximos.length > 0 && (
-              <div style={{ padding: '12px 16px', borderRadius: 'var(--radius)', background: 'var(--low-dim)', border: '1px solid var(--low-dim)' }}>
-                <div style={{ fontSize: '13px', fontWeight: '600', color: 'var(--low)', marginBottom: '6px' }}>
-                  🟡 {proximos.length} devolução(ões) nos próximos 7 dias
-                </div>
+              <div className="ui-alert ui-alert-warning ui-alert-list">
+                <strong>{proximos.length} devolução(ões) nos próximos 7 dias</strong>
                 {proximos.map(e => (
-                  <div key={e.id} style={{ fontSize: '12px', color: 'var(--text-2)', marginTop: '2px' }}>
-                    <strong>{e.patrimonio?.name}</strong> — {e.responsible_person} · devolver até {new Date(e.expected_return_date + 'T12:00:00').toLocaleDateString('pt-BR')}
+                  <div key={e.id}>
+                    <b>{e.patrimonio?.name}</b> — {e.responsible_person} · devolver até {new Date(e.expected_return_date + 'T12:00:00').toLocaleDateString('pt-BR')}
                   </div>
                 ))}
               </div>
             )}
-          </div>
+          </>
         )
       })()}
 
@@ -683,112 +657,99 @@ export default function PatrimonioPage() {
         })
         if (vencidas.length === 0 && proximas.length === 0) return null
         return (
-          <div style={{ marginBottom: '20px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+          <>
             {vencidas.length > 0 && (
-              <div style={{ padding: '12px 16px', borderRadius: 'var(--radius)', background: 'var(--empty-dim)', border: '1px solid var(--empty-dim)' }}>
-                <div style={{ fontSize: '13px', fontWeight: '600', color: 'var(--empty)', marginBottom: '6px' }}>
-                  🔴 {vencidas.length} manutenção(ões) vencida(s)
-                </div>
+              <div className="ui-alert ui-alert-danger ui-alert-list">
+                <strong>{vencidas.length} manutenção(ões) vencida(s)</strong>
                 {vencidas.map(m => (
-                  <div key={m.patrimonio_id} style={{ fontSize: '12px', color: 'var(--text-2)', marginTop: '2px' }}>
-                    <strong>{m.patrimonio?.name}</strong> · prevista {new Date(m.next_maintenance_date + 'T12:00:00').toLocaleDateString('pt-BR')} ({Math.abs(dias(m.next_maintenance_date))} dias atrás)
+                  <div key={m.patrimonio_id}>
+                    <b>{m.patrimonio?.name}</b> · prevista {new Date(m.next_maintenance_date + 'T12:00:00').toLocaleDateString('pt-BR')} ({Math.abs(dias(m.next_maintenance_date))} dias atrás)
                   </div>
                 ))}
               </div>
             )}
             {proximas.length > 0 && (
-              <div style={{ padding: '12px 16px', borderRadius: 'var(--radius)', background: 'var(--low-dim)', border: '1px solid var(--low-dim)' }}>
-                <div style={{ fontSize: '13px', fontWeight: '600', color: 'var(--low)', marginBottom: '6px' }}>
-                  🟡 {proximas.length} manutenção(ões) nos próximos 30 dias
-                </div>
+              <div className="ui-alert ui-alert-warning ui-alert-list">
+                <strong>{proximas.length} manutenção(ões) nos próximos 30 dias</strong>
                 {proximas.map(m => (
-                  <div key={m.patrimonio_id} style={{ fontSize: '12px', color: 'var(--text-2)', marginTop: '2px' }}>
-                    <strong>{m.patrimonio?.name}</strong> · até {new Date(m.next_maintenance_date + 'T12:00:00').toLocaleDateString('pt-BR')} (em {dias(m.next_maintenance_date)} dias)
+                  <div key={m.patrimonio_id}>
+                    <b>{m.patrimonio?.name}</b> · até {new Date(m.next_maintenance_date + 'T12:00:00').toLocaleDateString('pt-BR')} (em {dias(m.next_maintenance_date)} dias)
                   </div>
                 ))}
               </div>
             )}
-          </div>
+          </>
         )
       })()}
 
       {/* Cards resumo */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px', marginBottom: '20px' }}>
-        <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', padding: '16px', borderTop: '2px solid var(--brand)' }}>
-          <div style={{ fontSize: '10px', color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: '600' }}>Total de bens</div>
-          <div style={{ fontSize: '24px', fontWeight: '700', color: 'var(--text-1)', fontFamily: 'var(--font-mono)', marginTop: '6px' }}>{items.length}</div>
-        </div>
-        <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', padding: '16px', borderTop: '2px solid var(--ok)' }}>
-          <div style={{ fontSize: '10px', color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: '600' }}>Valor de aquisição</div>
-          <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--ok)', fontFamily: 'var(--font-mono)', marginTop: '6px' }}>{fmtBRL(totalAquisicao)}</div>
-        </div>
-        <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', padding: '16px', borderTop: '2px solid var(--low)' }}>
-          <div style={{ fontSize: '10px', color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: '600' }}>Valor atual (depreciado)</div>
-          <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--low)', fontFamily: 'var(--font-mono)', marginTop: '6px' }}>{fmtBRL(totalAtual)}</div>
-        </div>
+      <div className="ui-form-grid ui-mb">
+        <Card>
+          <div className="ui-stat-label">Total de bens</div>
+          <div className="ui-stat-value">{items.length}</div>
+        </Card>
+        <Card>
+          <div className="ui-stat-label">Valor de aquisição</div>
+          <div className="ui-stat-value" style={{ color: 'var(--ok)' }}>{fmtBRL(totalAquisicao)}</div>
+        </Card>
+        <Card>
+          <div className="ui-stat-label">Valor atual (depreciado)</div>
+          <div className="ui-stat-value" style={{ color: 'var(--low)' }}>{fmtBRL(totalAtual)}</div>
+        </Card>
       </div>
 
       {/* Filtros */}
-      <div style={{ display: 'flex', gap: '10px', marginBottom: '16px', flexWrap: 'wrap' }}>
-        <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Buscar bem..." style={{ flex: 1, minWidth: '180px' }}/>
-        <select value={filterStatus} onChange={e => setFilterStatus(e.target.value)} style={{ minWidth: '140px' }}>
+      <div className="ui-filters">
+        <SearchInput value={search} onChange={setSearch} placeholder="Buscar bem..." />
+        <select value={filterStatus} onChange={e => setFilterStatus(e.target.value)} aria-label="Status">
           <option value="all">Todos os status</option>
           <option value="ativo">Ativo</option>
           <option value="em_manutencao">Em manutenção</option>
           <option value="emprestado">Emprestado</option>
           <option value="baixado">Baixado</option>
         </select>
-        <div style={{ display: 'inline-flex', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', overflow: 'hidden' }}>
-          <button onClick={() => changeView('cards')} style={{ padding: '8px 12px', background: viewMode === 'cards' ? 'var(--brand)' : 'transparent', color: viewMode === 'cards' ? '#fff' : 'var(--text-2)', border: 'none', cursor: 'pointer', fontSize: '13px' }}>Cards</button>
-          <button onClick={() => changeView('lista')} style={{ padding: '8px 12px', background: viewMode === 'lista' ? 'var(--brand)' : 'transparent', color: viewMode === 'lista' ? '#fff' : 'var(--text-2)', border: 'none', cursor: 'pointer', fontSize: '13px' }}>Lista</button>
-        </div>
+        <div style={{ display: 'flex' }}><ViewToggle value={viewMode === 'cards' ? 'cards' : 'list'} onChange={v => changeView(v === 'cards' ? 'cards' : 'lista')} /></div>
       </div>
 
       {/* Lista */}
       {filtered.length === 0 ? (
-        <div style={{ textAlign: 'center', padding: '60px', color: 'var(--text-3)' }}>
-          <div style={{ fontSize: '40px', marginBottom: '12px' }}>🏛️</div>
-          <div>{items.length === 0 ? 'Nenhum bem cadastrado ainda.' : 'Nenhum bem encontrado com os filtros.'}</div>
-        </div>
+        <Card className="ui-empty">{items.length === 0 ? 'Nenhum bem cadastrado ainda.' : 'Nenhum bem encontrado com os filtros.'}</Card>
       ) : viewMode === 'lista' ? (
-        <DataTable
+        <Table<Patrimonio>
           rows={filtered}
           rowKey={p => p.id}
           onRowClick={p => setDetail(p)}
           columns={[
-            { header: 'Nome', kind: 'primary', sortValue: p => p.name, cell: p => <>{p.name}{p.quantity > 1 && <span style={{ fontSize: '11px', fontWeight: 400, color: 'var(--text-3)' }}> ×{p.quantity}</span>}</> },
+            { header: 'Nome', kind: 'primary', sortValue: p => p.name, cell: p => <>{p.name}{p.quantity > 1 && <span className="ui-hint"> ×{p.quantity}</span>}</> },
             { header: 'Categoria', sortValue: p => p.category || '', cell: p => p.category || '—' },
             { header: 'Ministério', sortValue: p => p.ministry?.name || '', cell: p => p.ministry?.name || '—' },
-            { header: 'Status', cell: p => { const st = STATUS_CFG[p.status]; return <span className="dt-badge" style={{ background: st.bg, color: st.color }}>{st.label}</span> } },
-            { header: 'Valor atual', align: 'right', sortValue: p => p.acquisition_value ? valorAtual(p) : 0, cell: p => <span style={{ color: 'var(--low)', fontWeight: 600, fontFamily: 'var(--font-mono)' }}>{p.acquisition_value ? fmtBRL(valorAtual(p)) : '—'}</span> },
-            { header: 'Ações', kind: 'actions', cell: p => <RowButton onClick={() => setDetail(p)}>Ver</RowButton> },
+            { header: 'Status', cell: p => <StatusBadge tone={STATUS_CFG[p.status].tone}>{STATUS_CFG[p.status].label}</StatusBadge> },
+            { header: 'Valor atual', align: 'right', sortValue: p => p.acquisition_value ? valorAtual(p) : 0, cell: p => <span style={{ fontFamily: 'var(--font-mono)' }}>{p.acquisition_value ? fmtBRL(valorAtual(p)) : '—'}</span> },
+            { header: 'Ações', kind: 'actions', cell: p => <Button size="sm" onClick={() => setDetail(p)}>Ver</Button> },
           ]}
         />
       ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '12px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 'var(--space-3)' }}>
           {filtered.map(p => {
             const st = STATUS_CFG[p.status]
             return (
-              <div key={p.id} onClick={() => setDetail(p)}
-                style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', padding: '16px', cursor: 'pointer', transition: 'transform 0.1s' }}
-                onMouseEnter={e => (e.currentTarget.style.transform = 'translateY(-2px)')}
-                onMouseLeave={e => (e.currentTarget.style.transform = 'translateY(0)')}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '10px' }}>
-                  <div style={{ fontSize: '14px', fontWeight: '600', color: 'var(--text-1)', minWidth: 0 }}>{p.name}{p.quantity > 1 && <span style={{ fontSize: '11px', color: 'var(--text-3)', fontWeight: '400' }}> ×{p.quantity}</span>}</div>
-                  <span style={{ fontSize: '10px', padding: '2px 8px', borderRadius: '99px', background: st.bg, color: st.color, fontWeight: '600', flexShrink: 0, marginLeft: '8px' }}>{st.label}</span>
+              <Card key={p.id} onClick={() => setDetail(p)} style={{ cursor: 'pointer' }}>
+                <div className="ui-panel-head" style={{ alignItems: 'flex-start' }}>
+                  <div style={{ fontSize: 'var(--fs-body)', fontWeight: 600, minWidth: 0 }}>{p.name}{p.quantity > 1 && <span className="ui-hint"> ×{p.quantity}</span>}</div>
+                  <StatusBadge tone={st.tone}>{st.label}</StatusBadge>
                 </div>
-                <div style={{ fontSize: '11px', color: 'var(--text-3)', display: 'flex', flexDirection: 'column', gap: '3px' }}>
-                  {p.category && <span>📁 {p.category}</span>}
-                  {p.ministry?.name && <span>👥 {p.ministry.name}</span>}
-                  {p.physical_location && <span>📍 {p.physical_location}</span>}
+                <div className="ui-meta">
+                  {p.category && <span><Icon name="folder" size={14} />{p.category}</span>}
+                  {p.ministry?.name && <span><Icon name="members" size={14} />{p.ministry.name}</span>}
+                  {p.physical_location && <span><Icon name="location" size={14} />{p.physical_location}</span>}
                 </div>
                 {p.acquisition_value && (
-                  <div style={{ marginTop: '10px', paddingTop: '10px', borderTop: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', fontSize: '11px' }}>
-                    <span style={{ color: 'var(--text-3)' }}>Valor atual:</span>
-                    <span style={{ color: 'var(--low)', fontWeight: '600', fontFamily: 'var(--font-mono)' }}>{fmtBRL(valorAtual(p))}</span>
+                  <div className="ui-panel-head" style={{ marginBottom: 0, marginTop: 'var(--space-3)', paddingTop: 'var(--space-3)', borderTop: '1px solid var(--border)' }}>
+                    <span className="ui-stat-label">Valor atual</span>
+                    <span style={{ fontWeight: 600, fontFamily: 'var(--font-mono)' }}>{fmtBRL(valorAtual(p))}</span>
                   </div>
                 )}
-              </div>
+              </Card>
             )
           })}
         </div>
@@ -796,58 +757,50 @@ export default function PatrimonioPage() {
 
       {/* Modal de preview da importacao */}
       {importPreview && (
-        <div style={{ position: 'fixed', inset: 0, background: 'var(--overlay)', zIndex: 500, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
-          <div style={{ background: 'var(--bg-2)', borderRadius: 'var(--radius)', padding: '24px', maxWidth: '900px', width: '100%', maxHeight: '85vh', display: 'flex', flexDirection: 'column' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-              <h3 style={{ fontSize: '16px', fontWeight: '600' }}>Prévia da importação</h3>
-              <div style={{ display: 'flex', gap: '8px' }}>
-                <span style={{ fontSize: '12px', padding: '3px 10px', borderRadius: '99px', background: 'var(--ok-dim)', color: 'var(--ok)', fontWeight: '600' }}>{importPreview.filter(r => r.action === 'criar' && r.selected).length} novos</span>
-                <span style={{ fontSize: '12px', padding: '3px 10px', borderRadius: '99px', background: 'var(--low-dim)', color: 'var(--low)', fontWeight: '600' }}>{importPreview.filter(r => r.action === 'atualizar' && r.selected).length} atualizações</span>
-                {importPreview.some(r => r.warning) && <span style={{ fontSize: '12px', padding: '3px 10px', borderRadius: '99px', background: 'var(--low-dim)', color: 'var(--low)', fontWeight: '600' }}>⚠️ {importPreview.filter(r => r.warning).length} possíveis duplicatas</span>}
-              </div>
+        <div className="ui-overlay">
+          <Card className="ui-modal" style={{ maxWidth: '900px' }}>
+            <div className="ui-modal-head" style={{ flexWrap: 'wrap' }}>
+              <h3 className="ui-section-title" style={{ margin: 0, flex: 1 }}>Prévia da importação</h3>
+              <StatusBadge tone="success">{importPreview.filter(r => r.action === 'criar' && r.selected).length} novos</StatusBadge>
+              <StatusBadge tone="warning">{importPreview.filter(r => r.action === 'atualizar' && r.selected).length} atualizações</StatusBadge>
+              {importPreview.some(r => r.warning) && <StatusBadge tone="warning">{importPreview.filter(r => r.warning).length} possíveis duplicatas</StatusBadge>}
             </div>
-            <div style={{ flex: 1, overflowY: 'auto', border: '1px solid var(--border)', borderRadius: '8px' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px' }}>
+            <div className="ui-modal-body" style={{ overflowX: 'auto' }}>
+              <table className="ui-plain-table">
                 <thead>
-                  <tr style={{ background: 'var(--bg-3)', position: 'sticky', top: 0 }}>
-                    {['', 'ID', 'Nome', 'Modelo', 'Qtd', 'Valor', 'Ação'].map(h => (
-                      <th key={h} style={{ padding: '8px 12px', textAlign: 'left', fontSize: '10px', fontWeight: '600', color: 'var(--text-3)', textTransform: 'uppercase' }}>{h}</th>
-                    ))}
+                  <tr>
+                    {['', 'ID', 'Nome', 'Modelo', 'Qtd', 'Valor', 'Ação'].map(h => <th key={h}>{h}</th>)}
                   </tr>
                 </thead>
                 <tbody>
                   {importPreview.map((r, i) => (
-                    <tr key={i} style={{ borderBottom: '1px solid var(--border)', background: r.warning ? 'var(--low-dim)' : 'transparent' }}>
-                      <td style={{ padding: '8px 12px' }}>
-                        <input type="checkbox" checked={r.selected} onChange={() => {
+                    <tr key={i} style={{ background: r.warning ? 'var(--low-dim)' : 'transparent' }}>
+                      <td>
+                        <input type="checkbox" checked={r.selected} style={{ width: 'auto' }} onChange={() => {
                           setImportPreview(prev => prev!.map((x, xi) => xi === i ? { ...x, selected: !x.selected } : x))
                         }}/>
                       </td>
-                      <td style={{ padding: '8px 12px', fontFamily: 'var(--font-mono)', color: 'var(--text-3)' }}>{r.external_id}</td>
-                      <td style={{ padding: '8px 12px', color: 'var(--text-1)' }}>
+                      <td style={{ fontFamily: 'var(--font-mono)', color: 'var(--text-3)' }}>{r.external_id}</td>
+                      <td>
                         {r.name}
-                        {r.warning && <span style={{ marginLeft: '6px', fontSize: '10px', color: 'var(--low)' }}>⚠️ já existe similar</span>}
+                        {r.warning && <span className="ui-hint" style={{ color: 'var(--low)' }}> já existe similar</span>}
                       </td>
-                      <td style={{ padding: '8px 12px', color: 'var(--text-3)', fontSize: '11px' }}>{r.description || '—'}</td>
-                      <td style={{ padding: '8px 12px', fontFamily: 'var(--font-mono)' }}>{r.quantity}</td>
-                      <td style={{ padding: '8px 12px', fontFamily: 'var(--font-mono)', color: 'var(--ok)' }}>{r.acquisition_value ? fmtBRL(r.acquisition_value) : '—'}</td>
-                      <td style={{ padding: '8px 12px' }}>
-                        <span style={{ fontSize: '10px', padding: '2px 8px', borderRadius: '99px', background: r.action === 'criar' ? 'var(--ok-dim)' : 'var(--low-dim)', color: r.action === 'criar' ? 'var(--ok)' : 'var(--low)', fontWeight: '600' }}>
-                          {r.action === 'criar' ? 'Novo' : 'Atualizar'}
-                        </span>
-                      </td>
+                      <td style={{ color: 'var(--text-3)' }}>{r.description || '—'}</td>
+                      <td style={{ fontFamily: 'var(--font-mono)' }}>{r.quantity}</td>
+                      <td style={{ fontFamily: 'var(--font-mono)' }}>{r.acquisition_value ? fmtBRL(r.acquisition_value) : '—'}</td>
+                      <td><StatusBadge tone={r.action === 'criar' ? 'success' : 'warning'}>{r.action === 'criar' ? 'Novo' : 'Atualizar'}</StatusBadge></td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
-            <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end', marginTop: '16px' }}>
-              <button onClick={() => setImportPreview(null)} style={{ padding: '8px 16px', borderRadius: 'var(--radius-sm)', background: 'transparent', border: '1px solid var(--border)', color: 'var(--text-2)', cursor: 'pointer', fontSize: '13px' }}>Cancelar</button>
-              <button onClick={confirmImport} disabled={importing} style={{ padding: '8px 18px', borderRadius: 'var(--radius-sm)', background: 'var(--brand)', color: '#fff', border: 'none', cursor: 'pointer', fontSize: '13px', fontWeight: '500' }}>
+            <div className="ui-modal-foot ui-actions">
+              <Button onClick={() => setImportPreview(null)}>Cancelar</Button>
+              <Button variant="primary" onClick={confirmImport} disabled={importing}>
                 {importing ? 'Importando...' : 'Confirmar ' + importPreview.filter(r => r.selected).length + ' selecionado(s)'}
-              </button>
+              </Button>
             </div>
-          </div>
+          </Card>
         </div>
       )}
 
@@ -856,32 +809,33 @@ export default function PatrimonioPage() {
 
       {/* Modal de cadastro/edição — overlay flutuante, aparece sobre a lista ou a ficha */}
       {showModal && (
-        <div style={{ position: 'fixed', inset: 0, background: 'var(--overlay)', zIndex: 500, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
-        <div style={{ background: 'var(--bg-card)', border: '1px solid var(--brand)', borderRadius: 'var(--radius)', padding: '24px', maxWidth: '760px', width: '100%', maxHeight: '90vh', overflowY: 'auto' }}>
-          <h3 style={{ fontSize: '16px', fontWeight: '600', marginBottom: '18px' }}>{editItem ? 'Editar bem' : 'Novo bem'}</h3>
+        <div className="ui-overlay">
+        <Card className="ui-modal" style={{ maxWidth: '760px' }}>
+          <div className="ui-modal-head"><h3 className="ui-section-title" style={{ margin: 0 }}>{editItem ? 'Editar bem' : 'Novo bem'}</h3></div>
+          <div className="ui-modal-body">
           {/* Campos essenciais */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '14px', marginBottom: '14px' }}>
+          <div className="ui-form-grid">
             <div style={{ gridColumn: '1 / -1' }}>
-              <label style={L}>Nome *</label>
+              <label className="ui-label">Nome *</label>
               <input value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} placeholder="Ex: Projetor Epson, Mesa de Som..."/>
             </div>
             <div>
-              <label style={L}>Categoria (tipo do bem)</label>
+              <label className="ui-label">Categoria (tipo do bem)</label>
               <select value={form.category} onChange={e => setForm(f => ({ ...f, category: e.target.value }))}>
                 <option value="">Selecione...</option>
                 {PATRIMONIO_TIPOS.map(t => <option key={t} value={t}>{t}</option>)}
               </select>
             </div>
-            <div><label style={L}>Quantidade</label><input type="number" min="1" value={form.quantity} onChange={e => setForm(f => ({ ...f, quantity: e.target.value }))}/></div>
+            <div><label className="ui-label">Quantidade</label><input type="number" min="1" value={form.quantity} onChange={e => setForm(f => ({ ...f, quantity: e.target.value }))}/></div>
             <div>
-              <label style={L}>Localização</label>
+              <label className="ui-label">Localização</label>
               <select value={form.location_id} onChange={e => setForm(f => ({ ...f, location_id: e.target.value }))}>
                 <option value="">Selecione...</option>
                 {locations.map(l => <option key={l.id} value={l.id}>{l.name}</option>)}
               </select>
             </div>
             <div>
-              <label style={L}>Ministério responsável</label>
+              <label className="ui-label">Ministério responsável</label>
               <select value={form.ministry_id} onChange={e => setForm(f => ({ ...f, ministry_id: e.target.value }))}>
                 <option value="">Selecione...</option>
                 {ministries.map(m => <option key={m.id} value={m.id}>{m.name}</option>)}
@@ -889,61 +843,65 @@ export default function PatrimonioPage() {
             </div>
           </div>
           {/* Campos avançados — colapsável */}
-          <details open={!editItem || !!(form.serial_number || form.barcode || form.acquisition_date || form.acquisition_value || form.physical_location || form.supplier || form.nfe_key || form.nfe_file_url || form.notes)} style={{ marginBottom: '14px' }}>
-            <summary style={{ fontSize: '13px', fontWeight: '500', color: 'var(--text-2)', cursor: 'pointer', userSelect: 'none', padding: '8px 10px', borderRadius: 'var(--radius-sm)', background: 'var(--bg-3)', border: '1px solid var(--border)', listStyle: 'none', display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <span style={{ fontSize: '10px' }}>▶</span> Mais detalhes
+          <details open={!editItem || !!(form.serial_number || form.barcode || form.acquisition_date || form.acquisition_value || form.physical_location || form.supplier || form.nfe_key || form.nfe_file_url || form.notes)}>
+            <summary className="ui-btn ui-btn-secondary ui-btn-sm" style={{ listStyle: 'none' }}>
+              <span className="ui-chevron" style={{ display: 'inline-flex' }}><Icon name="chevron" size={14} /></span>Mais detalhes
             </summary>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '14px', marginTop: '12px' }}>
-              <div><label style={L}>Nº de série</label><input value={form.serial_number} onChange={e => setForm(f => ({ ...f, serial_number: e.target.value }))}/></div>
-              <div><label style={L}>Código de barras</label><input value={form.barcode} onChange={e => setForm(f => ({ ...f, barcode: e.target.value }))}/></div>
-              <div><label style={L}>Data de aquisição</label><input type="date" value={form.acquisition_date} onChange={e => setForm(f => ({ ...f, acquisition_date: e.target.value }))}/></div>
-              <div><label style={L}>Valor de aquisição (R$)</label><input type="number" step="0.01" value={form.acquisition_value} onChange={e => setForm(f => ({ ...f, acquisition_value: e.target.value }))}/></div>
-              <div><label style={L}>Vida útil (anos)</label><input type="number" value={form.useful_life_years} onChange={e => setForm(f => ({ ...f, useful_life_years: e.target.value }))}/></div>
-              <div><label style={L}>Depreciação anual (%)</label><input type="number" step="0.1" value={form.depreciation_rate} onChange={e => setForm(f => ({ ...f, depreciation_rate: e.target.value }))}/></div>
-              <div><label style={L}>Localização física</label><input value={form.physical_location} onChange={e => setForm(f => ({ ...f, physical_location: e.target.value }))} placeholder="Ex: Sala de som, Auditório..."/></div>
-              <div><label style={L}>Fornecedor</label><input value={form.supplier} onChange={e => setForm(f => ({ ...f, supplier: e.target.value }))} placeholder="Onde foi adquirido"/></div>
-              <div><label style={L}>Chave da NF-e</label><input value={form.nfe_key} onChange={e => setForm(f => ({ ...f, nfe_key: e.target.value.replace(/\D/g, '').slice(0,44) }))} placeholder="44 dígitos" style={{ fontFamily:'var(--font-mono)', fontSize:'12px' }}/></div>
+            <div className="ui-form-grid" style={{ marginTop: 'var(--space-3)' }}>
+              <div><label className="ui-label">Nº de série</label><input value={form.serial_number} onChange={e => setForm(f => ({ ...f, serial_number: e.target.value }))}/></div>
+              <div><label className="ui-label">Código de barras</label><input value={form.barcode} onChange={e => setForm(f => ({ ...f, barcode: e.target.value }))}/></div>
+              <div><label className="ui-label">Data de aquisição</label><input type="date" value={form.acquisition_date} onChange={e => setForm(f => ({ ...f, acquisition_date: e.target.value }))}/></div>
+              <div><label className="ui-label">Valor de aquisição (R$)</label><input type="number" step="0.01" value={form.acquisition_value} onChange={e => setForm(f => ({ ...f, acquisition_value: e.target.value }))}/></div>
+              <div><label className="ui-label">Vida útil (anos)</label><input type="number" value={form.useful_life_years} onChange={e => setForm(f => ({ ...f, useful_life_years: e.target.value }))}/></div>
+              <div><label className="ui-label">Depreciação anual (%)</label><input type="number" step="0.1" value={form.depreciation_rate} onChange={e => setForm(f => ({ ...f, depreciation_rate: e.target.value }))}/></div>
+              <div><label className="ui-label">Localização física</label><input value={form.physical_location} onChange={e => setForm(f => ({ ...f, physical_location: e.target.value }))} placeholder="Ex: Sala de som, Auditório..."/></div>
+              <div><label className="ui-label">Fornecedor</label><input value={form.supplier} onChange={e => setForm(f => ({ ...f, supplier: e.target.value }))} placeholder="Onde foi adquirido"/></div>
+              <div><label className="ui-label">Chave da NF-e</label><input value={form.nfe_key} onChange={e => setForm(f => ({ ...f, nfe_key: e.target.value.replace(/\D/g, '').slice(0,44) }))} placeholder="44 dígitos" style={{ fontFamily:'var(--font-mono)', fontSize:'12px' }}/></div>
               <div style={{ gridColumn: '1 / -1' }}>
-                <label style={L}>Foto / arquivo da nota fiscal</label>
+                <label className="ui-label">Foto / arquivo da nota fiscal</label>
                 <div style={{ display:'flex', gap:'8px', alignItems:'center', flexWrap:'wrap' }}>
                   <input type="file" accept="image/*,.pdf,.xml" onChange={handleUploadNfe} style={{ fontSize:'12px' }}/>
                   {uploading && <span style={{ fontSize:'12px', color:'var(--text-3)' }}>Enviando...</span>}
                   {form.nfe_file_url && (
                     <>
-                      <a href={form.nfe_file_url} target="_blank" rel="noopener noreferrer" style={{ fontSize:'12px', color:'var(--brand-light)' }}>✓ Ver arquivo</a>
-                      <button type="button" onClick={() => setForm(f => ({ ...f, nfe_file_url: '' }))} style={{ fontSize:'12px', color:'var(--empty)', background:'none', border:'1px solid var(--empty-dim)', borderRadius:'6px', padding:'3px 10px', cursor:'pointer' }}>Remover arquivo</button>
+                      <a href={form.nfe_file_url} target="_blank" rel="noopener noreferrer" className="ui-btn ui-btn-secondary ui-btn-sm"><Icon name="file" size={14} />Ver arquivo</a>
+                      <Button size="sm" variant="danger" icon="delete" onClick={() => setForm(f => ({ ...f, nfe_file_url: '' }))}>Remover arquivo</Button>
                     </>
                   )}
                 </div>
               </div>
-              <div style={{ gridColumn: '1 / -1' }}><label style={L}>Observações</label><input value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))}/></div>
+              <div style={{ gridColumn: '1 / -1' }}><label className="ui-label">Observações</label><input value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))}/></div>
             </div>
           </details>
-          {formError && <div style={{ marginBottom: '12px', color: 'var(--empty)', fontSize: '13px' }}>{formError}</div>}
-          <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
-            <button onClick={() => { setShowModal(false); setEditItem(null); if (returnToDetailId) { const r = items.find(x => x.id === returnToDetailId); if (r) setDetail(r); setReturnToDetailId(null) } }} style={{ padding: '8px 16px', borderRadius: 'var(--radius-sm)', background: 'transparent', border: '1px solid var(--border)', color: 'var(--text-2)', cursor: 'pointer', fontSize: '13px' }}>Cancelar</button>
-            <button onClick={handleSave} disabled={saving} style={{ padding: '8px 18px', borderRadius: 'var(--radius-sm)', background: 'var(--brand)', color: '#fff', border: 'none', cursor: 'pointer', fontSize: '13px', fontWeight: '500' }}>{saving ? 'Salvando...' : editItem ? 'Atualizar' : 'Cadastrar'}</button>
           </div>
-        </div>
+          <div className="ui-modal-foot">
+            {formError && <div className="ui-alert ui-alert-danger" role="alert"><Icon name="error" />{formError}</div>}
+            <div className="ui-actions">
+              <Button onClick={() => { setShowModal(false); setEditItem(null); if (returnToDetailId) { const r = items.find(x => x.id === returnToDetailId); if (r) setDetail(r); setReturnToDetailId(null) } }}>Cancelar</Button>
+              <Button variant="primary" onClick={handleSave} disabled={saving}>{saving ? 'Salvando...' : editItem ? 'Atualizar' : 'Cadastrar'}</Button>
+            </div>
+          </div>
+        </Card>
         </div>
       )}
 
       {/* Modal de propostas de alteração da planilha — overlay, aparece sobre lista ou ficha */}
       {showPending && (
-        <div style={{ position: 'fixed', inset: 0, background: 'var(--overlay)', zIndex: 500, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
-          <div style={{ background: 'var(--bg-2)', borderRadius: 'var(--radius)', padding: '24px', maxWidth: '760px', width: '100%', maxHeight: '85vh', display: 'flex', flexDirection: 'column' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-              <h3 style={{ fontSize: '16px', fontWeight: '600' }}>Mudanças pendentes da planilha ({pendingChanges.length})</h3>
-              <button onClick={() => setShowPending(false)} style={{ padding: '6px 12px', borderRadius: 'var(--radius-sm)', background: 'transparent', border: '1px solid var(--border)', color: 'var(--text-2)', cursor: 'pointer', fontSize: '13px' }}>Fechar</button>
+        <div className="ui-overlay">
+          <Card className="ui-modal" style={{ maxWidth: '760px' }}>
+            <div className="ui-modal-head">
+              <h3 className="ui-section-title" style={{ margin: 0, flex: 1 }}>Mudanças pendentes da planilha ({pendingChanges.length})</h3>
+              <Button size="sm" icon="close" onClick={() => setShowPending(false)}>Fechar</Button>
             </div>
+            <div className="ui-modal-body">
             {pendingChanges.length === 0 ? (
-              <div style={{ padding: '30px', textAlign: 'center', color: 'var(--text-3)', fontSize: '13px' }}>Nenhuma mudança pendente. 🎉</div>
+              <div className="ui-empty">Nenhuma mudança pendente.</div>
             ) : (
               <>
               {/* Barra de ações em massa */}
               {isAdmin && (
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center', marginBottom: '12px', paddingBottom: '12px', borderBottom: '1px solid var(--border)' }}>
-                  <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: 'var(--text-2)', cursor: 'pointer' }}>
+                <div className="ui-head-actions" style={{ alignItems: 'center', marginBottom: 'var(--space-3)', paddingBottom: 'var(--space-3)', borderBottom: '1px solid var(--border)' }}>
+                  <label className="ui-check">
                     <input type="checkbox" checked={selectedIds.size === pendingChanges.length && pendingChanges.length > 0} onChange={toggleSelectAll} disabled={!!bulkProgress}/>
                     Selecionar todas
                   </label>
@@ -952,32 +910,32 @@ export default function PatrimonioPage() {
                   {bulkProgress ? (
                     <span style={{ fontSize: '13px', color: 'var(--low)', fontWeight: '600' }}>Aplicando {bulkProgress.done}/{bulkProgress.total}...</span>
                   ) : (
-                    <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-                      <button onClick={async () => { if (await confirmDialog({ title: 'Aprovar propostas', message: 'Aprovar as ' + selectedIds.size + ' propostas selecionadas?', confirmLabel: 'Aprovar', danger: false })) aprovarEmLote(pendingChanges.filter(p => selectedIds.has(p.id))) }} disabled={selectedIds.size === 0} style={{ padding: '6px 12px', borderRadius: 'var(--radius-sm)', background: selectedIds.size === 0 ? 'var(--bg-3)' : 'var(--brand)', color: selectedIds.size === 0 ? 'var(--text-3)' : '#fff', border: 'none', cursor: selectedIds.size === 0 ? 'default' : 'pointer', fontSize: '12px', fontWeight: '500' }}>Aprovar selecionadas</button>
-                      <button onClick={async () => { if (await confirmDialog({ title: 'Rejeitar propostas', message: 'Rejeitar as ' + selectedIds.size + ' propostas selecionadas?', confirmLabel: 'Rejeitar' })) rejeitarEmLote(pendingChanges.filter(p => selectedIds.has(p.id))) }} disabled={selectedIds.size === 0} style={{ padding: '6px 12px', borderRadius: 'var(--radius-sm)', background: 'transparent', border: '1px solid var(--border)', color: selectedIds.size === 0 ? 'var(--text-3)' : 'var(--text-2)', cursor: selectedIds.size === 0 ? 'default' : 'pointer', fontSize: '12px' }}>Rejeitar selecionadas</button>
-                      <button onClick={async () => { if (await confirmDialog({ title: 'Aprovar propostas', message: 'Aprovar TODAS as ' + pendingChanges.length + ' propostas pendentes?', confirmLabel: 'Aprovar', danger: false })) aprovarEmLote(pendingChanges) }} style={{ padding: '6px 12px', borderRadius: 'var(--radius-sm)', background: 'var(--ok-dim)', color: 'var(--ok)', border: '1px solid var(--ok)', cursor: 'pointer', fontSize: '12px', fontWeight: '600' }}>Aprovar todas</button>
-                      <button onClick={async () => { if (await confirmDialog({ title: 'Rejeitar propostas', message: 'Rejeitar TODAS as ' + pendingChanges.length + ' propostas pendentes?', confirmLabel: 'Rejeitar' })) rejeitarEmLote(pendingChanges) }} style={{ padding: '6px 12px', borderRadius: 'var(--radius-sm)', background: 'var(--empty-dim)', color: 'var(--empty)', border: '1px solid var(--empty)', cursor: 'pointer', fontSize: '12px', fontWeight: '600' }}>Rejeitar todas</button>
+                    <div className="ui-head-actions">
+                      <Button size="sm" variant="primary" onClick={async () => { if (await confirmDialog({ title: 'Aprovar propostas', message: 'Aprovar as ' + selectedIds.size + ' propostas selecionadas?', confirmLabel: 'Aprovar', danger: false })) aprovarEmLote(pendingChanges.filter(p => selectedIds.has(p.id))) }} disabled={selectedIds.size === 0}>Aprovar selecionadas</Button>
+                      <Button size="sm" onClick={async () => { if (await confirmDialog({ title: 'Rejeitar propostas', message: 'Rejeitar as ' + selectedIds.size + ' propostas selecionadas?', confirmLabel: 'Rejeitar' })) rejeitarEmLote(pendingChanges.filter(p => selectedIds.has(p.id))) }} disabled={selectedIds.size === 0}>Rejeitar selecionadas</Button>
+                      <Button size="sm" icon="success" onClick={async () => { if (await confirmDialog({ title: 'Aprovar propostas', message: 'Aprovar TODAS as ' + pendingChanges.length + ' propostas pendentes?', confirmLabel: 'Aprovar', danger: false })) aprovarEmLote(pendingChanges) }}>Aprovar todas</Button>
+                      <Button size="sm" variant="danger" onClick={async () => { if (await confirmDialog({ title: 'Rejeitar propostas', message: 'Rejeitar TODAS as ' + pendingChanges.length + ' propostas pendentes?', confirmLabel: 'Rejeitar' })) rejeitarEmLote(pendingChanges) }}>Rejeitar todas</Button>
                     </div>
                   )}
                 </div>
               )}
-              <div style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              <div className="ui-stack">
                 {pendingChanges.map((prop) => {
                   const pd = prop.proposed_data || {}
                   const cd = prop.current_data || {}
-                  const cfg = prop.change_type === 'criar'
-                    ? { label: 'Novo item', color: 'var(--ok)', bg: 'var(--ok-dim)' }
+                  const cfg: { label: string; tone: StatusTone } = prop.change_type === 'criar'
+                    ? { label: 'Novo item', tone: 'success' }
                     : prop.change_type === 'atualizar'
-                    ? { label: 'Atualização', color: 'var(--low)', bg: 'var(--low-dim)' }
-                    : { label: 'Sumiu da planilha', color: 'var(--empty)', bg: 'var(--empty-dim)' }
+                    ? { label: 'Atualização', tone: 'warning' }
+                    : { label: 'Sumiu da planilha', tone: 'danger' }
                   return (
-                    <div key={prop.id} style={{ border: '1px solid ' + (selectedIds.has(prop.id) ? 'var(--brand)' : 'var(--border)'), borderRadius: 'var(--radius)', padding: '14px', background: 'var(--bg-card)' }}>
+                    <Card key={prop.id} style={{ flexShrink: 0, borderColor: selectedIds.has(prop.id) ? 'var(--brand)' : 'var(--border)' }}>
                       <div style={{ display: 'flex', gap: '10px', alignItems: 'flex-start', marginBottom: '10px' }}>
                         {isAdmin && (
-                          <input type="checkbox" checked={selectedIds.has(prop.id)} onChange={() => toggleSelected(prop.id)} disabled={!!bulkProgress} style={{ marginTop: '3px' }}/>
+                          <input type="checkbox" checked={selectedIds.has(prop.id)} onChange={() => toggleSelected(prop.id)} disabled={!!bulkProgress} style={{ marginTop: '3px', width: 'auto' }}/>
                         )}
                         <div style={{ minWidth: 0 }}>
-                          <span style={{ fontSize: '10px', padding: '2px 8px', borderRadius: '99px', background: cfg.bg, color: cfg.color, fontWeight: '600' }}>{cfg.label}</span>
+                          <StatusBadge tone={cfg.tone}>{cfg.label}</StatusBadge>
                           <div style={{ fontSize: '14px', fontWeight: '600', color: 'var(--text-1)', marginTop: '6px' }}>{pd.name || cd.name || '—'}</div>
                           <div style={{ fontSize: '11px', color: 'var(--text-3)', fontFamily: 'var(--font-mono)' }}>ID {prop.external_id}</div>
                         </div>
@@ -1012,18 +970,19 @@ export default function PatrimonioPage() {
                       )}
 
                       {isAdmin && (
-                        <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end', marginTop: '12px' }}>
-                          <button onClick={() => rejeitarProposta(prop)} disabled={resolvingId === prop.id || !!bulkProgress} style={{ padding: '6px 14px', borderRadius: 'var(--radius-sm)', background: 'transparent', border: '1px solid var(--border)', color: 'var(--text-2)', cursor: 'pointer', fontSize: '13px' }}>Rejeitar</button>
-                          <button onClick={() => aprovarProposta(prop)} disabled={resolvingId === prop.id || !!bulkProgress} style={{ padding: '6px 16px', borderRadius: 'var(--radius-sm)', background: 'var(--brand)', color: '#fff', border: 'none', cursor: 'pointer', fontSize: '13px', fontWeight: '500' }}>{resolvingId === prop.id ? '...' : 'Aprovar'}</button>
+                        <div className="ui-actions" style={{ marginTop: 'var(--space-3)' }}>
+                          <Button size="sm" onClick={() => rejeitarProposta(prop)} disabled={resolvingId === prop.id || !!bulkProgress}>Rejeitar</Button>
+                          <Button size="sm" variant="primary" onClick={() => aprovarProposta(prop)} disabled={resolvingId === prop.id || !!bulkProgress}>{resolvingId === prop.id ? '...' : 'Aprovar'}</Button>
                         </div>
                       )}
-                    </div>
+                    </Card>
                   )
                 })}
               </div>
               </>
             )}
-          </div>
+            </div>
+          </Card>
         </div>
       )}
     </div>
@@ -1196,144 +1155,144 @@ function PatrimonioDetalhe({ item, ministries, onBack, onEdit, isAdmin, profile 
 
   return (
     <div>
-      <button onClick={onBack} style={{ padding: '6px 14px', borderRadius: 'var(--radius-sm)', background: 'transparent', border: '1px solid var(--border)', color: 'var(--text-2)', cursor: 'pointer', fontSize: '13px', marginBottom: '16px' }}>← Voltar</button>
+      <div className="ui-mb"><Button size="sm" icon="back" onClick={onBack}>Voltar</Button></div>
 
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '20px', flexWrap: 'wrap', gap: '12px' }}>
+      <header className="ui-page-head">
         <div>
-          <h1 style={{ fontSize: '22px', fontWeight: '600' }}>{item.name}</h1>
-          <div style={{ display: 'flex', gap: '12px', marginTop: '6px', fontSize: '13px', color: 'var(--text-3)', flexWrap: 'wrap' }}>
-            {item.category && <span>📁 {item.category}</span>}
-            {item.ministry?.name && <span>👥 {item.ministry.name}</span>}
-            {item.physical_location && <span>📍 {item.physical_location}</span>}
-            <span style={{ padding: '0 8px', borderRadius: '99px', background: STATUS_CFG[status].bg, color: STATUS_CFG[status].color, fontWeight: '600' }}>{STATUS_CFG[status].label}</span>
+          <h1 className="ui-title">{item.name}</h1>
+          <div className="ui-meta" style={{ marginTop: 'var(--space-2)' }}>
+            {item.category && <span><Icon name="folder" size={14} />{item.category}</span>}
+            {item.ministry?.name && <span><Icon name="members" size={14} />{item.ministry.name}</span>}
+            {item.physical_location && <span><Icon name="location" size={14} />{item.physical_location}</span>}
+            <StatusBadge tone={STATUS_CFG[status].tone}>{STATUS_CFG[status].label}</StatusBadge>
           </div>
         </div>
-        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-          {isAdmin && <button onClick={() => onEdit(item)} style={{ padding: '8px 14px', borderRadius: 'var(--radius-sm)', background: 'var(--bg-3)', border: '1px solid var(--border)', color: 'var(--text-1)', cursor: 'pointer', fontSize: '13px' }}>Editar</button>}
-          {isAdmin && <button onClick={excluirBem} style={{ padding: '8px 14px', borderRadius: 'var(--radius-sm)', background: 'var(--empty-dim)', border: '1px solid var(--empty)', color: 'var(--empty)', cursor: 'pointer', fontSize: '13px' }}>Excluir</button>}
-          <button onClick={() => setShowManut(true)} style={{ padding: '8px 14px', borderRadius: 'var(--radius-sm)', background: 'var(--bg-3)', border: '1px solid var(--border)', color: 'var(--text-1)', cursor: 'pointer', fontSize: '13px' }}>+ Manutenção</button>
+        <div className="ui-head-actions">
+          {isAdmin && <Button icon="edit" onClick={() => onEdit(item)}>Editar</Button>}
+          {isAdmin && <Button variant="danger" icon="delete" onClick={excluirBem}>Excluir</Button>}
+          <Button icon="maintenance" onClick={() => setShowManut(true)}>Manutenção</Button>
           {status === 'emprestado' ? (<>
-            <button onClick={gerarTermo} style={{ padding: '8px 14px', borderRadius: 'var(--radius-sm)', background: 'var(--bg-3)', border: '1px solid var(--border)', color: 'var(--text-1)', cursor: 'pointer', fontSize: '13px' }}>📄 Termo</button>
-            <button onClick={devolverEmprestimo} style={{ padding: '8px 14px', borderRadius: 'var(--radius-sm)', background: 'var(--ok)', color: '#fff', border: 'none', cursor: 'pointer', fontSize: '13px', fontWeight: '500' }}>Registrar devolução</button>
+            <Button icon="file" onClick={gerarTermo}>Termo</Button>
+            <Button variant="primary" icon="stockIn" onClick={devolverEmprestimo}>Registrar devolução</Button>
           </>) : status === 'em_manutencao' ? (
-            <button onClick={concluirManutencao} style={{ padding: '8px 14px', borderRadius: 'var(--radius-sm)', background: 'var(--ok)', color: '#fff', border: 'none', cursor: 'pointer', fontSize: '13px', fontWeight: '500' }}>Concluir manutenção</button>
+            <Button variant="primary" icon="success" onClick={concluirManutencao}>Concluir manutenção</Button>
           ) : (
-            <button onClick={() => setShowEmprestimo(true)} style={{ padding: '8px 14px', borderRadius: 'var(--radius-sm)', background: 'var(--info)', color: '#fff', border: 'none', cursor: 'pointer', fontSize: '13px', fontWeight: '500' }}>Emprestar</button>
+            <Button variant="primary" icon="stockOut" onClick={() => setShowEmprestimo(true)}>Emprestar</Button>
           )}
         </div>
-      </div>
+      </header>
 
       {/* Cards de valor */}
       {item.acquisition_value && (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '12px', marginBottom: '20px' }}>
-          <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', padding: '14px' }}>
-            <div style={{ fontSize: '10px', color: 'var(--text-3)', textTransform: 'uppercase', fontWeight: '600' }}>Valor de aquisição</div>
-            <div style={{ fontSize: '18px', fontWeight: '700', color: 'var(--ok)', fontFamily: 'var(--font-mono)', marginTop: '4px' }}>{fmtBRL(vAquisicaoTotal)}</div>
-            <div style={{ fontSize: '10px', color: 'var(--text-3)', marginTop: '2px' }}>
+        <div className="ui-form-grid ui-mb">
+          <Card>
+            <div className="ui-stat-label">Valor de aquisição</div>
+            <div className="ui-stat-value" style={{ color: 'var(--ok)' }}>{fmtBRL(vAquisicaoTotal)}</div>
+            <div className="ui-hint">
               {qtd > 1 ? `${fmtBRL(item.acquisition_value)} × ${qtd} un` : ''}
               {item.acquisition_date && (qtd > 1 ? ' · ' : '') + new Date(item.acquisition_date).toLocaleDateString('pt-BR')}
             </div>
-          </div>
-          <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', padding: '14px' }}>
-            <div style={{ fontSize: '10px', color: 'var(--text-3)', textTransform: 'uppercase', fontWeight: '600' }}>Valor atual</div>
-            <div style={{ fontSize: '18px', fontWeight: '700', color: 'var(--low)', fontFamily: 'var(--font-mono)', marginTop: '4px' }}>{fmtBRL(vAtual)}</div>
-            <div style={{ fontSize: '10px', color: 'var(--text-3)', marginTop: '2px' }}>{qtd > 1 ? `${fmtBRL(vUnitarioAtual)}/un · ` : ''}{item.useful_life_years || 5} anos de vida útil · {anos.toFixed(1)} decorridos</div>
-          </div>
-          <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', padding: '14px' }}>
-            <div style={{ fontSize: '10px', color: 'var(--text-3)', textTransform: 'uppercase', fontWeight: '600' }}>Depreciação acumulada</div>
-            <div style={{ fontSize: '18px', fontWeight: '700', color: 'var(--empty)', fontFamily: 'var(--font-mono)', marginTop: '4px' }}>{fmtBRL(depreciado)}</div>
-          </div>
+          </Card>
+          <Card>
+            <div className="ui-stat-label">Valor atual</div>
+            <div className="ui-stat-value" style={{ color: 'var(--low)' }}>{fmtBRL(vAtual)}</div>
+            <div className="ui-hint">{qtd > 1 ? `${fmtBRL(vUnitarioAtual)}/un · ` : ''}{item.useful_life_years || 5} anos de vida útil · {anos.toFixed(1)} decorridos</div>
+          </Card>
+          <Card>
+            <div className="ui-stat-label">Depreciação acumulada</div>
+            <div className="ui-stat-value" style={{ color: 'var(--empty)' }}>{fmtBRL(depreciado)}</div>
+          </Card>
         </div>
       )}
 
       {/* Informações adicionais */}
       {((item as any).supplier || (item as any).nfe_key || (item as any).nfe_file_url || item.serial_number) && (
-        <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', padding: '16px', marginBottom: '20px' }}>
-          <h3 style={{ fontSize: '13px', fontWeight: '600', marginBottom: '12px', color: 'var(--text-2)' }}>Informações de aquisição</h3>
+        <Card className="ui-mb">
+          <h3 className="ui-sub-title ui-mb">Informações de aquisição</h3>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px', fontSize: '13px' }}>
             {(item as any).supplier && (
               <div>
-                <div style={{ fontSize: '10px', color: 'var(--text-3)', textTransform: 'uppercase', fontWeight: '600', marginBottom: '3px' }}>Fornecedor</div>
+                <div className="ui-stat-label">Fornecedor</div>
                 <div style={{ color: 'var(--text-1)' }}>{(item as any).supplier}</div>
               </div>
             )}
             {item.serial_number && (
               <div>
-                <div style={{ fontSize: '10px', color: 'var(--text-3)', textTransform: 'uppercase', fontWeight: '600', marginBottom: '3px' }}>Nº de série</div>
+                <div className="ui-stat-label">Nº de série</div>
                 <div style={{ color: 'var(--text-1)', fontFamily: 'var(--font-mono)' }}>{item.serial_number}</div>
               </div>
             )}
             {(item as any).nfe_key && (
               <div style={{ gridColumn: '1 / -1' }}>
-                <div style={{ fontSize: '10px', color: 'var(--text-3)', textTransform: 'uppercase', fontWeight: '600', marginBottom: '3px' }}>Chave da NF-e</div>
+                <div className="ui-stat-label">Chave da NF-e</div>
                 <div style={{ color: 'var(--text-1)', fontFamily: 'var(--font-mono)', fontSize: '11px', wordBreak: 'break-all' }}>{(item as any).nfe_key}</div>
               </div>
             )}
             {(item as any).nfe_file_url && (
               <div>
-                <div style={{ fontSize: '10px', color: 'var(--text-3)', textTransform: 'uppercase', fontWeight: '600', marginBottom: '3px' }}>Nota fiscal</div>
-                <a href={(item as any).nfe_file_url} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', color: 'var(--brand-light)', textDecoration: 'none', fontSize: '13px' }}>
-                  📎 Ver arquivo da nota
+                <div className="ui-stat-label">Nota fiscal</div>
+                <a href={(item as any).nfe_file_url} target="_blank" rel="noopener noreferrer" className="ui-btn ui-btn-secondary ui-btn-sm">
+                  <Icon name="file" size={14} />Ver arquivo da nota
                 </a>
               </div>
             )}
           </div>
-        </div>
+        </Card>
       )}
 
       {/* Form manutenção */}
       {showManut && (
-        <div style={{ background: 'var(--bg-card)', border: '1px solid var(--low)', borderRadius: 'var(--radius)', padding: '18px', marginBottom: '16px' }}>
-          <h3 style={{ fontSize: '14px', fontWeight: '600', marginBottom: '14px' }}>Registrar manutenção</h3>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '12px', marginBottom: '12px' }}>
-            <div><label style={L}>Data *</label><input type="date" value={mForm.date} onChange={e => setMForm(f => ({ ...f, date: e.target.value }))}/></div>
-            <div><label style={L}>Custo (R$)</label><input type="number" step="0.01" value={mForm.cost} onChange={e => setMForm(f => ({ ...f, cost: e.target.value }))}/></div>
-            <div><label style={L}>Realizada por</label><input value={mForm.performed_by} onChange={e => setMForm(f => ({ ...f, performed_by: e.target.value }))}/></div>
-            <div><label style={L}>Próxima manutenção</label><input type="date" value={mForm.next_maintenance_date} onChange={e => setMForm(f => ({ ...f, next_maintenance_date: e.target.value }))}/></div>
-            <div style={{ gridColumn: '1 / -1' }}><label style={L}>Descrição *</label><input value={mForm.description} onChange={e => setMForm(f => ({ ...f, description: e.target.value }))}/></div>
+        <Card className="ui-form">
+          <h3 className="ui-section-title">Registrar manutenção</h3>
+          <div className="ui-form-grid">
+            <div><label className="ui-label">Data *</label><input type="date" value={mForm.date} onChange={e => setMForm(f => ({ ...f, date: e.target.value }))}/></div>
+            <div><label className="ui-label">Custo (R$)</label><input type="number" step="0.01" value={mForm.cost} onChange={e => setMForm(f => ({ ...f, cost: e.target.value }))}/></div>
+            <div><label className="ui-label">Realizada por</label><input value={mForm.performed_by} onChange={e => setMForm(f => ({ ...f, performed_by: e.target.value }))}/></div>
+            <div><label className="ui-label">Próxima manutenção</label><input type="date" value={mForm.next_maintenance_date} onChange={e => setMForm(f => ({ ...f, next_maintenance_date: e.target.value }))}/></div>
+            <div style={{ gridColumn: '1 / -1' }}><label className="ui-label">Descrição *</label><input value={mForm.description} onChange={e => setMForm(f => ({ ...f, description: e.target.value }))}/></div>
           </div>
-          <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
-            <button onClick={() => setShowManut(false)} style={{ padding: '7px 14px', borderRadius: 'var(--radius-sm)', background: 'transparent', border: '1px solid var(--border)', color: 'var(--text-2)', cursor: 'pointer', fontSize: '13px' }}>Cancelar</button>
-            <button onClick={saveManutencao} disabled={saving} style={{ padding: '7px 16px', borderRadius: 'var(--radius-sm)', background: 'var(--low)', color: '#fff', border: 'none', cursor: 'pointer', fontSize: '13px', fontWeight: '500' }}>Salvar</button>
+          <div className="ui-actions">
+            <Button onClick={() => setShowManut(false)}>Cancelar</Button>
+            <Button variant="primary" onClick={saveManutencao} disabled={saving}>Salvar</Button>
           </div>
-        </div>
+        </Card>
       )}
 
       {/* Form empréstimo */}
       {showEmprestimo && (
-        <div style={{ background: 'var(--bg-card)', border: '1px solid var(--info)', borderRadius: 'var(--radius)', padding: '18px', marginBottom: '16px' }}>
-          <h3 style={{ fontSize: '14px', fontWeight: '600', marginBottom: '14px' }}>Registrar empréstimo</h3>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '12px', marginBottom: '12px' }}>
-            <div><label style={L}>Responsável *</label><input value={eForm.responsible_person} onChange={e => setEForm(f => ({ ...f, responsible_person: e.target.value }))} placeholder="Nome de quem está levando"/></div>
-            <div><label style={L}>Devolução prevista</label><input type="date" value={eForm.expected_return_date} onChange={e => setEForm(f => ({ ...f, expected_return_date: e.target.value }))}/></div>
-            <div style={{ gridColumn: '1 / -1' }}><label style={L}>Observação</label><input value={eForm.notes} onChange={e => setEForm(f => ({ ...f, notes: e.target.value }))}/></div>
+        <Card className="ui-form">
+          <h3 className="ui-section-title">Registrar empréstimo</h3>
+          <div className="ui-form-grid">
+            <div><label className="ui-label">Responsável *</label><input value={eForm.responsible_person} onChange={e => setEForm(f => ({ ...f, responsible_person: e.target.value }))} placeholder="Nome de quem está levando"/></div>
+            <div><label className="ui-label">Devolução prevista</label><input type="date" value={eForm.expected_return_date} onChange={e => setEForm(f => ({ ...f, expected_return_date: e.target.value }))}/></div>
+            <div style={{ gridColumn: '1 / -1' }}><label className="ui-label">Observação</label><input value={eForm.notes} onChange={e => setEForm(f => ({ ...f, notes: e.target.value }))}/></div>
           </div>
-          <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
-            <button onClick={() => setShowEmprestimo(false)} style={{ padding: '7px 14px', borderRadius: 'var(--radius-sm)', background: 'transparent', border: '1px solid var(--border)', color: 'var(--text-2)', cursor: 'pointer', fontSize: '13px' }}>Cancelar</button>
-            <button onClick={saveEmprestimo} disabled={saving} style={{ padding: '7px 16px', borderRadius: 'var(--radius-sm)', background: 'var(--info)', color: '#fff', border: 'none', cursor: 'pointer', fontSize: '13px', fontWeight: '500' }}>Registrar</button>
+          <div className="ui-actions">
+            <Button onClick={() => setShowEmprestimo(false)}>Cancelar</Button>
+            <Button variant="primary" onClick={saveEmprestimo} disabled={saving}>Registrar</Button>
           </div>
-        </div>
+        </Card>
       )}
 
       {/* Histórico de manutenções */}
-      <div style={{ marginBottom: '20px' }}>
-        <h3 style={{ fontSize: '14px', fontWeight: '600', marginBottom: '12px' }}>Histórico de manutenções</h3>
+      <div className="ui-mb">
+        <h3 className="ui-section-title">Histórico de manutenções</h3>
         {manutencoes.length === 0 ? (
-          <div style={{ fontSize: '13px', color: 'var(--text-3)', padding: '20px', textAlign: 'center', background: 'var(--bg-card)', borderRadius: 'var(--radius)', border: '1px solid var(--border)' }}>Nenhuma manutenção registrada</div>
+          <Card className="ui-empty">Nenhuma manutenção registrada</Card>
         ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+          <div className="ui-stack">
             {manutencoes.map(m => (
-              <div key={m.id} style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', padding: '12px 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+              <Card key={m.id} className="ui-panel-head" style={{ marginBottom: 0, flexWrap: 'wrap' }}>
                 <div>
-                  <div style={{ fontSize: '13px', fontWeight: '500', color: 'var(--text-1)' }}>{m.description}</div>
-                  <div style={{ fontSize: '11px', color: 'var(--text-3)', marginTop: '2px' }}>
+                  <div style={{ fontSize: 'var(--fs-body)', fontWeight: 500 }}>{m.description}</div>
+                  <div className="ui-hint">
                     {new Date(m.date + 'T12:00:00').toLocaleDateString('pt-BR')}
                     {m.performed_by && ` · ${m.performed_by}`}
                     {m.next_maintenance_date && ` · próxima: ${new Date(m.next_maintenance_date + 'T12:00:00').toLocaleDateString('pt-BR')}`}
                   </div>
                 </div>
-                {m.cost != null && <span style={{ fontSize: '13px', fontWeight: '600', color: 'var(--empty)', fontFamily: 'var(--font-mono)' }}>{fmtBRL(m.cost)}</span>}
-              </div>
+                {m.cost != null && <span style={{ fontWeight: 600, fontFamily: 'var(--font-mono)' }}>{fmtBRL(m.cost)}</span>}
+              </Card>
             ))}
           </div>
         )}
@@ -1341,23 +1300,26 @@ function PatrimonioDetalhe({ item, ministries, onBack, onEdit, isAdmin, profile 
 
       {/* Histórico de movimentações */}
       <div>
-        <h3 style={{ fontSize: '14px', fontWeight: '600', marginBottom: '12px' }}>Histórico de movimentações</h3>
+        <h3 className="ui-section-title">Histórico de movimentações</h3>
         {movimentacoes.length === 0 ? (
-          <div style={{ fontSize: '13px', color: 'var(--text-3)', padding: '20px', textAlign: 'center', background: 'var(--bg-card)', borderRadius: 'var(--radius)', border: '1px solid var(--border)' }}>Nenhuma movimentação registrada</div>
+          <Card className="ui-empty">Nenhuma movimentação registrada</Card>
         ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+          <div className="ui-stack">
             {movimentacoes.map(mv => (
-              <div key={mv.id} style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', padding: '12px 16px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
-                  <div style={{ fontSize: '13px', fontWeight: '500', color: 'var(--text-1)', textTransform: 'capitalize' }}>
-                    {mv.type === 'emprestimo' ? '📤 Empréstimo' : mv.type === 'devolucao' ? '📥 Devolução' : mv.type}
-                    {mv.responsible_person && ` — ${mv.responsible_person}`}
+              <Card key={mv.id}>
+                <div className="ui-panel-head" style={{ marginBottom: 0, flexWrap: 'wrap' }}>
+                  <div className="ui-meta" style={{ color: 'var(--text-1)', fontWeight: 500 }}>
+                    <span>
+                      {(mv.type === 'emprestimo' || mv.type === 'devolucao') && <Icon name={mv.type === 'emprestimo' ? 'stockOut' : 'stockIn'} size={14} />}
+                      {mv.type === 'emprestimo' ? 'Empréstimo' : mv.type === 'devolucao' ? 'Devolução' : mv.type}
+                      {mv.responsible_person && ` — ${mv.responsible_person}`}
+                    </span>
                   </div>
-                  <span style={{ fontSize: '11px', color: 'var(--text-3)' }}>{new Date(mv.created_at).toLocaleDateString('pt-BR')}</span>
+                  <span className="ui-hint">{new Date(mv.created_at).toLocaleDateString('pt-BR')}</span>
                 </div>
-                {mv.expected_return_date && <div style={{ fontSize: '11px', color: 'var(--low)', marginTop: '4px' }}>Devolução prevista: {new Date(mv.expected_return_date + 'T12:00:00').toLocaleDateString('pt-BR')}</div>}
-                {mv.notes && <div style={{ fontSize: '11px', color: 'var(--text-3)', marginTop: '4px' }}>{mv.notes}</div>}
-              </div>
+                {mv.expected_return_date && <div className="ui-hint" style={{ color: 'var(--low)' }}>Devolução prevista: {new Date(mv.expected_return_date + 'T12:00:00').toLocaleDateString('pt-BR')}</div>}
+                {mv.notes && <div className="ui-hint">{mv.notes}</div>}
+              </Card>
             ))}
           </div>
         )}
