@@ -55,7 +55,6 @@ function RelatoriosPage() {
   const theme = useSyncTheme()
   // A área vem da URL (?area=), para o menu lateral apontar direto para cada uma
   const area = useSearchParams().get('area')
-  const setView = (v: string) => window.history.replaceState(null, '', '?area=' + v)
   const isSuperAdmin = profile?.role === 'super_admin'
   // Área sem permissão (ex.: URL digitada) cai em Estoque
   const view: 'estoque' | 'igreja' | 'sistema' =
@@ -837,21 +836,12 @@ function RelatoriosPage() {
               </button>
             </div>
           )}
-          {isAdmin && (
-            <div style={{ display:'flex', gap:'4px', background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:'var(--radius-sm)', padding:'3px' }}>
-              {(['estoque','igreja', ...(isSuperAdmin ? ['sistema'] as const : [])] as const).map(v => (
-                <button key={v} onClick={() => setView(v)} style={{
-                  padding:'7px 16px', borderRadius:'6px', cursor:'pointer', fontSize:'13px', fontWeight:'500',
-                  background: view===v ? 'var(--brand)' : 'transparent',
-                  color: view===v ? '#fff' : 'var(--text-2)', border:'none',
-                }}>{v === 'estoque' ? 'Estoque' : v === 'igreja' ? 'Igreja' : 'Sistema'}</button>
-              ))}
-            </div>
-          )}
         </div>
       </div>
 
-      {view === 'sistema' && isSuperAdmin ? (
+      {!profile && (area === 'igreja' || area === 'sistema') ? (
+        <div style={{ textAlign:'center', padding:'40px', color:'var(--text-3)' }}>Carregando...</div>
+      ) : view === 'sistema' && isSuperAdmin ? (
         <SistemaReports />
       ) : view === 'igreja' && isAdmin ? (
         <IgrejaReports />
