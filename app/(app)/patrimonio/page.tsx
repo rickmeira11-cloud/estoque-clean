@@ -11,7 +11,8 @@ import ViewToggle from '@/components/ui/ViewToggle'
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useProfile } from '@/hooks/useProfile'
-import { mapRowPlanilha, normalizeMinisterio, resolveMinistryId } from '@/lib/patrimonio-planilha'
+import { mapRowPlanilha, normalizeMinisterio, resolveMinistryId, parseTaxaDepreciacao } from '@/lib/patrimonio-planilha'
+import { todayInSaoPaulo, formatDate, daysBetween } from '@/lib/datas'
 import { valorAtual, valorAtualUnitario, valorAquisicaoTotal } from '@/lib/patrimonio-calc'
 
 type Patrimonio = {
@@ -75,6 +76,13 @@ function fmtBRL(v: number | null | undefined): string {
 // Depreciação (linear por vida útil) vive em lib/patrimonio-calc.ts — importado acima,
 // compartilhado com o relatório para não divergir.
 
+// Só é sucesso se o banco devolver a linha gravada
+function writeError(res: { data: unknown; error: { message: string } | null }): string | null {
+  if (res.error) return res.error.message
+  if (!res.data || (Array.isArray(res.data) && res.data.length === 0)) return 'o banco não confirmou a gravação'
+  return null
+}
+
 // Tipos fixos do bem (campo category) — gerenciado só manualmente pelo dropdown
 const PATRIMONIO_TIPOS = [
   'Áudio', 'Vídeo', 'Iluminação', 'Informática', 'Climatização',
@@ -117,6 +125,7 @@ export default function PatrimonioPage() {
   const [showPending, setShowPending] = useState(false)
   const [syncing, setSyncing] = useState(false)
   const [syncMsg, setSyncMsg] = useState('')
+  const [actionError, setActionError] = useState('')
   const [resolvingId, setResolvingId] = useState<string | null>(null)
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
   const [bulkProgress, setBulkProgress] = useState<{ done: number; total: number } | null>(null)
@@ -139,17 +148,20 @@ export default function PatrimonioPage() {
     if (locs) setLocations(locs)
     if (mins) setMinistries(mins)
 
-    // Carregar emprestimos pendentes (sem devolucao registrada)
+    // Empréstimo em aberto: a movimentação mais recente do bem é um empréstimo
+    // (os de ciclos anteriores já foram seguidos de uma devolução)
     const { data: emps } = await sb
       .from('patrimonio_movimentacoes')
-      .select('id,patrimonio_id,responsible_person,expected_return_date,created_at,patrimonio:patrimonio(name,status)')
+      .select('id,patrimonio_id,type,responsible_person,expected_return_date,created_at,patrimonio:patrimonio(name,status)')
       .eq('church_id', profile!.church_id)
-      .eq('type', 'emprestimo')
-      .order('expected_return_date', { ascending: true })
+      .in('type', ['emprestimo', 'devolucao'])
+      .order('created_at', { ascending: false })
     if (emps) {
-      // Filtrar apenas os que ainda estao emprestados
-      const pendentes = emps.filter((e: any) => e.patrimonio?.status === 'emprestado')
-      setEmprestimos(pendentes)
+      const ultimaPorBem = new Map<string, any>()
+      for (const e of emps as any[]) if (!ultimaPorBem.has(e.patrimonio_id)) ultimaPorBem.set(e.patrimonio_id, e)
+      setEmprestimos(Array.from(ultimaPorBem.values())
+        .filter(e => e.type === 'emprestimo' && e.patrimonio?.status === 'emprestado')
+        .sort((a, b) => (a.expected_return_date || '9999').localeCompare(b.expected_return_date || '9999')))
     }
 
     // Carregar propostas de alteração pendentes (sync planilha)
@@ -222,7 +234,7 @@ export default function PatrimonioPage() {
       acquisition_date:  form.acquisition_date || null,
       acquisition_value: form.acquisition_value ? parseFloat(form.acquisition_value) : null,
       useful_life_years: parseInt(form.useful_life_years) || 5,
-      depreciation_rate: parseFloat(form.depreciation_rate) || 20,
+      depreciation_rate: parseTaxaDepreciacao(form.depreciation_rate),
       location_id:       form.location_id || null,
       physical_location: form.physical_location || null,
       ministry_id:       form.ministry_id || null,
@@ -302,6 +314,8 @@ export default function PatrimonioPage() {
     setImporting(true)
     const sb = createClient()
     let criados = 0, atualizados = 0
+    const falhas: string[] = []
+    setActionError('')
 
     // Cache de ministérios existentes (normalizado -> id) — mesma lógica do sync (resolveMinistryId)
     const minCache = new Map<string, string>(ministries.map(m => [normalizeMinisterio(m.name), m.id]))
@@ -327,17 +341,20 @@ export default function PatrimonioPage() {
 
       if (row.action === 'atualizar') {
         const existing = items.find(i => (i as any).external_id === row.external_id)
-        if (existing) {
-          await sb.from('patrimonio').update(payload).eq('id', existing.id)
-          atualizados++
-        }
+        const falha = existing
+          ? writeError(await sb.from('patrimonio').update(payload).eq('id', existing.id).select('id'))
+          : 'bem não encontrado'
+        if (falha) falhas.push(row.name + ' (' + falha + ')')
+        else atualizados++
       } else {
-        await sb.from('patrimonio').insert(payload)
-        criados++
+        const falha = writeError(await sb.from('patrimonio').insert(payload).select('id'))
+        if (falha) falhas.push(row.name + ' (' + falha + ')')
+        else criados++
       }
     }
 
     setImportMsg(criados + ' criado(s), ' + atualizados + ' atualizado(s)')
+    if (falhas.length) setActionError(falhas.length + ' linha(s) não foram gravadas: ' + falhas.slice(0, 5).join('; ') + (falhas.length > 5 ? '; ...' : ''))
     setImportPreview(null)
     setImporting(false)
     await loadBase()
@@ -358,7 +375,7 @@ export default function PatrimonioPage() {
         'Ministério': p.ministry?.name || '—',
         'Qtd': qtd,
         'Status': STATUS_CFG[p.status].label,
-        'Data aquisição': p.acquisition_date ? new Date(p.acquisition_date).toLocaleDateString('pt-BR') : '—',
+        'Data aquisição': p.acquisition_date ? formatDate(p.acquisition_date) : '—',
         'Valor unit.': vUnit ? fmtBRL(vUnit) : '—',
         'Valor aquisição total': vAquisTotal ? fmtBRL(vAquisTotal) : '—',
         'Anos de uso': anos.toFixed(1),
@@ -398,7 +415,7 @@ export default function PatrimonioPage() {
       const anos = p.acquisition_date ? ((Date.now() - new Date(p.acquisition_date).getTime()) / (1000*60*60*24*365.25)) : 0
       return [
         p.name, p.category || '—', p.quantity || 1,
-        p.acquisition_date ? new Date(p.acquisition_date).toLocaleDateString('pt-BR') : '—',
+        p.acquisition_date ? formatDate(p.acquisition_date) : '—',
         fmtBRL(vAquisTotal), anos.toFixed(1), p.depreciation_rate + '%',
         fmtBRL(vAtualTotal), fmtBRL(vAquisTotal - vAtualTotal),
       ]
@@ -435,7 +452,8 @@ export default function PatrimonioPage() {
   }
 
   // Aplica a proposta no Gestoque (insert/update em patrimonio). Não mexe no status.
-  async function aplicarNoGestoque(prop: any, sb: any) {
+  // Retorna null só quando o banco confirmou; senão, o motivo.
+  async function aplicarNoGestoque(prop: any, sb: any): Promise<string | null> {
     const pd = prop.proposed_data || {}
     if (prop.change_type === 'criar') {
       const extId = pd.external_id || prop.external_id
@@ -456,34 +474,49 @@ export default function PatrimonioPage() {
       // Idempotência: se já existe um bem ativo com esse external_id, atualiza em vez de duplicar.
       let existingId: string | null = null
       if (extId) {
-        const { data: ex } = await sb.from('patrimonio')
+        const { data: ex, error } = await sb.from('patrimonio')
           .select('id')
           .eq('church_id', profile!.church_id)
           .eq('external_id', extId)
           .eq('is_active', true)
           .maybeSingle()
+        if (error) return error.message
         existingId = ex?.id || null
       }
-      if (existingId) {
-        await sb.from('patrimonio').update(dados).eq('id', existingId)
-      } else {
-        await sb.from('patrimonio').insert({ church_id: profile!.church_id, external_id: extId, ...dados })
-      }
-    } else if (prop.change_type === 'atualizar' && prop.patrimonio_id) {
+      return writeError(existingId
+        ? await sb.from('patrimonio').update(dados).eq('id', existingId).select('id')
+        : await sb.from('patrimonio').insert({ church_id: profile!.church_id, external_id: extId, ...dados }).select('id'))
+    }
+    if (prop.change_type === 'atualizar') {
+      if (!prop.patrimonio_id) return 'proposta sem bem vinculado'
       const upd: any = {}
       for (const f of (prop.diff_fields || [])) upd[f] = pd[f] ?? null
-      await sb.from('patrimonio').update(upd).eq('id', prop.patrimonio_id)
+      return writeError(await sb.from('patrimonio').update(upd).eq('id', prop.patrimonio_id).select('id'))
     }
-    // 'sumiu_planilha': nada em patrimonio — só resolve o status depois
+    return null // 'sumiu_planilha': nada em patrimonio — só resolve o status depois
+  }
+
+  const nomeProposta = (p: any) => p.proposed_data?.name || p.current_data?.name || p.external_id
+
+  async function marcarAprovadas(ids: string[], sb: any): Promise<string | null> {
+    const { data, error } = await sb.from('patrimonio_pending_changes')
+      .update({ status: 'aprovado', resolved_at: new Date().toISOString(), resolved_by: profile!.id })
+      .in('id', ids)
+      .select('id')
+    if (error) return error.message
+    return (data?.length ?? 0) < ids.length ? 'o banco não confirmou a gravação' : null
   }
 
   async function aprovarProposta(prop: any) {
-    setResolvingId(prop.id)
+    setResolvingId(prop.id); setActionError('')
     const sb = createClient()
-    await aplicarNoGestoque(prop, sb)
-    await sb.from('patrimonio_pending_changes')
-      .update({ status: 'aprovado', resolved_at: new Date().toISOString(), resolved_by: profile!.id })
-      .eq('id', prop.id)
+    const falha = await aplicarNoGestoque(prop, sb)
+    if (falha) {
+      setActionError('Não foi possível aprovar "' + nomeProposta(prop) + '": ' + falha + '. A mudança continua na fila.')
+    } else {
+      const falhaStatus = await marcarAprovadas([prop.id], sb)
+      if (falhaStatus) setActionError('"' + nomeProposta(prop) + '" foi gravado, mas a proposta não saiu da fila: ' + falhaStatus + '.')
+    }
     setResolvingId(null)
     await loadBase()
   }
@@ -504,15 +537,20 @@ export default function PatrimonioPage() {
     const sb = createClient()
     setBulkProgress({ done: 0, total: props.length })
     const ids: string[] = []
+    const falhas: string[] = []
+    setActionError('')
     for (let i = 0; i < props.length; i++) {
-      await aplicarNoGestoque(props[i], sb)
-      ids.push(props[i].id)
+      const falha = await aplicarNoGestoque(props[i], sb)
+      if (falha) falhas.push(nomeProposta(props[i]) + ' (' + falha + ')')
+      else ids.push(props[i].id)
       setBulkProgress({ done: i + 1, total: props.length })
     }
-    // Marca o status de todas em uma única query
-    await sb.from('patrimonio_pending_changes')
-      .update({ status: 'aprovado', resolved_at: new Date().toISOString(), resolved_by: profile!.id })
-      .in('id', ids)
+    // Marca de uma vez só as que o banco confirmou
+    const falhaStatus = ids.length ? await marcarAprovadas(ids, sb) : null
+    const avisos: string[] = []
+    if (falhas.length) avisos.push(falhas.length + ' mudança(s) não foram gravadas e continuam na fila: ' + falhas.slice(0, 5).join('; ') + (falhas.length > 5 ? '; ...' : ''))
+    if (falhaStatus) avisos.push('Bens gravados, mas as propostas não saíram da fila: ' + falhaStatus)
+    setActionError(avisos.join('. '))
     setBulkProgress(null)
     setSelectedIds(new Set())
     await loadBase()
@@ -607,16 +645,19 @@ export default function PatrimonioPage() {
 
       {success && <div className="ui-alert ui-alert-success" role="status"><Icon name="success" />{success}</div>}
 
+      {importMsg && <div className="ui-alert ui-alert-info" role="status"><Icon name="info" />Importação: {importMsg}</div>}
+
+      {actionError && <div className="ui-alert ui-alert-danger" role="alert"><Icon name="error" />{actionError}</div>}
+
       {syncMsg && <div className="ui-alert ui-alert-info" role="status"><Icon name="info" />{syncMsg}</div>}
 
       {/* Alertas de emprestimos pendentes */}
       {emprestimos.length > 0 && (() => {
-        const hoje = new Date(); hoje.setHours(0,0,0,0)
-        const vencidos = emprestimos.filter(e => e.expected_return_date && new Date(e.expected_return_date) < hoje)
+        const hoje = todayInSaoPaulo()
+        const vencidos = emprestimos.filter(e => e.expected_return_date && e.expected_return_date < hoje)
         const proximos = emprestimos.filter(e => {
           if (!e.expected_return_date) return false
-          const d = new Date(e.expected_return_date)
-          const diff = (d.getTime() - hoje.getTime()) / (1000*60*60*24)
+          const diff = daysBetween(hoje, e.expected_return_date)
           return diff >= 0 && diff <= 7
         })
         if (vencidos.length === 0 && proximos.length === 0 && emprestimos.length === 0) return null
@@ -648,11 +689,11 @@ export default function PatrimonioPage() {
 
       {/* Alertas de manutenção a vencer/vencida (next_maintenance_date da manutenção mais recente) */}
       {manutAvisos.length > 0 && (() => {
-        const hoje = new Date(); hoje.setHours(0,0,0,0)
-        const dias = (d: string) => Math.round((new Date(d).getTime() - hoje.getTime()) / (1000*60*60*24))
-        const vencidas = manutAvisos.filter(m => new Date(m.next_maintenance_date) < hoje)
+        const hoje = todayInSaoPaulo()
+        const dias = (d: string) => daysBetween(hoje, d)
+        const vencidas = manutAvisos.filter(m => m.next_maintenance_date < hoje)
         const proximas = manutAvisos.filter(m => {
-          const diff = (new Date(m.next_maintenance_date).getTime() - hoje.getTime()) / (1000*60*60*24)
+          const diff = dias(m.next_maintenance_date)
           return diff >= 0 && diff <= 30
         })
         if (vencidas.length === 0 && proximas.length === 0) return null
@@ -673,7 +714,7 @@ export default function PatrimonioPage() {
                 <strong>{proximas.length} manutenção(ões) nos próximos 30 dias</strong>
                 {proximas.map(m => (
                   <div key={m.patrimonio_id}>
-                    <b>{m.patrimonio?.name}</b> · até {new Date(m.next_maintenance_date + 'T12:00:00').toLocaleDateString('pt-BR')} (em {dias(m.next_maintenance_date)} dias)
+                    <b>{m.patrimonio?.name}</b> · até {new Date(m.next_maintenance_date + 'T12:00:00').toLocaleDateString('pt-BR')} {dias(m.next_maintenance_date) === 0 ? '(hoje)' : `(em ${dias(m.next_maintenance_date)} dias)`}
                   </div>
                 ))}
               </div>
@@ -894,6 +935,7 @@ export default function PatrimonioPage() {
               <Button size="sm" icon="close" onClick={() => setShowPending(false)}>Fechar</Button>
             </div>
             <div className="ui-modal-body">
+            {actionError && <div className="ui-alert ui-alert-danger" role="alert"><Icon name="error" />{actionError}</div>}
             {pendingChanges.length === 0 ? (
               <div className="ui-empty">Nenhuma mudança pendente.</div>
             ) : (
@@ -1000,18 +1042,41 @@ function PatrimonioDetalhe({ item, ministries, onBack, onEdit, isAdmin, profile 
   const [mForm, setMForm] = useState({ date: '', description: '', cost: '', performed_by: '', next_maintenance_date: '' })
   const [eForm, setEForm] = useState({ responsible_person: '', expected_return_date: '', notes: '' })
   const [saving, setSaving] = useState(false)
+  const [erro, setErro] = useState('')
   const [status, setStatus] = useState(item.status) // status local: reflete mudanças na hora (o item é prop do pai)
 
   // Excluir = inativar (nunca delete físico) + registrar no audit_log
   async function excluirBem() {
     if (!(await confirmDialog({ title: 'Excluir do patrimônio', message: 'Excluir "' + item.name + '" do patrimônio?', confirmLabel: 'Excluir' }))) return
     const sb = createClient()
-    await sb.from('patrimonio').update({ is_active: false }).eq('id', item.id)
+    setErro('')
+    const falha = writeError(await sb.from('patrimonio').update({ is_active: false }).eq('id', item.id).select('id'))
+    if (falha) { setErro('Não foi possível excluir: ' + falha + '.'); return }
     try { await sb.from('audit_log').insert({ church_id: profile.church_id, user_id: profile.id, action: 'deactivate_patrimonio', entity: 'patrimonio', description: 'Inativou ' + item.name + ' do patrimônio' }) } catch (_) {}
     onBack()
   }
 
-  useEffect(() => { load(); setStatus(item.status) }, [item.id])
+  useEffect(() => { load(); setStatus(item.status); setErro('') }, [item.id])
+
+  async function mudarStatus(novo: Patrimonio['status']): Promise<string | null> {
+    const falha = writeError(await createClient().from('patrimonio').update({ status: novo }).eq('id', item.id).select('id'))
+    if (!falha) setStatus(novo)
+    return falha
+  }
+
+  // Empréstimo e devolução são duas gravações: se o status falhar, desfaz a movimentação
+  async function registrarMovimentacao(mov: Record<string, unknown>, novo: Patrimonio['status']): Promise<string | null> {
+    const sb = createClient()
+    const res = await sb.from('patrimonio_movimentacoes')
+      .insert({ patrimonio_id: item.id, church_id: profile.church_id, created_by: profile.id, ...mov })
+      .select('id')
+    const falha = writeError(res)
+    if (falha) return falha
+    const falhaStatus = await mudarStatus(novo)
+    if (!falhaStatus) return null
+    const desfeito = writeError(await sb.from('patrimonio_movimentacoes').delete().eq('id', (res.data as any)[0].id).select('id'))
+    return desfeito ? falhaStatus + ' (a movimentação ficou no histórico; o status não mudou)' : falhaStatus
+  }
 
   async function load() {
     const sb = createClient()
@@ -1027,18 +1092,20 @@ function PatrimonioDetalhe({ item, ministries, onBack, onEdit, isAdmin, profile 
     if (!mForm.date || !mForm.description) return
     setSaving(true)
     const sb = createClient()
-    await sb.from('patrimonio_manutencoes').insert({
+    setErro('')
+    const falha = writeError(await sb.from('patrimonio_manutencoes').insert({
       patrimonio_id: item.id, church_id: profile.church_id,
       date: mForm.date, description: mForm.description,
       cost: mForm.cost ? parseFloat(mForm.cost) : null,
       performed_by: mForm.performed_by || null,
       next_maintenance_date: mForm.next_maintenance_date || null,
       created_by: profile.id,
-    })
+    }).select('id'))
+    if (falha) { setErro('Não foi possível registrar a manutenção: ' + falha + '.'); setSaving(false); return }
     // Só entra em manutenção se estiver ativo (não interromper empréstimo/baixa)
     if (status === 'ativo') {
-      await sb.from('patrimonio').update({ status: 'em_manutencao' }).eq('id', item.id)
-      setStatus('em_manutencao')
+      const falhaStatus = await mudarStatus('em_manutencao')
+      if (falhaStatus) setErro('A manutenção foi registrada, mas o status do bem não mudou: ' + falhaStatus + '.')
     }
     try { await sb.from('audit_log').insert({ church_id: profile.church_id, user_id: profile.id, action: 'manutencao_patrimonio', entity: 'patrimonio', description: 'Registrou manutenção em ' + item.name }) } catch (_) {}
     setShowManut(false); setMForm({ date: '', description: '', cost: '', performed_by: '', next_maintenance_date: '' })
@@ -1047,39 +1114,40 @@ function PatrimonioDetalhe({ item, ministries, onBack, onEdit, isAdmin, profile 
 
   async function saveEmprestimo() {
     if (!eForm.responsible_person) return
-    setSaving(true)
+    setSaving(true); setErro('')
     const sb = createClient()
-    await sb.from('patrimonio_movimentacoes').insert({
-      patrimonio_id: item.id, church_id: profile.church_id, type: 'emprestimo',
+    const falha = await registrarMovimentacao({
+      type: 'emprestimo',
       responsible_person: eForm.responsible_person,
       expected_return_date: eForm.expected_return_date || null,
-      notes: eForm.notes || null, created_by: profile.id,
-    })
-    await sb.from('patrimonio').update({ status: 'emprestado' }).eq('id', item.id)
-    setStatus('emprestado')
+      notes: eForm.notes || null,
+    }, 'emprestado')
+    if (falha) { setErro('Não foi possível registrar o empréstimo: ' + falha + '.'); setSaving(false); return }
     try { await sb.from('audit_log').insert({ church_id: profile.church_id, user_id: profile.id, action: 'emprestimo_patrimonio', entity: 'patrimonio', description: 'Emprestou ' + item.name + ' para ' + eForm.responsible_person }) } catch (_) {}
     setShowEmprestimo(false); setEForm({ responsible_person: '', expected_return_date: '', notes: '' })
     await load(); setSaving(false)
   }
 
   async function devolverEmprestimo() {
+    setSaving(true); setErro('')
     const sb = createClient()
-    await sb.from('patrimonio_movimentacoes').insert({
-      patrimonio_id: item.id, church_id: profile.church_id, type: 'devolucao',
-      actual_return_date: new Date().toISOString().split('T')[0], created_by: profile.id,
-    })
-    await sb.from('patrimonio').update({ status: 'ativo' }).eq('id', item.id)
-    setStatus('ativo')
-    try { await sb.from('audit_log').insert({ church_id: profile.church_id, user_id: profile.id, action: 'devolucao_patrimonio', entity: 'patrimonio', description: 'Registrou devolução de ' + item.name }) } catch (_) {}
-    await load()
+    const falha = await registrarMovimentacao({ type: 'devolucao', actual_return_date: todayInSaoPaulo() }, 'ativo')
+    if (falha) setErro('Não foi possível registrar a devolução: ' + falha + '.')
+    else {
+      try { await sb.from('audit_log').insert({ church_id: profile.church_id, user_id: profile.id, action: 'devolucao_patrimonio', entity: 'patrimonio', description: 'Registrou devolução de ' + item.name }) } catch (_) {}
+    }
+    await load(); setSaving(false)
   }
 
   async function concluirManutencao() {
+    setSaving(true); setErro('')
     const sb = createClient()
-    await sb.from('patrimonio').update({ status: 'ativo' }).eq('id', item.id)
-    setStatus('ativo')
-    try { await sb.from('audit_log').insert({ church_id: profile.church_id, user_id: profile.id, action: 'conclusao_manutencao_patrimonio', entity: 'patrimonio', description: 'Concluiu manutenção de ' + item.name }) } catch (_) {}
-    await load()
+    const falha = await mudarStatus('ativo')
+    if (falha) setErro('Não foi possível concluir a manutenção: ' + falha + '.')
+    else {
+      try { await sb.from('audit_log').insert({ church_id: profile.church_id, user_id: profile.id, action: 'conclusao_manutencao_patrimonio', entity: 'patrimonio', description: 'Concluiu manutenção de ' + item.name }) } catch (_) {}
+    }
+    await load(); setSaving(false)
   }
 
   async function gerarTermo() {
@@ -1173,14 +1241,16 @@ function PatrimonioDetalhe({ item, ministries, onBack, onEdit, isAdmin, profile 
           <Button icon="maintenance" onClick={() => setShowManut(true)}>Manutenção</Button>
           {status === 'emprestado' ? (<>
             <Button icon="file" onClick={gerarTermo}>Termo</Button>
-            <Button variant="primary" icon="stockIn" onClick={devolverEmprestimo}>Registrar devolução</Button>
+            <Button variant="primary" icon="stockIn" onClick={devolverEmprestimo} disabled={saving}>Registrar devolução</Button>
           </>) : status === 'em_manutencao' ? (
-            <Button variant="primary" icon="success" onClick={concluirManutencao}>Concluir manutenção</Button>
+            <Button variant="primary" icon="success" onClick={concluirManutencao} disabled={saving}>Concluir manutenção</Button>
           ) : (
             <Button variant="primary" icon="stockOut" onClick={() => setShowEmprestimo(true)}>Emprestar</Button>
           )}
         </div>
       </header>
+
+      {erro && <div className="ui-alert ui-alert-danger" role="alert"><Icon name="error" />{erro}</div>}
 
       {/* Cards de valor */}
       {item.acquisition_value && (
@@ -1190,7 +1260,7 @@ function PatrimonioDetalhe({ item, ministries, onBack, onEdit, isAdmin, profile 
             <div className="ui-stat-value" style={{ color: 'var(--ok)' }}>{fmtBRL(vAquisicaoTotal)}</div>
             <div className="ui-hint">
               {qtd > 1 ? `${fmtBRL(item.acquisition_value)} × ${qtd} un` : ''}
-              {item.acquisition_date && (qtd > 1 ? ' · ' : '') + new Date(item.acquisition_date).toLocaleDateString('pt-BR')}
+              {item.acquisition_date && (qtd > 1 ? ' · ' : '') + formatDate(item.acquisition_date)}
             </div>
           </Card>
           <Card>

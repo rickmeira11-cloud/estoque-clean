@@ -21,6 +21,12 @@ export function parseDataBR(d: string): string | null {
   return ano + '-' + mes.padStart(2, '0') + '-' + dia.padStart(2, '0')
 }
 
+// Taxa em branco ou ilegível vale 20; zero é um valor válido
+export function parseTaxaDepreciacao(v: string): number {
+  const n = parseFloat(v)
+  return Number.isNaN(n) ? 20 : n
+}
+
 // Normalizar texto para casamento de ministério: lowercase + remover acentos.
 // Nunca cria duplicata por diferença de acento/caixa.
 export function normalizeMinisterio(s: string): string {
@@ -115,7 +121,7 @@ export function mapRowPlanilha(row: Record<string, any>): LinhaPlanilha {
     acquisition_date:  parseDataBR(g(['Data aquisição/Doação', 'Data aquisição', 'Data'])),
     acquisition_value: parseValorBR(g(['Valor'])),
     useful_life_years: parseInt(g(['Vida útil'])) || 5,
-    depreciation_rate: parseFloat(g(['% Depreciação Anual', 'Depreciação'])) || 20,
+    depreciation_rate: parseTaxaDepreciacao(g(['% Depreciação Anual', 'Depreciação'])),
     nfe_key:           g(['Número da NF', 'NF', 'Nota']),
     supplier:          g(['Fornecedor']),
   }

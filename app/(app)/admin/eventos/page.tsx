@@ -1,4 +1,5 @@
 'use client'
+import { todayInSaoPaulo } from '@/lib/datas'
 import { confirmDialog } from '@/components/ConfirmDialog'
 import Table from '@/components/ui/Table'
 import PageHeader from '@/components/ui/PageHeader'
@@ -23,11 +24,6 @@ type RegisteredMember = { id: string; full_name: string }
 type Attachment = { id: string; file_url: string; file_name: string; file_size: number | null; created_at: string }
 
 const blankForm = { name: '', date: '', time: '', event_type_id: '', desc: '' }
-
-// Data de hoje (AAAA-MM-DD) em São Paulo; toISOString usaria UTC e mudaria o dia à noite
-function todayInSaoPaulo() {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date())
-}
 
 // Sempre obrigatório, ou obrigatório a partir do dia do evento. Sem data não há "depois"
 function isRequired(def: TypeField, eventDate: string) {
