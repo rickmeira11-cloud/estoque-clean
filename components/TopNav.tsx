@@ -1,94 +1,34 @@
 'use client'
-import { CONFIG, isMainChurch } from '@/lib/config'
 import Link from 'next/link'
 import Image from 'next/image'
 import { usePathname } from 'next/navigation'
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useEffect, Suspense } from 'react'
+import { NavMenu } from '@/components/NavMenu'
 import { createClient } from '@/lib/supabase/client'
 import { useProfile } from '@/hooks/useProfile'
 import { useStockAlerts } from '@/hooks/useStockAlerts'
 import { usePushNotifications } from '@/hooks/usePushNotifications'
 
-const NAV = [
-  { href:'/dashboard',     label:'Dashboard',    icon:'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6' },
-  { href:'/estoque',       label:'Estoque',      icon:'M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4' },
-  { href:'/movimentacoes', label:'Movimentação', icon:'M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4' },
-  { href:'/inventario',    label:'Inventário',      icon:'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4' },
-  { href:'/nfe',           label:'Importar NF-e', icon:'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z' },
-  { href:'/patrimonio',    label:'Patrimônio',     icon:'M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4' },
-  { href:'/relatorios',    label:'Relatórios',   icon:'M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z' },
-  { href:'/mural',         label:'Calendário',   icon:'M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75M9 7a4 4 0 110 8 4 4 0 010-8z', externalHref:'https://calendariopoiema.vercel.app/' },
-]
-
-const NAV_CADASTROS = [
-  { href:'/admin/categorias',  label:'Categorias',  icon:'M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A2 2 0 013 12V7a2 2 0 012-2z' },
-  { href:'/admin/depositos',  label:'Depósito',    icon:'M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2zM9 22V12h6v10' },
-  { href:'/admin/eventos',       label:'Eventos',           icon:'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z' },
-  { href:'/admin/eventos-recorrentes', label:'Eventos Recorrentes', icon:'M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15' },
-  { href:'/admin/grupos',        label:'Grupos 2ou+',        icon:'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z' },
-  { href:'/admin/igrejas',    label:'Igreja',      icon:'M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-2 10v-5a1 1 0 00-1-1h-2a1 1 0 00-1 1v5m4 0H9' },
-  { href:'/membros',             label:'Membros',            icon:'M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z' },
-  { href:'/ministerios',      label:'Ministério',  icon:'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z' },
-  { href:'/admin/tipos-evento',  label:'Tipos de Evento',   icon:'M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A2 2 0 013 12V7a2 2 0 012-2z' },
-  { href:'/admin/usuarios',   label:'Usuário',     icon:'M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z' },
-]
-
-function Icon({ d, size=16 }: { d:string; size?:number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-      <path d={d}/>
-    </svg>
-  )
-}
-
-function NavLink({ href, label, icon, small=false, isActive, externalHref }: { href:string; label:string; icon:string; small?:boolean; isActive:boolean; externalHref?:string }) {
-  const style: React.CSSProperties = {
-    display:'flex', alignItems:'center', gap:'6px',
-    padding: small ? '5px 10px' : '5px 12px',
-    borderRadius:'var(--radius-sm)',
-    textDecoration:'none',
-    fontSize:'13px',
-    fontWeight: isActive ? '500' : '400',
-    color: isActive ? 'var(--text-1)' : 'var(--text-2)',
-    background: isActive ? 'var(--bg-3)' : 'transparent',
-    border: isActive ? '1px solid var(--border-md)' : '1px solid transparent',
-    transition:'all 0.15s',
-    whiteSpace:'nowrap',
-  }
-  const inner = (
-    <>
-      <span style={{color: isActive ? 'var(--brand-light)' : 'var(--text-3)'}}><Icon d={icon} size={14}/></span>
-      {label}
-      {isActive && <span style={{width:'4px',height:'4px',borderRadius:'50%',background:'var(--brand-light)',marginLeft:'2px'}}/>}
-    </>
-  )
-  // Link externo (ex.: Calendário = site Calendário Poiema) — âncora nativa em nova aba
-  if (externalHref) return <a href={externalHref} target="_blank" rel="noopener noreferrer" style={style}>{inner}</a>
-  return <Link href={href} style={style}>{inner}</Link>
-}
-
-const POIEMA_BNU_ID = CONFIG.POIEMA_BNU_ID
+const COLLAPSED_KEY = 'gestao_nav_collapsed'
 
 export function TopNav() {
   const pathname = usePathname()
-  const { profile, isAdmin, switchChurch, theme, setTheme } = useProfile()
+  const { profile, theme, setTheme } = useProfile()
   const { alerts, expiryAlerts, count, hasAlerts } = useStockAlerts()
   const { permission, subscribed, requestPermission } = usePushNotifications()
   const [menuOpen,     setMenuOpen]     = useState(false)
   const [userOpen,     setUserOpen]     = useState(false)
   const [alertOpen,    setAlertOpen]    = useState(false)
-  const [cadastroOpen, setCadastroOpen] = useState(false)
+  const [collapsed,    setCollapsed]    = useState(false)
   const menuRef          = useRef<HTMLDivElement>(null)
   const userRef          = useRef<HTMLDivElement>(null)
   const alertRef         = useRef<HTMLDivElement>(null)
   const mobileAlertRef   = useRef<HTMLDivElement>(null)
-  const cadastroRef      = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     function handleClick(e: MouseEvent) {
       if (menuRef.current         && !menuRef.current.contains(e.target as Node))         setMenuOpen(false)
       if (userRef.current         && !userRef.current.contains(e.target as Node))         setUserOpen(false)
-      if (cadastroRef.current     && !cadastroRef.current.contains(e.target as Node))     setCadastroOpen(false)
       // Fecha alertas se o clique foi fora de ambos os sinos (desktop e mobile)
       if (
         alertRef.current         && !alertRef.current.contains(e.target as Node) &&
@@ -99,12 +39,18 @@ export function TopNav() {
     return () => document.removeEventListener('mousedown', handleClick)
   }, [])
 
-  useEffect(() => { setMenuOpen(false); setAlertOpen(false); setCadastroOpen(false) }, [pathname])
+  useEffect(() => { setMenuOpen(false); setAlertOpen(false) }, [pathname])
 
-  const active = (href: string) => pathname === href || (href !== '/dashboard' && pathname.startsWith(href))
+  useEffect(() => { setCollapsed(localStorage.getItem(COLLAPSED_KEY) === '1') }, [])
+  // O CSS usa o atributo para ajustar a largura da barra e a margem do conteúdo
+  useEffect(() => { document.documentElement.dataset.nav = collapsed ? 'collapsed' : 'expanded' }, [collapsed])
+
+  function changeCollapsed(value: boolean) {
+    setCollapsed(value)
+    localStorage.setItem(COLLAPSED_KEY, value ? '1' : '0')
+  }
+
   const churchName = profile?.church?.name || ''
-  const isCadastroActive = NAV_CADASTROS.some(n => active(n.href))
-  const isPoiemaBNU = profile?.church_id === POIEMA_BNU_ID
 
   async function logout() {
     await createClient().auth.signOut()
@@ -115,7 +61,7 @@ export function TopNav() {
   return (
     <>
     <header style={{position:'fixed',top:0,left:0,right:0,zIndex:50,height:'var(--topbar-h)',background:'var(--bg-nav)',backdropFilter:'blur(20px)',borderBottom:'1px solid var(--border)'}}>
-      <div style={{display:'flex',alignItems:'center',height:'100%',padding:'0 20px',gap:'8px',maxWidth:'1400px',margin:'0 auto'}}>
+      <div style={{display:'flex',alignItems:'center',height:'100%',padding:'0 20px',gap:'8px'}}>
 
         {/* Hamburguer mobile — antes do logo */}
         <button onClick={() => setMenuOpen(o => !o)} className="mobile-menu-btn" style={{width:'34px',height:'34px',borderRadius:'var(--radius-sm)',background:'transparent',border:'none',cursor:'pointer',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:'4px',flexShrink:0,marginRight:'4px'}}>
@@ -137,48 +83,7 @@ export function TopNav() {
           </div>
         </Link>
 
-        {/* Nav desktop */}
-        <nav style={{display:'flex',alignItems:'center',gap:'2px',flex:1}} className="desktop-nav">
-          {NAV.filter(n => n.href !== '/mural' || isPoiemaBNU).map(n => (
-            <NavLink key={n.href} {...n} isActive={active(n.href)}/>
-          ))}
-          {isAdmin && (
-            <div ref={cadastroRef} style={{position:'relative',flexShrink:0}}>
-              <button onClick={() => setCadastroOpen(o => !o)} style={{
-                display:'flex',alignItems:'center',gap:'6px',
-                padding:'5px 12px',borderRadius:'var(--radius-sm)',
-                fontSize:'13px',fontWeight: isCadastroActive ? '500' : '400',
-                color: isCadastroActive ? 'var(--text-1)' : 'var(--text-2)',
-                background: isCadastroActive || cadastroOpen ? 'var(--bg-3)' : 'transparent',
-                border: isCadastroActive ? '1px solid var(--border-md)' : '1px solid transparent',
-                cursor:'pointer',whiteSpace:'nowrap',transition:'all 0.15s',
-              }}>
-                <span style={{color: isCadastroActive ? 'var(--brand-light)' : 'var(--text-3)'}}>
-                  <Icon d="M4 6h16M4 12h16M4 18h7" size={14}/>
-                </span>
-                Cadastros
-                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{transition:'transform 0.15s',transform: cadastroOpen ? 'rotate(180deg)' : 'rotate(0deg)'}}>
-                  <path d="M19 9l-7 7-7-7"/>
-                </svg>
-                {isCadastroActive && <span style={{width:'4px',height:'4px',borderRadius:'50%',background:'var(--brand-light)',marginLeft:'2px'}}/>}
-              </button>
-              {cadastroOpen && (
-                <div className="slide-down" style={{position:'absolute',top:'calc(100% + 8px)',left:0,background:'var(--bg-2)',border:'1px solid var(--border-md)',borderRadius:'var(--radius)',minWidth:'180px',overflow:'hidden',zIndex:100}}>
-                  <div style={{padding:'8px 12px 4px',fontSize:'10px',fontWeight:'600',color:'var(--text-3)',textTransform:'uppercase',letterSpacing:'0.06em'}}>Cadastros</div>
-                  {NAV_CADASTROS.map(n => {
-                    const act = active(n.href)
-                    return (
-                      <Link key={n.href} href={n.href} style={{display:'flex',alignItems:'center',gap:'10px',padding:'9px 12px',textDecoration:'none',fontSize:'13px',color:act?'var(--text-1)':'var(--text-2)',background:act?'rgba(99,102,241,0.08)':'transparent',transition:'background 0.1s'}}>
-                        <span style={{color:act?'var(--brand-light)':'var(--text-3)'}}><Icon d={n.icon} size={14}/></span>
-                        {n.label}
-                      </Link>
-                    )
-                  })}
-                </div>
-              )}
-            </div>
-          )}
-        </nav>
+        <div className="desktop-nav" style={{flex:1}}/>
 
         {/* Toggle tema desktop */}
         <button onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} className="desktop-nav" title={theme === 'dark' ? 'Mudar para modo claro' : 'Mudar para modo escuro'} style={{width:'34px',height:'34px',borderRadius:'var(--radius-sm)',background:'transparent',border:'1px solid var(--border-md)',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',transition:'all 0.15s',color:'var(--text-3)',flexShrink:0}}>
@@ -307,6 +212,18 @@ export function TopNav() {
       </div>
     </header>
 
+    {/* Barra lateral desktop */}
+    <aside className="side-nav">
+      <div style={{flex:1,overflowY:'auto',overflowX:'hidden'}}>
+        <Suspense fallback={null}>
+          <NavMenu collapsed={collapsed} onExpand={() => changeCollapsed(false)}/>
+        </Suspense>
+      </div>
+      <button type="button" onClick={() => changeCollapsed(!collapsed)} aria-label={collapsed ? 'Expandir menu' : 'Recolher menu'} title={collapsed ? 'Expandir menu' : 'Recolher menu'} style={{display:'flex',alignItems:'center',justifyContent:collapsed?'center':'flex-end',padding:'12px 16px',background:'transparent',border:'none',borderTop:'1px solid var(--border)',cursor:'pointer',color:'var(--text-3)'}}>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={collapsed ? 'M9 5l7 7-7 7' : 'M15 19l-7-7 7-7'}/></svg>
+      </button>
+    </aside>
+
     {/* Sidebar mobile overlay */}
     {menuOpen && (
       <div onClick={() => setMenuOpen(false)} style={{position:'fixed',inset:0,background:'var(--overlay)',zIndex:300,backdropFilter:'blur(2px)'}} className="mobile-menu-btn"/>
@@ -316,59 +233,10 @@ export function TopNav() {
     <div className="mobile-menu-btn" style={{position:'fixed',top:0,left:0,bottom:0,width:'280px',background:'var(--bg-2)',zIndex:301,transform:menuOpen?'translateX(0)':'translateX(-100%)',transition:'transform 0.25s cubic-bezier(0.4,0,0.2,1)',display:'flex',flexDirection:'column'}}>
 
       {/* Links com scroll */}
-      <div style={{flex:1,overflowY:'auto',padding:'8px 0'}}>
-
-        {/* Dashboard */}
-        {(()=>{ const act=active('/dashboard'); return (
-          <Link href="/dashboard" onClick={()=>setMenuOpen(false)} style={{display:'flex',alignItems:'center',gap:'12px',padding:'12px 16px',textDecoration:'none',color:act?'var(--text-1)':'var(--text-2)',background:act?'var(--brand-dim)':'transparent',transition:'background 0.1s',borderLeft:act?'3px solid var(--brand)':'3px solid transparent'}}>
-            <span style={{color:act?'var(--brand-light)':'var(--text-3)',flexShrink:0}}><Icon d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" size={16}/></span>
-            <span style={{fontSize:'14px',fontWeight:act?'600':'400'}}>Dashboard</span>
-          </Link>
-        )})()}
-
-        {/* Processos */}
-        <div style={{padding:'12px 16px 4px',fontSize:'10px',fontWeight:'700',color:'var(--text-3)',textTransform:'uppercase',letterSpacing:'0.08em',borderTop:'1px solid var(--border)',marginTop:'4px'}}>Processos</div>
-        {[
-          {href:'/estoque',label:'Estoque',icon:'M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4'},
-          {href:'/movimentacoes',label:'Movimentação',icon:'M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4'},
-          {href:'/inventario',label:'Inventário Físico',icon:'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4'},
-          {href:'/nfe',label:'Importar NF-e',icon:'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z'},
-          {href:'/patrimonio',label:'Patrimônio',icon:'M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4'},
-        ].map(n=>{ const act=active(n.href); return (
-          <Link key={n.href} href={n.href} onClick={()=>setMenuOpen(false)} style={{display:'flex',alignItems:'center',gap:'12px',padding:'12px 16px',textDecoration:'none',color:act?'var(--text-1)':'var(--text-2)',background:act?'var(--brand-dim)':'transparent',transition:'background 0.1s',borderLeft:act?'3px solid var(--brand)':'3px solid transparent'}}>
-            <span style={{color:act?'var(--brand-light)':'var(--text-3)',flexShrink:0}}><Icon d={n.icon} size={16}/></span>
-            <span style={{fontSize:'14px',fontWeight:act?'600':'400'}}>{n.label}</span>
-          </Link>
-        )})}
-
-        {/* Relatórios */}
-        <div style={{padding:'12px 16px 4px',fontSize:'10px',fontWeight:'700',color:'var(--text-3)',textTransform:'uppercase',letterSpacing:'0.08em',borderTop:'1px solid var(--border)',marginTop:'4px'}}>Relatórios</div>
-        {(()=>{ const act=active('/relatorios'); return (
-          <Link href="/relatorios" onClick={()=>setMenuOpen(false)} style={{display:'flex',alignItems:'center',gap:'12px',padding:'12px 16px',textDecoration:'none',color:act?'var(--text-1)':'var(--text-2)',background:act?'var(--brand-dim)':'transparent',transition:'background 0.1s',borderLeft:act?'3px solid var(--brand)':'3px solid transparent'}}>
-            <span style={{color:act?'var(--brand-light)':'var(--text-3)',flexShrink:0}}><Icon d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" size={16}/></span>
-            <span style={{fontSize:'14px',fontWeight:act?'600':'400'}}>Relatórios</span>
-          </Link>
-        )})()}
-
-        {/* Calendário — apenas Poiema BNU */}
-        {isPoiemaBNU && <div key="mural-sec">
-          <div style={{padding:"12px 16px 4px",fontSize:"10px",fontWeight:"700",color:"var(--text-3)",textTransform:"uppercase",letterSpacing:"0.08em",borderTop:"1px solid var(--border)",marginTop:"4px"}}>Calendário</div>
-          <a href="https://calendariopoiema.vercel.app/" target="_blank" rel="noopener noreferrer" onClick={()=>setMenuOpen(false)} style={{display:"flex",alignItems:"center",gap:"12px",padding:"12px 16px",textDecoration:"none",color:"var(--text-2)",background:"transparent",transition:"background 0.1s",borderLeft:"3px solid transparent"}}>
-            <span style={{color:"var(--text-3)",flexShrink:0}}><Icon d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75M9 7a4 4 0 110 8 4 4 0 010-8z" size={16}/></span>
-            <span style={{fontSize:"14px",fontWeight:"400"}}>Calendário</span>
-          </a>
-        </div>}
-
-        {/* Cadastros */}
-        {isAdmin && <>
-          <div style={{padding:'12px 16px 4px',fontSize:'10px',fontWeight:'700',color:'var(--text-3)',textTransform:'uppercase',letterSpacing:'0.08em',borderTop:'1px solid var(--border)',marginTop:'4px'}}>Cadastros</div>
-          {NAV_CADASTROS.map(n=>{ const act=active(n.href); return (
-            <Link key={n.href} href={n.href} onClick={()=>setMenuOpen(false)} style={{display:'flex',alignItems:'center',gap:'12px',padding:'12px 16px',textDecoration:'none',color:act?'var(--text-1)':'var(--text-2)',background:act?'var(--brand-dim)':'transparent',transition:'background 0.1s',borderLeft:act?'3px solid var(--brand)':'3px solid transparent'}}>
-              <span style={{color:act?'var(--brand-light)':'var(--text-3)',flexShrink:0}}><Icon d={n.icon} size={16}/></span>
-              <span style={{fontSize:'14px',fontWeight:act?'600':'400'}}>{n.label}</span>
-            </Link>
-          )})}
-        </>}
+      <div style={{flex:1,overflowY:'auto'}}>
+        <Suspense fallback={null}>
+          <NavMenu onNavigate={() => setMenuOpen(false)}/>
+        </Suspense>
       </div>
 
       {/* Footer sidebar */}

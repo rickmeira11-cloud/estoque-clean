@@ -1,5 +1,6 @@
 'use client'
-import { useEffect, useState, useMemo, useRef } from 'react'
+import { useEffect, useState, useMemo, useRef, Suspense } from 'react'
+import { useSearchParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { useProfile } from '@/hooks/useProfile'
 import { useSyncTheme } from '@/hooks/useSyncTheme'
@@ -49,11 +50,16 @@ const PATR_STATUS: { id: string; label: string; color: string; bg: string }[] = 
   { id:'baixado',       label:'Baixado',       color:'var(--empty)', bg:'var(--empty-dim)' },
 ]
 
-export default function RelatoriosPage() {
+function RelatoriosPage() {
   const { profile, isAdmin } = useProfile()
   const theme = useSyncTheme()
-  const [view, setView] = useState<'estoque' | 'igreja' | 'sistema'>('estoque')
+  // A área vem da URL (?area=), para o menu lateral apontar direto para cada uma
+  const area = useSearchParams().get('area')
+  const setView = (v: string) => window.history.replaceState(null, '', '?area=' + v)
   const isSuperAdmin = profile?.role === 'super_admin'
+  // Área sem permissão (ex.: URL digitada) cai em Estoque
+  const view: 'estoque' | 'igreja' | 'sistema' =
+    area === 'sistema' && isSuperAdmin ? 'sistema' : area === 'igreja' && isAdmin ? 'igreja' : 'estoque'
   const COLORS = useMemo(() => {
     if (typeof document === 'undefined') return COLOR_VARS.map(() => '')
     const s = getComputedStyle(document.documentElement)
@@ -1678,4 +1684,8 @@ export default function RelatoriosPage() {
       )}
     </div>
   )
+}
+
+export default function Page() {
+  return <Suspense fallback={null}><RelatoriosPage /></Suspense>
 }

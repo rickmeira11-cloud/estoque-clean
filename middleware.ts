@@ -74,7 +74,6 @@ export const config = {
     '/relatorios',
     '/movimentacoes',
     '/ministerios',
-    '/historico',
     '/inventario',
     '/membros',
     '/mural',
