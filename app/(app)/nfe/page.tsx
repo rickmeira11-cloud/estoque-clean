@@ -2,69 +2,13 @@
 import { useEffect, useState, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useProfile } from '@/hooks/useProfile'
-
-type NFeItem = {
-  cEAN: string
-  xProd: string
-  qCom: number
-  vUnCom: number
-  uCom: string
-  cProd: string
-  matched?: { id: string; name: string } | null
-  selectedProductId?: string
-}
-
-type NFeData = {
-  supplier: string
-  cnpj: string
-  nNF: string
-  dhEmi: string
-  items: NFeItem[]
-}
+import { parseNFe, NFeError, type NFeData, type NFeItem } from '@/lib/nfe-parser'
 
 type Product = { id: string; name: string; barcode: string | null; unit: string | null }
 
 const L: React.CSSProperties = {
   display: 'block', fontSize: '11px', fontWeight: '500',
   color: 'var(--text-3)', marginBottom: '5px', textTransform: 'uppercase', letterSpacing: '0.05em'
-}
-
-function parseNFe(xmlText: string): NFeData | null {
-  try {
-    const parser = new DOMParser()
-    const doc = parser.parseFromString(xmlText, 'application/xml')
-
-    const get = (tag: string) => doc.getElementsByTagName(tag)[0]?.textContent || ''
-
-    const supplier = get('xNome')
-    const cnpj     = get('CNPJ')
-    const nNF      = get('nNF')
-    const dhEmi    = get('dhEmi')
-
-    const detNodes = doc.getElementsByTagName('det')
-    const items: NFeItem[] = []
-
-    for (let i = 0; i < detNodes.length; i++) {
-      const det  = detNodes[i]
-      const prod = det.getElementsByTagName('prod')[0]
-      if (!prod) continue
-
-      const getText = (tag: string) => prod.getElementsByTagName(tag)[0]?.textContent || ''
-
-      items.push({
-        cEAN:   getText('cEAN'),
-        xProd:  getText('xProd'),
-        qCom:   parseFloat(getText('qCom')) || 0,
-        vUnCom: parseFloat(getText('vUnCom')) || 0,
-        uCom:   getText('uCom'),
-        cProd:  getText('cProd'),
-      })
-    }
-
-    return { supplier, cnpj, nNF, dhEmi, items }
-  } catch {
-    return null
-  }
 }
 
 export default function NfePage() {
@@ -114,19 +58,31 @@ export default function NfePage() {
     })
   }
 
+  // Lê o XML e abre a conferência; em caso de erro mostra o motivo e mantém a tela de envio
+  function openXml(xml: string) {
+    try {
+      const parsed = parseNFe(xml)
+      parsed.items = matchItems(parsed.items)
+      setError('')
+      setNfe(parsed)
+    } catch (e) {
+      setError(e instanceof NFeError ? e.message : 'Não foi possível processar o XML.')
+    }
+  }
+
+  function readFile(file: File) {
+    setError('')
+    if (!/\.xml$/i.test(file.name)) { setError(`"${file.name}" não é um arquivo .xml.`); return }
+    const reader = new FileReader()
+    reader.onload = ev => openXml(ev.target?.result as string)
+    reader.onerror = () => setError(`Não foi possível ler o arquivo "${file.name}".`)
+    reader.readAsText(file, 'UTF-8')
+  }
+
   function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
-    if (!file) return
-    setError('')
-    const reader = new FileReader()
-    reader.onload = (ev) => {
-      const text = ev.target?.result as string
-      const parsed = parseNFe(text)
-      if (!parsed) { setError('XML inválido ou não é uma NF-e válida.'); return }
-      parsed.items = matchItems(parsed.items)
-      setNfe(parsed)
-    }
-    reader.readAsText(file, 'UTF-8')
+    if (file) readFile(file)
+    e.target.value = '' // permite reenviar o mesmo arquivo depois de corrigir
   }
 
   async function fetchByChave() {
@@ -138,10 +94,7 @@ export default function NfePage() {
       const res = await fetch(`/api/nfe?chave=${key}`)
       const data = await res.json()
       if (data.xml) {
-        const parsed = parseNFe(data.xml)
-        if (!parsed) { setError('Não foi possível processar o XML retornado.'); return }
-        parsed.items = matchItems(parsed.items)
-        setNfe(parsed)
+        openXml(data.xml)
       } else {
         setError(data.error || 'Não foi possível consultar a NF-e. Faça o upload do XML manualmente.')
       }
@@ -165,6 +118,9 @@ export default function NfePage() {
     if (!locationId) { setError('Selecione o depósito de destino'); return }
     const toImport = nfe.items.filter(i => i.selectedProductId)
     if (toImport.length === 0) { setError('Nenhum produto selecionado para importar'); return }
+
+    const zero = toImport.find(i => Math.round(i.qCom) < 1)
+    if (zero) { setError(`"${zero.xProd}" tem quantidade ${zero.qCom} ${zero.uCom}, que vira 0 no estoque (só aceita números inteiros). Marque o item como ignorado ou lance manualmente.`); return }
 
     setImporting(true); setError('')
     const sb = createClient()
@@ -218,7 +174,9 @@ export default function NfePage() {
         <div className="stack-mobile" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
           {/* Upload XML */}
           <div style={{ background: 'var(--bg-card)', border: '2px dashed var(--border)', borderRadius: 'var(--radius)', padding: '32px', textAlign: 'center', cursor: 'pointer' }}
-            onClick={() => fileRef.current?.click()}>
+            onClick={() => fileRef.current?.click()}
+            onDragOver={e => e.preventDefault()}
+            onDrop={e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) readFile(f) }}>
             <div style={{ fontSize: '40px', marginBottom: '12px' }}>📄</div>
             <div style={{ fontSize: '14px', fontWeight: '600', color: 'var(--text-1)', marginBottom: '6px' }}>Upload do XML</div>
             <div style={{ fontSize: '12px', color: 'var(--text-3)', marginBottom: '16px' }}>Arraste ou clique para selecionar o arquivo .xml da NF-e</div>

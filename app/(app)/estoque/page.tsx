@@ -3,7 +3,6 @@ import { confirmDialog, alertDialog } from '@/components/ConfirmDialog'
 import { useEffect, useState, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useProfile } from '@/hooks/useProfile'
-import { useSearchParams } from 'next/navigation'
 import type { Product } from '@/types'
 const S={ok:{label:'OK',color:'var(--ok)',bg:'var(--ok-dim)'},low:{label:'Baixo',color:'var(--low)',bg:'var(--low-dim)'},empty:{label:'Zerado',color:'var(--empty)',bg:'var(--empty-dim)'}}
 const getStatus=(p:Product)=>p.quantity===0?'empty':p.quantity<=p.min_stock?'low':'ok'
@@ -30,6 +29,14 @@ export default function EstoquePage() {
   const [saving,setSaving]=useState(false)
   const formRef  = useRef(null)
   const firstRef = useRef(null)
+  // Vindo do inventário com ?barcode=...: abre o cadastro com o código preenchido
+  useEffect(()=>{
+    if(!canEdit) return
+    const code=new URLSearchParams(window.location.search).get('barcode')
+    if(!code) return
+    window.history.replaceState(null,'',window.location.pathname)
+    openNew(); setForm({...blank,barcode:code})
+  },[canEdit])
   async function handleClose(){if(formsDiffer(form,formSnapshot)&&!(await confirmDialog({title:'Alterações não salvas',message:'Deseja fechar sem salvar?',confirmLabel:'Fechar sem salvar'})))return;setShowModal(false);setEditItem(null);setForm(blank)}
   const [formError,setFormError]=useState<string|null>(null)
   useEffect(()=>{

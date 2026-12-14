@@ -1,4 +1,5 @@
 'use client'
+import BarcodeScanner from '@/components/BarcodeScanner'
 import { confirmDialog } from '@/components/ConfirmDialog'
 import DataTable, { RowButton, Badge } from '@/components/DataTable'
 import { useEffect, useState, useRef } from 'react'
@@ -52,8 +53,6 @@ export default function InventarioFisicoPage() {
   const [scanMsg,     setScanMsg]     = useState('')
   const [scanError2,  setScanError2]  = useState('')
   const [scanning2,   setScanning2]   = useState(false)
-  const videoRef2 = useRef<HTMLVideoElement>(null)
-  const streamRef2 = useRef<MediaStream | null>(null)
   const barcodeInputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
@@ -61,45 +60,6 @@ export default function InventarioFisicoPage() {
     loadInventories()
   }, [profile?.church_id])
 
-
-  async function startScannerInv() {
-    setScanError2(''); setScanning2(true)
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
-      streamRef2.current = stream
-      if (videoRef2.current) {
-        videoRef2.current.srcObject = stream
-        videoRef2.current.play()
-      }
-      if ('BarcodeDetector' in window) {
-        const detector = new (window as any).BarcodeDetector({ formats: ['ean_13','ean_8','code_128','code_39','qr_code'] })
-        const scan = async () => {
-          if (!videoRef2.current) return
-          try {
-            const codes = await detector.detect(videoRef2.current)
-            if (codes.length > 0) {
-              stopScannerInv()
-              setScanBarcode(codes[0].rawValue)
-              barcodeInputRef.current?.focus()
-            } else { requestAnimationFrame(scan) }
-          } catch { requestAnimationFrame(scan) }
-        }
-        videoRef2.current?.addEventListener('playing', () => requestAnimationFrame(scan))
-      } else {
-        setScanError2('BarcodeDetector não disponível. Digite o código manualmente.')
-        stopScannerInv()
-      }
-    } catch (e: any) {
-      setScanError2('Erro ao acessar câmera: ' + e.message)
-      setScanning2(false)
-    }
-  }
-
-  function stopScannerInv() {
-    streamRef2.current?.getTracks().forEach(t => t.stop())
-    streamRef2.current = null
-    setScanning2(false)
-  }
 
   async function submitScanCount() {
     if (!scanBarcode.trim()) { setScanError2('Informe o código de barras'); return }
@@ -404,7 +364,7 @@ export default function InventarioFisicoPage() {
                     <input ref={barcodeInputRef} value={scanBarcode} onChange={e => setScanBarcode(e.target.value)}
                       onKeyDown={e => e.key === 'Enter' && submitScanCount()}
                       placeholder="Ex: 7891000100103" style={{ flex:1 }}/>
-                    <button onClick={startScannerInv} style={{ padding:'0 12px', height:'38px', borderRadius:'var(--radius-sm)', background:'var(--bg-3)', border:'1px solid var(--border)', cursor:'pointer', color:'var(--text-2)' }}>
+                    <button onClick={() => { setScanError2(''); setScanning2(true) }} title="Ler com a câmera" aria-label="Ler com a câmera" style={{ padding:'0 12px', height:'38px', borderRadius:'var(--radius-sm)', background:'var(--bg-3)', border:'1px solid var(--border)', cursor:'pointer', color:'var(--text-2)' }}>
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 9V5a2 2 0 012-2h4M3 15v4a2 2 0 002 2h4M21 9V5a2 2 0 00-2-2h-4M21 15v4a2 2 0 01-2 2h-4M7 12h10"/></svg>
                     </button>
                   </div>
@@ -425,11 +385,11 @@ export default function InventarioFisicoPage() {
 
           {/* Modal camera scanner inventario */}
           {scanning2 && (
-            <div style={{ position:'fixed', inset:0, background:'rgba(0,0,0,0.9)', zIndex:500, display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', gap:'16px' }}>
-              <div style={{ fontSize:'14px', color:'#fff', fontWeight:'500' }}>Aponte para o código de barras</div>
-              <video ref={videoRef2} style={{ width:'100%', maxWidth:'400px', borderRadius:'12px', border:'2px solid var(--brand)' }} muted playsInline/>
-              <button onClick={stopScannerInv} style={{ padding:'10px 24px', borderRadius:'99px', background:'var(--empty)', color:'#fff', border:'none', cursor:'pointer', fontSize:'14px' }}>Cancelar</button>
-            </div>
+            <BarcodeScanner
+              onCode={code => { setScanning2(false); setScanBarcode(code); barcodeInputRef.current?.focus() }}
+              onError={msg => { setScanning2(false); setScanError2(msg) }}
+              onCancel={() => setScanning2(false)}
+            />
           )}
 
           {/* Tabela de contagem */}
