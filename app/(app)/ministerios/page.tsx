@@ -34,7 +34,7 @@ const blankMin = { name: '', description: '', meeting_schedule: '', location: ''
 const blankMem = { member_id: '', role: 'membro' as MemberRole, bio: '', photo_url: null as string | null }
 
 export default function MinisteriosAdminPage() {
-  const { profile, isAdmin } = useProfile()
+  const { profile, isAdmin, loading: profileLoading } = useProfile()
   const [ministries, setMinistries] = useState<Ministry[]>([])
   const [loading, setLoading] = useState(true)
   const [selected, setSelected] = useState<Ministry | null>(null)
@@ -118,10 +118,19 @@ export default function MinisteriosAdminPage() {
     setSaving(false)
   }
 
+  // Update só conta como feito se o banco devolver a linha: um bloqueio por RLS
+  // não gera erro, apenas não altera nada
+  async function confirmedUpdate(table: 'ministries' | 'ministry_members', id: string, values: Record<string, unknown>, what: string) {
+    setError(null)
+    const { data, error: err } = await createClient().from(table).update(values).eq('id', id).select('id')
+    if (!err && data?.length) return true
+    setError(`${what}: ${err?.message || 'o banco não confirmou a alteração.'}`)
+    return false
+  }
+
   async function toggleMinActive(m: Ministry) {
     if (m.is_active && !(await confirmDialog({ title: 'Desativar ministério', message: `Desativar o ministério "${m.name}"?`, confirmLabel: 'Desativar' }))) return
-    await createClient().from('ministries').update({ is_active: !m.is_active }).eq('id', m.id)
-    await load()
+    if (await confirmedUpdate('ministries', m.id, { is_active: !m.is_active }, m.is_active ? 'Não foi possível desativar o ministério' : 'Não foi possível ativar o ministério')) await load()
   }
 
   // ── Busca de membro ──
@@ -172,6 +181,10 @@ export default function MinisteriosAdminPage() {
   async function saveMem() {
     if (!selected) return
     if (!memForm.member_id) { setError('Selecione um membro cadastrado'); return }
+    // Antes do upload, para não deixar foto órfã; o índice único do banco cobre o resto
+    if ((selected.members || []).some(mb => mb.is_active && mb.member_id === memForm.member_id && mb.id !== editMemId)) {
+      setError('Esse membro já está neste ministério.'); return
+    }
     setSaving(true); setError(null)
     const sb = createClient()
     let photo_url = memForm.photo_url || null
@@ -203,30 +216,31 @@ export default function MinisteriosAdminPage() {
     const { error: err } = editMemId
       ? await sb.from('ministry_members').update(payload).eq('id', editMemId)
       : await sb.from('ministry_members').insert(payload)
-    if (err) setError(err.message)
+    if (err) setError(err.code === '23505' ? 'Esse membro já está neste ministério.' : err.message)
     else { setShowMemForm(false); setModalPhotoPreview(null); await load(); flash(editMemId ? 'Membro atualizado!' : 'Membro adicionado!') }
     setSaving(false)
   }
 
   async function removeMem(id: string) {
     if (!(await confirmDialog({ title: 'Remover do ministério', message: 'Remover este membro do ministério?', confirmLabel: 'Remover' }))) return
-    await createClient().from('ministry_members').update({ is_active: false }).eq('id', id)
+    if (!(await confirmedUpdate('ministry_members', id, { is_active: false }, 'Não foi possível remover o membro'))) return
     await load()
     flash('Membro removido.')
   }
 
   async function uploadPhoto(memberId: string, file: File) {
     setUploading(true)
+    setError(null)
     const sb = createClient()
     const ext = file.name.split('.').pop()
     const path = `${profile!.church_id}/${memberId}.${ext}`
     const { error: upErr } = await sb.storage.from('ministry-photos').upload(path, file, { upsert: true })
     if (upErr) { setError('Erro no upload: ' + upErr.message); setUploading(false); return }
     const { data: urlData } = sb.storage.from('ministry-photos').getPublicUrl(path)
-    await sb.from('ministry_members').update({ photo_url: urlData.publicUrl }).eq('id', memberId)
-    await load()
+    const saved = await confirmedUpdate('ministry_members', memberId, { photo_url: urlData.publicUrl }, 'Não foi possível gravar a foto')
+    if (saved) await load()
     setUploading(false)
-    flash('Foto atualizada!')
+    if (saved) flash('Foto atualizada!')
   }
 
   const searchLower = search.trim().toLowerCase()
@@ -275,6 +289,21 @@ export default function MinisteriosAdminPage() {
     </div>
   )
 
+  if (profileLoading) return (
+    <div className="ui-page">
+      <PageHeader title="Ministérios" />
+      <div className="skeleton" style={{ height: '120px', borderRadius: 'var(--radius)' }}/>
+    </div>
+  )
+
+  // Sem perfil não dá para afirmar que falta permissão: a leitura é que falhou
+  if (!profile) return (
+    <div className="ui-page">
+      <PageHeader title="Ministérios" />
+      <div className="ui-alert ui-alert-danger" role="alert">Não foi possível carregar seu perfil. Recarregue a página.</div>
+    </div>
+  )
+
   if (!isAdmin) return (
     <div className="ui-page">
       <PageHeader title="Ministérios" description="Você não tem permissão para gerenciar ministérios." />
@@ -296,7 +325,7 @@ export default function MinisteriosAdminPage() {
       <SearchInput value={search} onChange={setSearch} placeholder="Buscar ministério ou membro..." />
 
       {success && <div className="ui-alert ui-alert-success" role="status"><Icon name="success" />{success}</div>}
-      {error && <div className="ui-alert ui-alert-danger" role="alert"><Icon name="error" />{error}<Button size="sm" icon="close" aria-label="Fechar aviso" onClick={() => setError(null)} /></div>}
+      {error && !showMinForm && !showMemForm && <div ref={el => el?.scrollIntoView({ block: 'nearest' })} className="ui-alert ui-alert-danger" role="alert"><Icon name="error" />{error}<Button size="sm" icon="close" aria-label="Fechar aviso" onClick={() => setError(null)} /></div>}
 
       {viewMode === 'membros' && (
         loading ? <div className="skeleton" style={{ height: '120px', borderRadius: 'var(--radius)' }}/>
