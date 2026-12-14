@@ -232,3 +232,61 @@ select option { background: var(--bg-3); }
   .data-table > tbody > tr.dt-expanded { padding: 0; }
   .data-table > tbody > tr.dt-expanded > td { padding: 12px; }
 }
+
+/* ── Fundação do redesign (components/ui) ──────────── */
+:root {
+  /* Espaçamento: usar só estes */
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px; --space-6: 32px;
+  /* Tipografia */
+  --fs-title: 22px; --fs-section: 16px; --fs-body: 13px; --fs-caption: 11px;
+  --fw-regular: 400; --fw-medium: 500; --fw-bold: 600;
+  --lh-tight: 1.25; --lh-body: 1.5;
+  /* Largura máxima do conteúdo */
+  --page-max: 1100px;
+}
+@media (max-width: 768px) { :root { --fs-title: 20px; } }
+
+.ui-page { max-width: var(--page-max); }
+.ui-page-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-3); margin-bottom: var(--space-5); }
+.ui-title { font-size: var(--fs-title); font-weight: var(--fw-bold); line-height: var(--lh-tight); letter-spacing: -0.02em; color: var(--text-1); }
+.ui-section-title { font-size: var(--fs-section); font-weight: var(--fw-bold); line-height: var(--lh-tight); margin-bottom: var(--space-4); }
+.ui-description { font-size: var(--fs-body); line-height: var(--lh-body); color: var(--text-3); margin-top: var(--space-1); }
+.ui-label { display: block; font-size: var(--fs-caption); font-weight: var(--fw-medium); color: var(--text-3); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: var(--space-1); }
+
+.ui-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--space-4); }
+
+.ui-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); border: 1px solid transparent; border-radius: var(--radius-sm); font-weight: var(--fw-medium); cursor: pointer; white-space: nowrap; transition: filter 0.15s, background 0.15s; }
+.ui-btn:disabled { opacity: 0.6; cursor: default; }
+.ui-btn-md { min-height: 36px; padding: var(--space-2) var(--space-4); font-size: var(--fs-body); }
+.ui-btn-sm { min-height: 28px; padding: var(--space-1) var(--space-3); font-size: 12px; gap: var(--space-1); }
+.ui-btn-primary { background: var(--brand); color: #fff; }
+.ui-btn-primary:hover:not(:disabled) { filter: brightness(1.1); }
+.ui-btn-secondary { background: transparent; border-color: var(--border-md); color: var(--text-2); }
+.ui-btn-secondary:hover:not(:disabled) { background: var(--bg-3); color: var(--text-1); }
+.ui-btn-danger { background: transparent; border-color: var(--border-md); color: var(--empty); }
+.ui-btn-danger:hover:not(:disabled) { background: var(--empty-dim); border-color: var(--empty); }
+
+.ui-badge { display: inline-flex; align-items: center; gap: var(--space-1); padding: 2px var(--space-2); border-radius: 99px; font-size: var(--fs-caption); font-weight: var(--fw-medium); white-space: nowrap; }
+.ui-badge-success { background: var(--ok-dim); color: var(--ok); }
+.ui-badge-warning { background: var(--low-dim); color: var(--low); }
+.ui-badge-danger  { background: var(--empty-dim); color: var(--empty); }
+.ui-badge-info    { background: var(--brand-dim); color: var(--brand-light); }
+.ui-badge-neutral { background: var(--bg-3); color: var(--text-3); }
+
+.ui-alert { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-3) var(--space-4); border-radius: var(--radius-sm); font-size: var(--fs-body); margin-bottom: var(--space-4); }
+.ui-alert-success { background: var(--ok-dim); color: var(--ok); }
+.ui-alert-danger { background: var(--empty-dim); color: var(--empty); }
+
+.ui-search { position: relative; max-width: 320px; margin-bottom: var(--space-4); }
+.ui-search > svg { position: absolute; left: var(--space-3); top: 50%; transform: translateY(-50%); color: var(--text-3); pointer-events: none; }
+.ui-search > input { padding-left: 36px; }
+.ui-form { margin-bottom: var(--space-4); }
+.ui-form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-3); margin-bottom: var(--space-3); }
+.ui-actions { display: flex; justify-content: flex-end; gap: var(--space-2); }
+.ui-empty { text-align: center; padding: var(--space-6); font-size: var(--fs-body); color: var(--text-3); }
+
+/* Tabela: o DataTable já cobre o padrão; aqui só alinhamos à escala */
+.ui-table .data-table { font-size: var(--fs-body); }
+.ui-table .data-table > thead > tr > th { padding: var(--space-3) var(--space-4); font-size: var(--fs-caption); }
+.ui-table .data-table th button { display: inline-flex; align-items: center; gap: var(--space-1); }
+@media (min-width: 769px) { .ui-table .data-table > tbody > tr > td { padding: var(--space-3) var(--space-4); } }

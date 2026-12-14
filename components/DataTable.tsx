@@ -23,9 +23,11 @@ type Props<T> = {
   onRowClick?: (item: T) => void
   /** Conteúdo aberto abaixo da linha (retorne null para fechada) */
   expanded?: (item: T) => ReactNode
+  /** Ícone de ordenação (1 crescente, -1 decrescente, 0 sem ordem); sem ele usa ▲▼↕ */
+  sortIcon?: (dir: 1 | -1 | 0) => ReactNode
 }
 
-export default function DataTable<T>({ rows, columns, rowKey, dimmed, onRowClick, expanded }: Props<T>) {
+export default function DataTable<T>({ rows, columns, rowKey, dimmed, onRowClick, expanded, sortIcon }: Props<T>) {
   const [sort, setSort] = useState<{ index: number; dir: 1 | -1 } | null>(null)
 
   const sortValue = sort ? columns[sort.index]?.sortValue : undefined
@@ -67,7 +69,7 @@ export default function DataTable<T>({ rows, columns, rowKey, dimmed, onRowClick
               <th key={i} style={{ width: c.width, textAlign: c.align ?? (c.kind === 'actions' ? 'right' : 'left') }}>
                 {c.sortValue ? (
                   <button type="button" onClick={() => toggleSort(i)}>
-                    {c.header} <span aria-hidden>{sort?.index === i ? (sort.dir === 1 ? '▲' : '▼') : '↕'}</span>
+                    {c.header} <span aria-hidden>{sortIcon ? sortIcon(sort?.index === i ? sort.dir : 0) : sort?.index === i ? (sort.dir === 1 ? '▲' : '▼') : '↕'}</span>
                   </button>
                 ) : c.header}
               </th>

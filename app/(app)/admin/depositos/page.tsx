@@ -1,10 +1,13 @@
 'use client'
 import { confirmDialog } from '@/components/ConfirmDialog'
-import { RowButton, Badge } from '@/components/DataTable'
+import Button from '@/components/ui/Button'
+import PageHeader from '@/components/ui/PageHeader'
+import { ActiveBadge } from '@/components/ui/StatusBadge'
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useProfile } from '@/hooks/useProfile'
-import AdminTable, { type FieldDef } from '@/components/AdminTable'
+import CrudPage from '@/components/ui/CrudPage'
+import type { FieldDef } from '@/components/AdminTable'
 
 type Location = { id: string; name: string; description: string | null; is_active: boolean }
 
@@ -51,18 +54,17 @@ export default function DepositosPage() {
   }
 
   if (!isAdmin) return (
-    <div>
-      <h1 style={{ fontSize: '22px', fontWeight: '600' }}>Depósitos</h1>
-      <p style={{ fontSize: '13px', color: 'var(--text-3)', marginTop: '8px' }}>Sem permissão.</p>
+    <div className="ui-page">
+      <PageHeader title="Depósitos" description="Sem permissão." />
     </div>
   )
 
   return (
-    <AdminTable<Location>
+    <CrudPage<Location>
       title="Depósitos"
       subtitle="Locais de armazenamento dos produtos"
       emptyText="Nenhum depósito cadastrado."
-      newLabel="+ Novo depósito"
+      newLabel="Novo depósito"
       isAdmin={isAdmin}
       loading={loading}
       items={locations}
@@ -78,11 +80,11 @@ export default function DepositosPage() {
       columns={[
         { header: 'Nome', kind: 'primary', sortValue: l => l.name, cell: l => l.name },
         { header: 'Descrição', sortValue: l => l.description || '', cell: l => l.description || '—' },
-        { header: 'Status', align: 'center', cell: x => <Badge tone={x.is_active ? 'ok' : 'muted'}>{x.is_active ? 'Ativo' : 'Inativo'}</Badge> },
+        { header: 'Status', align: 'center', cell: x => <ActiveBadge active={x.is_active} /> },
       ]}
       rowActions={(loc, actions) => (<>
-        <RowButton onClick={actions.onEdit}>Editar</RowButton>
-        <RowButton tone={loc.is_active ? 'danger' : 'ok'} onClick={actions.onToggle}>{loc.is_active ? 'Desativar' : 'Ativar'}</RowButton>
+        <Button size="sm" icon="edit" onClick={actions.onEdit}>Editar</Button>
+        <Button size="sm" variant={loc.is_active ? 'danger' : 'secondary'} icon={loc.is_active ? 'deactivate' : 'activate'} onClick={actions.onToggle}>{loc.is_active ? 'Desativar' : 'Ativar'}</Button>
       </>)}
     />
   )

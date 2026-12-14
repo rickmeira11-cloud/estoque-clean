@@ -13,7 +13,7 @@ type Actions = {
   onToggle?: () => void
 }
 
-type AdminTableProps<T extends { id: string }> = {
+export type AdminTableProps<T extends { id: string }> = {
   title: string
   subtitle: string
   emptyIcon?: string
