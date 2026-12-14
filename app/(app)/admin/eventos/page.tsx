@@ -58,6 +58,7 @@ export default function EventosPage() {
   const [typeLoading, setTypeLoading] = useState(false)
   const [actionError, setActionError] = useState<string | null>(null)
   const formToken = useRef(0) // descarta respostas de um formulário já trocado
+  const typeRequest = useRef(0) // trocas rápidas de tipo: vale só a última
 
   const [customFieldDefs, setCustomFieldDefs] = useState<TypeField[]>([])
   const [customValues,  setCustomValues]  = useState<Record<string, string>>({})
@@ -118,23 +119,17 @@ export default function EventosPage() {
   async function handleTypeChange(eventTypeId: string) {
     setForm(f => ({ ...f, event_type_id: eventTypeId }))
     const token = formToken.current
+    const request = ++typeRequest.current
+    const stale = () => token !== formToken.current || request !== typeRequest.current
     setTypeLoading(true)
     let defs: TypeField[]
     try { defs = await loadFieldDefs(eventTypeId) }
-    catch (e: any) { if (token === formToken.current) { setError('Não foi possível carregar os campos do tipo: ' + e.message); setLoadFailed(true); setTypeLoading(false) } return }
-    if (token !== formToken.current) return
+    catch (e: any) { if (!stale()) { setError('Não foi possível carregar os campos do tipo: ' + e.message); setLoadFailed(true); setTypeLoading(false) } return }
+    if (stale()) return
     setTypeLoading(false)
+    // Os valores ficam guardados por campo enquanto o formulário está aberto:
+    // voltar ao tipo anterior os traz de volta. Só os campos exibidos são gravados.
     setCustomFieldDefs(defs)
-    setCustomValues(prev => {
-      const next: Record<string, string> = {}
-      for (const d of defs) if (prev[d.id] !== undefined) next[d.id] = prev[d.id]
-      return next
-    })
-    setCustomMembers(prev => {
-      const next: Record<string, string[]> = {}
-      for (const d of defs) if (prev[d.id] !== undefined) next[d.id] = prev[d.id]
-      return next
-    })
   }
 
   function resetCustomState() {
@@ -426,7 +421,7 @@ export default function EventosPage() {
             </div>
             <div>
               <label className="ui-label">Tipo de evento</label>
-              <select value={form.event_type_id} onChange={e => handleTypeChange(e.target.value)}>
+              <select value={form.event_type_id} disabled={formLoading} onChange={e => handleTypeChange(e.target.value)}>
                 <option value="">— Sem tipo —</option>
                 {eventTypes.map(et => <option key={et.id} value={et.id}>{et.name}</option>)}
               </select>
