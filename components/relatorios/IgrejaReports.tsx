@@ -7,6 +7,7 @@ import { BlockExport } from './BlockExport'
 import { exportBlocksToExcel, exportBlocksToPDF, todayStamp, type ReportBlock } from '@/lib/report-export'
 const RelatoriosBarChart = dynamic(() => import('@/components/charts/RelatoriosBarChart'), { ssr: false })
 const IgrejaTrendLineChart = dynamic(() => import('@/components/charts/IgrejaTrendLineChart'), { ssr: false })
+import { estimateChildrenCount } from '@/lib/criancas'
 
 type Tab = 'membros' | 'ministerios' | 'grupos' | 'eventos'
 const TABS: { id: Tab; label: string }[] = [
@@ -64,16 +65,6 @@ function namesToBlock(title: string, header: string, names: string[]): ReportBlo
 
 function normalizeName(s: string): string {
   return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z\s]/g, '').trim().replace(/\s+/g, ' ')
-}
-
-// Estimativa de quantidade de crianças a partir de texto livre — não é contagem exata.
-function estimateChildrenCount(text: string): number {
-  const t = text.trim()
-  if (!t) return 0
-  const nums = t.match(/\d+/g)
-  if (nums && nums.length > 0) return nums.length
-  const parts = t.split(/,| e |;/i).map(p => p.trim()).filter(Boolean)
-  return parts.length || 1
 }
 
 function PanelHead({ title, count, getBlock, churchName, period, extra }: {
@@ -322,7 +313,7 @@ export default function IgrejaReports() {
   const criancasPorFamilia = useMemo(() => {
     const rows = activeMembers
       .filter(m => m.children_info?.trim())
-      .map(m => ({ name: m.full_name, info: m.children_info!, estimate: estimateChildrenCount(m.children_info!) }))
+      .map(m => ({ name: m.full_name, info: m.children_info!, estimate: estimateChildrenCount(m.children_info!, m.full_name) }))
     const total = rows.reduce((s, r) => s + r.estimate, 0)
     return { rows, total }
   }, [activeMembers])
@@ -555,7 +546,7 @@ export default function IgrejaReports() {
                 summary: [{ name: 'Total estimado', estimate: criancasPorFamilia.total }],
               })}
             />
-            <Notice>Estimativa baseada em texto livre (children_info) — não é contagem exata.</Notice>
+            <Notice>Estimativa baseada em texto livre (children_info) — não é contagem exata. Pode contar a mesma criança duas vezes quando ambos os cônjuges são membros e cada um lista o(s) filho(s) no próprio cadastro.</Notice>
             {criancasPorFamilia.rows.length === 0 ? <Notice>Nenhuma informação de crianças cadastrada.</Notice> : (
               <table style={{ ...miniTable, marginTop: '10px' }}>
                 <thead><tr><th style={thStyle}>Membro</th><th style={thStyle}>Informado</th><th style={thStyle}>Estimativa</th></tr></thead>
