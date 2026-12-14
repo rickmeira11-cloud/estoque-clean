@@ -498,9 +498,9 @@ export default function PatrimonioPage() {
 
   const nomeProposta = (p: any) => p.proposed_data?.name || p.current_data?.name || p.external_id
 
-  async function marcarAprovadas(ids: string[], sb: any): Promise<string | null> {
+  async function resolverPropostas(ids: string[], status: 'aprovado' | 'rejeitado', sb: any): Promise<string | null> {
     const { data, error } = await sb.from('patrimonio_pending_changes')
-      .update({ status: 'aprovado', resolved_at: new Date().toISOString(), resolved_by: profile!.id })
+      .update({ status, resolved_at: new Date().toISOString(), resolved_by: profile!.id })
       .in('id', ids)
       .select('id')
     if (error) return error.message
@@ -514,7 +514,7 @@ export default function PatrimonioPage() {
     if (falha) {
       setActionError('Não foi possível aprovar "' + nomeProposta(prop) + '": ' + falha + '. A mudança continua na fila.')
     } else {
-      const falhaStatus = await marcarAprovadas([prop.id], sb)
+      const falhaStatus = await resolverPropostas([prop.id], 'aprovado', sb)
       if (falhaStatus) setActionError('"' + nomeProposta(prop) + '" foi gravado, mas a proposta não saiu da fila: ' + falhaStatus + '.')
     }
     setResolvingId(null)
@@ -522,11 +522,9 @@ export default function PatrimonioPage() {
   }
 
   async function rejeitarProposta(prop: any) {
-    setResolvingId(prop.id)
-    const sb = createClient()
-    await sb.from('patrimonio_pending_changes')
-      .update({ status: 'rejeitado', resolved_at: new Date().toISOString(), resolved_by: profile!.id })
-      .eq('id', prop.id)
+    setResolvingId(prop.id); setActionError('')
+    const falha = await resolverPropostas([prop.id], 'rejeitado', createClient())
+    if (falha) setActionError('Não foi possível rejeitar "' + nomeProposta(prop) + '": ' + falha + '. A mudança continua na fila.')
     setResolvingId(null)
     await loadBase()
   }
@@ -546,7 +544,7 @@ export default function PatrimonioPage() {
       setBulkProgress({ done: i + 1, total: props.length })
     }
     // Marca de uma vez só as que o banco confirmou
-    const falhaStatus = ids.length ? await marcarAprovadas(ids, sb) : null
+    const falhaStatus = ids.length ? await resolverPropostas(ids, 'aprovado', sb) : null
     const avisos: string[] = []
     if (falhas.length) avisos.push(falhas.length + ' mudança(s) não foram gravadas e continuam na fila: ' + falhas.slice(0, 5).join('; ') + (falhas.length > 5 ? '; ...' : ''))
     if (falhaStatus) avisos.push('Bens gravados, mas as propostas não saíram da fila: ' + falhaStatus)
@@ -558,11 +556,10 @@ export default function PatrimonioPage() {
 
   async function rejeitarEmLote(props: any[]) {
     if (props.length === 0) return
-    const sb = createClient()
+    setActionError('')
     setBulkProgress({ done: props.length, total: props.length })
-    await sb.from('patrimonio_pending_changes')
-      .update({ status: 'rejeitado', resolved_at: new Date().toISOString(), resolved_by: profile!.id })
-      .in('id', props.map(p => p.id))
+    const falha = await resolverPropostas(props.map(p => p.id), 'rejeitado', createClient())
+    if (falha) setActionError('Não foi possível rejeitar todas as mudanças: ' + falha + '. As que continuam na fila não foram rejeitadas.')
     setBulkProgress(null)
     setSelectedIds(new Set())
     await loadBase()
