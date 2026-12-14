@@ -312,3 +312,6 @@ select option { background: var(--bg-3); }
 .ui-list-card-body { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); }
 .ui-list-card-foot { display: flex; justify-content: flex-end; gap: var(--space-2); padding: var(--space-2) var(--space-4); border-top: 1px solid var(--border); }
 @media (min-width: 769px) { .ui-table .dt-wrap { overflow-x: auto; } }
+.ui-estoque { padding: 0; overflow: hidden; }
+@media (min-width: 769px) { .ui-estoque { overflow-x: auto; } }
+.estoque-filters .ui-search { max-width: none; margin: 0; }

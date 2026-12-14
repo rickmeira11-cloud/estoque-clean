@@ -179,7 +179,7 @@ export default function UsuariosPage() {
     : users
 
   return (
-    <div className="ui-page">
+    <div className="ui-page ui-page-wide">
       <PageHeader title="Usuários" description="Gerencie acessos e vínculos com igrejas"
         action={<div className="ui-head-actions">
           <ViewToggle value={viewMode} onChange={setViewMode} />

@@ -4,7 +4,13 @@ import { useEffect, useState, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useProfile } from '@/hooks/useProfile'
 import type { Product } from '@/types'
-const S={ok:{label:'OK',color:'var(--ok)',bg:'var(--ok-dim)'},low:{label:'Baixo',color:'var(--low)',bg:'var(--low-dim)'},empty:{label:'Zerado',color:'var(--empty)',bg:'var(--empty-dim)'}}
+import PageHeader from '@/components/ui/PageHeader'
+import Button from '@/components/ui/Button'
+import Card from '@/components/ui/Card'
+import Icon from '@/components/ui/Icon'
+import SearchInput from '@/components/ui/SearchInput'
+import StatusBadge from '@/components/ui/StatusBadge'
+const S={ok:{label:'OK',tone:'success',color:'var(--ok)'},low:{label:'Baixo',tone:'warning',color:'var(--low)'},empty:{label:'Zerado',tone:'danger',color:'var(--empty)'}} as const
 const getStatus=(p:Product)=>p.quantity===0?'empty':p.quantity<=p.min_stock?'low':'ok'
 const blank={name:'',category:'',type:'non_perishable',container:'',unit:'un',min_stock:'1',last_purchase_value:'',expiration_date:'',notes:'',barcode:''}
 function formsDiffer(a:typeof blank,b:typeof blank){return (Object.keys(a) as (keyof typeof blank)[]).some(k=>a[k]!==b[k])}
@@ -174,21 +180,21 @@ export default function EstoquePage() {
   if(sortCol==='min_stock') return (a.min_stock-b.min_stock)*dir
   return 0
 })
-  const L={fontSize:'11px',color:'var(--text-3)',display:'block' as const,marginBottom:'5px'}
   return (
-    <div style={{maxWidth:'1100px'}}>
-      <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:'20px'}}>
-        <div><h1 style={{fontSize:'22px',fontWeight:'600'}}>Estoque</h1><p style={{fontSize:'13px',color:'var(--text-3)',marginTop:'4px'}}>{products.length} {products.length===1?'item':'itens'} cadastrados</p></div>
-        <div style={{display:'flex',gap:'10px'}}><button onClick={gerarListaCompras} style={{padding:'9px 16px',background:'transparent',border:'1px solid var(--border)',borderRadius:'8px',fontSize:'13px',color:'var(--text-2)',cursor:'pointer',display:'flex',alignItems:'center',gap:'6px'}}>🛒 Lista de compras</button>{canEdit&&<button onClick={openNew} style={{padding:'9px 18px',background:'var(--brand)',color:'#fff',border:'none',borderRadius:'8px',fontSize:'13px',fontWeight:'500',cursor:'pointer'}}>+ Novo produto</button>}</div>
-      </div>
-      <div className='estoque-filters' style={{display:'grid',gridTemplateColumns:'repeat(auto-fit, minmax(160px, 1fr))',gap:'10px',marginBottom:'16px'}}>
-        <input placeholder="Buscar..." value={search} onChange={e=>setSearch(e.target.value)} style={{minWidth:'160px'}}/>
+    <div className="ui-page">
+      <PageHeader title="Estoque" description={`${products.length} ${products.length===1?'item cadastrado':'itens cadastrados'}`}
+        action={<div className="ui-head-actions">
+          <Button icon="cart" onClick={gerarListaCompras}>Lista de compras</Button>
+          {canEdit&&<Button variant="primary" icon="add" onClick={openNew}>Novo produto</Button>}
+        </div>} />
+      <div className='estoque-filters' style={{display:'grid',gridTemplateColumns:'repeat(auto-fit, minmax(160px, 1fr))',gap:'var(--space-2)',marginBottom:'var(--space-4)'}}>
+        <SearchInput value={search} onChange={setSearch} placeholder="Buscar..." />
         <select value={filterStatus} onChange={e=>setFilterStatus(e.target.value)}><option value="all">Todos os status</option><option value="ok">OK</option><option value="low">Baixo</option><option value="empty">Zerado</option></select>
         <select value={filterCat} onChange={e=>setFilterCat(e.target.value)}><option value="all">Todas as categorias</option>{categories.map(c=><option key={c} value={c}>{c}</option>)}</select>
         <select value={filterLoc} onChange={e=>setFilterLoc(e.target.value)}><option value="all">Todos os depósitos</option>{locations.map((l:any)=><option key={l.id} value={l.name}>{l.name}</option>)}</select>
       </div>
       {loading?(<div style={{display:'flex',flexDirection:'column',gap:'8px'}}>{[1,2,3,4,5].map(i=><div key={i} className="skeleton" style={{height:'52px',borderRadius:'8px'}}/>)}</div>):(
-        <div style={{background:'var(--bg-card)',border:'1px solid var(--border)',borderRadius:'var(--radius)',overflow:'hidden'}}>
+        <Card className="ui-estoque">
           <table className='estoque-table' style={{width:'100%',borderCollapse:'collapse'}}>
             <thead><tr style={{borderBottom:'1px solid var(--border)'}}>{[
   {label:'Produto',    col:'name'},
@@ -202,21 +208,21 @@ export default function EstoquePage() {
 ].map(({label,col})=>(
   <th key={label} onClick={col?()=>{if(sortCol===col)setSortDir(d=>d==='asc'?'desc':'asc');else{setSortCol(col);setSortDir('asc')}}:undefined}
     style={{padding:'10px 14px',textAlign:'left',fontSize:'11px',color:sortCol===col&&col?'var(--brand-light)':'var(--text-3)',fontWeight:'500',textTransform:'uppercase',letterSpacing:'0.04em',cursor:col?'pointer':'default',userSelect:'none',whiteSpace:'nowrap'}}>
-    {label}{col&&sortCol===col?(sortDir==='asc'?' ↑':' ↓'):''}
+    {label}{col&&<> <Icon name={sortCol===col?(sortDir==='asc'?'sortAsc':'sortDesc'):'sortNone'} size={12} /></>}
   </th>
 ))}</tr></thead>
             <tbody>
               {filtered.length===0?(<tr><td colSpan={7} style={{padding:'40px',textAlign:'center',color:'var(--text-3)',fontSize:'13px'}}>Nenhum produto encontrado</td></tr>):filtered.map(p=>{
-                const locId=filterLoc!=='all'?locations.find((l)=>l.name===filterLoc)?.id:null;const displayQty=locId?(locBalance[p.id+'|'+locId]||0):p.quantity;const sKey=displayQty===0?'empty':displayQty<=p.min_stock?'low':'ok';const s=sKey;const {label,color,bg}=S[s]
+                const locId=filterLoc!=='all'?locations.find((l)=>l.name===filterLoc)?.id:null;const displayQty=locId?(locBalance[p.id+'|'+locId]||0):p.quantity;const sKey=displayQty===0?'empty':displayQty<=p.min_stock?'low':'ok';const {label,tone}=S[sKey]
                 return (<tr key={p.id} style={{borderBottom:'1px solid var(--border)'}} onMouseEnter={e=>(e.currentTarget.style.background='var(--bg-3)')} onMouseLeave={e=>(e.currentTarget.style.background='transparent')}>
                   <td style={{padding:'12px 14px'}}><div style={{fontSize:'13px',fontWeight:'500'}}>{p.name}</div>{p.notes&&<div style={{fontSize:'11px',color:'var(--text-3)',marginTop:'2px'}}>{p.notes}</div>}</td>
                   <td style={{padding:'12px 14px',fontSize:'12px',color:'var(--text-2)'}}>{p.category||'—'}</td>
                   <td style={{padding:'12px 14px',fontSize:'18px',fontWeight:'700',color:'var(--text-1)',fontFamily:'var(--font-mono)'}}>{displayQty}{locId&&<span style={{fontSize:'10px',color:'var(--text-3)',display:'block',lineHeight:1}}>dep</span>}</td>
                   <td style={{padding:'12px 14px',fontSize:'12px',color:'var(--text-3)'}}>{p.min_stock}</td>
                   <td style={{padding:'8px 14px'}}>{ (() => { const locs=Object.entries(locBalance).filter(([k,v])=>k.startsWith(p.id+'|')&&v>0); if(locs.length===0)return <span style={{color:'var(--text-3)'}}>—</span>; return locs.map(([k,v])=>{ const locId=k.split('|')[1]; const locName=locations.find(l=>l.id===locId)?.name||'?'; return <div key={k} style={{display:'flex',gap:'6px',alignItems:'center',marginBottom:'2px'}}><span style={{fontSize:'12px',fontWeight:'600',color:'var(--brand-light)',fontFamily:'var(--font-mono)'}}>{v}</span><span style={{fontSize:'11px',color:'var(--text-2)',background:'var(--bg-3)',padding:'1px 7px',borderRadius:'99px'}}>{locName}</span></div> }) })() }</td>
-                  <td style={{padding:'12px 14px'}}><span style={{fontSize:'11px',fontWeight:'500',padding:'3px 10px',borderRadius:'99px',background:bg,color}}>{label}</span></td>
+                  <td style={{padding:'12px 14px'}}><StatusBadge tone={tone}>{label}</StatusBadge></td>
                   <td style={{padding:'12px 14px',fontSize:'12px',color:'var(--text-3)'}}>{p.expiration_date?new Date(p.expiration_date).toLocaleDateString('pt-BR'):'—'}</td>
-                  <td style={{padding:'12px 14px'}}>{canEdit&&(<div style={{display:'flex',gap:'6px'}}><button onClick={()=>openEdit(p)} style={{padding:'4px 10px',background:'transparent',border:'1px solid var(--border)',borderRadius:'6px',fontSize:'12px',color:'var(--text-2)',cursor:'pointer'}}>Editar</button><button onClick={()=>deactivate(p.id)} style={{padding:'4px 10px',background:'transparent',border:'1px solid var(--border)',borderRadius:'6px',fontSize:'12px',color:'var(--text-3)',cursor:'pointer'}}>✕</button></div>)}</td>
+                  <td style={{padding:'12px 14px'}}>{canEdit&&(<div style={{display:'flex',gap:'var(--space-2)',justifyContent:'flex-end'}}><Button size="sm" icon="edit" onClick={()=>openEdit(p)}>Editar</Button><Button size="sm" variant="danger" icon="deactivate" onClick={()=>deactivate(p.id)}>Desativar</Button></div>)}</td>
                 </tr>)
               })}
             </tbody>
@@ -227,7 +233,7 @@ export default function EstoquePage() {
               const locId=filterLoc!=='all'?locations.find((l)=>l.name===filterLoc)?.id:null
               const displayQty=locId?(locBalance[p.id+'|'+locId]||0):p.quantity
               const sKey=displayQty===0?'empty':displayQty<=p.min_stock?'low':'ok'
-              const {label,color,bg}=S[sKey]
+              const {label,tone,color}=S[sKey]
               const locs=Object.entries(locBalance).filter(([k,v])=>k.startsWith(p.id+'|')&&v>0)
               return (
                 <div key={p.id} style={{borderBottom:'1px solid var(--border)',padding:'14px 16px',transition:'background 0.1s'}} onMouseEnter={e=>(e.currentTarget.style.background='var(--bg-3)')} onMouseLeave={e=>(e.currentTarget.style.background='transparent')}>
@@ -238,7 +244,7 @@ export default function EstoquePage() {
                     </div>
                     <div style={{display:'flex',flexDirection:'column',alignItems:'flex-end',gap:'4px',flexShrink:0,marginLeft:'12px'}}>
                       <div style={{fontSize:'22px',fontWeight:'700',color,fontFamily:'var(--font-mono)',lineHeight:1}}>{displayQty}</div>
-                      <span style={{fontSize:'10px',fontWeight:'500',padding:'2px 8px',borderRadius:'99px',background:bg,color}}>{label}</span>
+                      <StatusBadge tone={tone}>{label}</StatusBadge>
                     </div>
                   </div>
                   <div style={{display:'flex',gap:'16px',marginBottom:'8px',flexWrap:'wrap'}}>
@@ -246,36 +252,36 @@ export default function EstoquePage() {
                     {p.expiration_date&&<div style={{fontSize:'11px',color:'var(--text-3)'}}>Validade: <span style={{color:'var(--text-2)',fontWeight:'500'}}>{new Date(p.expiration_date).toLocaleDateString('pt-BR')}</span></div>}
                   </div>
                   {locs.length>0&&<div style={{display:'flex',gap:'6px',flexWrap:'wrap',marginBottom:'8px'}}>{locs.map(([k,v])=>{const locId=k.split('|')[1];const locName=locations.find(l=>l.id===locId)?.name||'?';return <span key={k} style={{fontSize:'11px',background:'var(--bg-3)',padding:'2px 8px',borderRadius:'99px',color:'var(--text-2)'}}>{locName}: <strong style={{color:'var(--brand-light)'}}>{v}</strong></span>})}</div>}
-                  {canEdit&&<div style={{display:'flex',gap:'8px'}}>
-                    <button onClick={()=>openEdit(p)} style={{flex:1,padding:'8px',background:'var(--bg-3)',border:'1px solid var(--border)',borderRadius:'6px',fontSize:'13px',color:'var(--text-2)',cursor:'pointer',fontWeight:'500'}}>Editar</button>
-                    <button onClick={()=>deactivate(p.id)} style={{padding:'8px 12px',background:'transparent',border:'1px solid var(--border)',borderRadius:'6px',fontSize:'13px',color:'var(--text-3)',cursor:'pointer'}}>✕</button>
+                  {canEdit&&<div style={{display:'flex',gap:'var(--space-2)'}}>
+                    <div style={{flex:1,display:'grid'}}><Button icon="edit" onClick={()=>openEdit(p)}>Editar</Button></div>
+                    <Button variant="danger" icon="deactivate" onClick={()=>deactivate(p.id)}>Desativar</Button>
                   </div>}
                 </div>
               )
             })}
           </div>
-        </div>
+        </Card>
       )}
       {showModal&&(
         <div style={{position:'fixed',inset:0,background:'var(--overlay)',backdropFilter:'blur(4px)',display:'flex',alignItems:'center',justifyContent:'center',zIndex:50,padding:'20px'}} onClick={handleClose}>
           <div className="fade-up" ref={formRef} onClick={e=>e.stopPropagation()} style={{background:'var(--bg-2)',border:'1px solid var(--border-md)',borderRadius:'16px',padding:'28px',width:'100%',maxWidth:'480px',maxHeight:'90vh',overflowY:'auto'}}>
-            <h2 style={{fontSize:'16px',fontWeight:'600',marginBottom:'22px'}}>{editItem?'Editar produto':'Novo produto'}</h2>
-            {formError&&<div style={{marginBottom:'14px',padding:'8px 12px',borderRadius:'8px',background:'var(--empty-dim)',fontSize:'13px',color:'var(--empty)'}}>{formError}</div>}
+            <h2 className="ui-section-title" style={{marginBottom:'var(--space-5)'}}>{editItem?'Editar produto':'Novo produto'}</h2>
+            {formError&&<div className="ui-alert ui-alert-danger" role="alert">{formError}</div>}
             <div className="form-2col" style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'12px'}}>
-              <div style={{gridColumn:'1/-1'}}><label style={L}>Nome *</label><input ref={firstRef} value={form.name} onChange={e=>setForm(f=>({...f,name:e.target.value}))} placeholder="Ex: Arroz 5kg"/></div>
-              <div><label style={L}>Categoria</label><input value={form.category} onChange={e=>setForm(f=>({...f,category:e.target.value}))} placeholder="Ex: Alimentos" list="cats-list"/><datalist id="cats-list">{categories.map(c=><option key={c} value={c}/>)}</datalist></div>
-              <div><label style={L}>Tipo</label><select value={form.type} onChange={e=>setForm(f=>({...f,type:e.target.value}))}><option value="non_perishable">Não perecível</option><option value="perishable">Perecível</option></select></div>
+              <div style={{gridColumn:'1/-1'}}><label className="ui-label">Nome *</label><input ref={firstRef} value={form.name} onChange={e=>setForm(f=>({...f,name:e.target.value}))} placeholder="Ex: Arroz 5kg"/></div>
+              <div><label className="ui-label">Categoria</label><input value={form.category} onChange={e=>setForm(f=>({...f,category:e.target.value}))} placeholder="Ex: Alimentos" list="cats-list"/><datalist id="cats-list">{categories.map(c=><option key={c} value={c}/>)}</datalist></div>
+              <div><label className="ui-label">Tipo</label><select value={form.type} onChange={e=>setForm(f=>({...f,type:e.target.value}))}><option value="non_perishable">Não perecível</option><option value="perishable">Perecível</option></select></div>
               
-              <div><label style={L}>Estoque mínimo</label><input type="number" min="0" value={form.min_stock} onChange={e=>setForm(f=>({...f,min_stock:e.target.value}))}/></div>
-              <div><label style={L}>Embalagem</label><input value={form.container} onChange={e=>setForm(f=>({...f,container:e.target.value}))} placeholder="Caixa, Kg..."/></div>
-              <div><label style={L}>Último preço (R$)</label><input type="number" step="0.01" value={form.last_purchase_value} onChange={e=>setForm(f=>({...f,last_purchase_value:e.target.value}))}/></div>
-              <div><label style={L}>Código de barras</label><input value={form.barcode} onChange={e=>setForm(f=>({...f,barcode:e.target.value}))} placeholder="Ex: 7891000100103"/></div>
-              <div style={{gridColumn:'1/-1'}}><label style={L}>Validade</label><input type="date" value={form.expiration_date} onChange={e=>setForm(f=>({...f,expiration_date:e.target.value}))}/></div>
-              <div style={{gridColumn:'1/-1'}}><label style={L}>Observações</label><textarea value={form.notes} onChange={e=>setForm(f=>({...f,notes:e.target.value}))} style={{resize:'none',height:'68px'}}/></div>
+              <div><label className="ui-label">Estoque mínimo</label><input type="number" min="0" value={form.min_stock} onChange={e=>setForm(f=>({...f,min_stock:e.target.value}))}/></div>
+              <div><label className="ui-label">Embalagem</label><input value={form.container} onChange={e=>setForm(f=>({...f,container:e.target.value}))} placeholder="Caixa, Kg..."/></div>
+              <div><label className="ui-label">Último preço (R$)</label><input type="number" step="0.01" value={form.last_purchase_value} onChange={e=>setForm(f=>({...f,last_purchase_value:e.target.value}))}/></div>
+              <div><label className="ui-label">Código de barras</label><input value={form.barcode} onChange={e=>setForm(f=>({...f,barcode:e.target.value}))} placeholder="Ex: 7891000100103"/></div>
+              <div style={{gridColumn:'1/-1'}}><label className="ui-label">Validade</label><input type="date" value={form.expiration_date} onChange={e=>setForm(f=>({...f,expiration_date:e.target.value}))}/></div>
+              <div style={{gridColumn:'1/-1'}}><label className="ui-label">Observações</label><textarea value={form.notes} onChange={e=>setForm(f=>({...f,notes:e.target.value}))} style={{resize:'none',height:'68px'}}/></div>
             </div>
-            <div style={{display:'flex',gap:'10px',marginTop:'20px'}}>
-              <button onClick={save} disabled={saving||!profile} style={{flex:1,padding:'10px',background:'var(--brand)',color:'#fff',border:'none',borderRadius:'8px',fontSize:'13px',fontWeight:'500',cursor:'pointer',opacity:saving?0.7:1}}>{saving?'Salvando...':editItem?'Salvar':'Cadastrar'}</button>
-              <button onClick={handleClose} style={{padding:'10px 18px',background:'transparent',border:'1px solid var(--border)',borderRadius:'8px',fontSize:'13px',color:'var(--text-2)',cursor:'pointer'}}>Cancelar</button>
+            <div className="ui-actions" style={{marginTop:'var(--space-5)'}}>
+              <Button onClick={handleClose}>Cancelar</Button>
+              <Button variant="primary" onClick={save} disabled={saving||!profile}>{saving?'Salvando...':editItem?'Salvar':'Cadastrar'}</Button>
             </div>
           </div>
         </div>
