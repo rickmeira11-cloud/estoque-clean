@@ -1,10 +1,11 @@
 'use client'
 import { confirmDialog } from '@/components/ConfirmDialog'
-import { RowButton } from '@/components/DataTable'
+import Button from '@/components/ui/Button'
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useProfile } from '@/hooks/useProfile'
-import AdminTable, { type FieldDef } from '@/components/AdminTable'
+import CrudPage from '@/components/ui/CrudPage'
+import type { FieldDef } from '@/components/AdminTable'
 
 type Category = { id: string; name: string; color: string }
 
@@ -72,12 +73,12 @@ export default function CategoriasPage() {
   }
 
   return (
-    <AdminTable<Category>
+    <CrudPage<Category>
       title="Categorias"
       subtitle="Gerencie as categorias de produtos"
       emptyIcon="🏷️"
       emptyText="Nenhuma categoria cadastrada ainda."
-      newLabel="+ Nova categoria"
+      newLabel="Nova categoria"
       isAdmin={isAdmin}
       loading={loading}
       items={categories}
@@ -94,8 +95,8 @@ export default function CategoriasPage() {
         { header: 'Nome', kind: 'primary', sortValue: c => c.name, cell: c => c.name },
       ]}
       rowActions={(cat, actions) => (<>
-        <RowButton onClick={actions.onEdit}>Editar</RowButton>
-        <RowButton tone="danger" onClick={actions.onDelete} title="Excluir">✕</RowButton>
+        <Button size="sm" icon="edit" onClick={actions.onEdit}>Editar</Button>
+        <Button size="sm" variant="danger" icon="delete" onClick={actions.onDelete}>Excluir</Button>
       </>)}
     />
   )

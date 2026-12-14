@@ -1,6 +1,12 @@
 'use client'
 import { confirmDialog, alertDialog } from '@/components/ConfirmDialog'
-import DataTable, { RowButton, Badge } from '@/components/DataTable'
+import Button from '@/components/ui/Button'
+import Card from '@/components/ui/Card'
+import Table from '@/components/ui/Table'
+import Icon from '@/components/ui/Icon'
+import PageHeader from '@/components/ui/PageHeader'
+import SearchInput from '@/components/ui/SearchInput'
+import StatusBadge, { ActiveBadge } from '@/components/ui/StatusBadge'
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useProfile } from '@/hooks/useProfile'
@@ -15,7 +21,6 @@ type EventType = { id: string; name: string }
 const WEEKDAYS = ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado']
 const FREQ_LABEL: Record<string,string> = { semanal:'Semanal', quinzenal:'Quinzenal', mensal:'Mensal' }
 const WEEK_LABEL: Record<number,string> = { 1:'1ª', 2:'2ª', 3:'3ª', 4:'4ª', [-1]:'Última' }
-const L: React.CSSProperties = { display:'block', fontSize:'11px', fontWeight:'500', color:'var(--text-3)', marginBottom:'5px', textTransform:'uppercase', letterSpacing:'0.05em' }
 
 export default function EventosRecorrentesPage() {
   const { profile, isAdmin } = useProfile()
@@ -94,35 +99,31 @@ export default function EventosRecorrentesPage() {
     return ''
   }
 
-  if (loading) return <div style={{ padding:'40px', textAlign:'center', color:'var(--text-3)' }}>Carregando...</div>
+  if (loading) return <div className="ui-page"><PageHeader title="Eventos Recorrentes" /><Card className="ui-empty">Carregando...</Card></div>
 
   const filteredRules = rules
     .filter(r => r.name.toLowerCase().includes(search.trim().toLowerCase()))
     .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'))
 
   return (
-    <div>
-      <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', marginBottom:'20px', flexWrap:'wrap', gap:'12px' }}>
-        <div>
-          <h1 style={{ fontSize:'22px', fontWeight:'600', letterSpacing:'-0.02em' }}>Eventos Recorrentes</h1>
-          <p style={{ fontSize:'13px', color:'var(--text-3)', marginTop:'4px' }}>Regras para gerar eventos automaticamente</p>
-        </div>
-        {isAdmin && <button onClick={() => { resetForm(); setShowForm(true) }} style={{ padding:'8px 18px', borderRadius:'var(--radius-sm)', background:'var(--brand)', color:'#fff', border:'none', cursor:'pointer', fontSize:'13px', fontWeight:'500' }}>+ Nova regra</button>}
-      </div>
+    <div className="ui-page">
+      <PageHeader title="Eventos Recorrentes" description="Regras para gerar eventos automaticamente"
+        action={isAdmin && <Button variant="primary" icon="add" onClick={() => { resetForm(); setShowForm(true) }}>Nova regra</Button>} />
 
-      {success && <div style={{ marginBottom:'16px', padding:'10px 16px', borderRadius:'8px', background:'var(--ok-dim)', color:'var(--ok)', fontSize:'13px', fontWeight:'500' }}>✓ {success}</div>}
+      {success && <div className="ui-alert ui-alert-success" role="status"><Icon name="success" />{success}</div>}
 
-      <div style={{ marginBottom:'20px', padding:'12px 16px', borderRadius:'var(--radius)', background:'var(--info-dim)', border:'1px solid rgba(96,165,250,0.2)', fontSize:'13px', color:'var(--text-2)' }}>
-        💡 Os eventos são criados automaticamente com a antecedência configurada. Para datas avulsas (ex: batismos), cadastre direto em <strong>Eventos</strong>.
+      <div className="ui-alert ui-alert-info">
+        <Icon name="info" />
+        <span>Os eventos são criados automaticamente com a antecedência configurada. Para datas avulsas (ex: batismos), cadastre direto em <strong>Eventos</strong>.</span>
       </div>
 
       {showForm && (
-        <div style={{ background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:'var(--radius)', padding:'20px', marginBottom:'20px' }}>
-          <h3 style={{ fontSize:'14px', fontWeight:'600', marginBottom:'16px' }}>Nova regra recorrente</h3>
-          <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(160px, 1fr))', gap:'12px', marginBottom:'12px' }}>
-            <div style={{ gridColumn:'1 / -1' }}><label style={L}>Nome do evento *</label><input value={name} onChange={e => setName(e.target.value)} placeholder="Ex: Culto de Domingo, Curso de Líderes..."/></div>
+        <Card className="ui-form">
+          <h2 className="ui-section-title">Nova regra recorrente</h2>
+          <div className="ui-form-grid">
+            <div style={{ gridColumn:'1 / -1' }}><label className="ui-label">Nome do evento *</label><input value={name} onChange={e => setName(e.target.value)} placeholder="Ex: Culto de Domingo, Curso de Líderes..."/></div>
             <div>
-              <label style={L}>Frequência *</label>
+              <label className="ui-label">Frequência *</label>
               <select value={freq} onChange={e => setFreq(e.target.value)}>
                 <option value="semanal">Semanal</option>
                 <option value="quinzenal">Quinzenal (15 dias)</option>
@@ -130,20 +131,20 @@ export default function EventosRecorrentesPage() {
               </select>
             </div>
             <div>
-              <label style={L}>Dia da semana *</label>
+              <label className="ui-label">Dia da semana *</label>
               <select value={weekday} onChange={e => setWeekday(e.target.value)}>
                 {WEEKDAYS.map((d, i) => <option key={i} value={i}>{d}</option>)}
               </select>
             </div>
             {freq === 'quinzenal' && (
               <div>
-                <label style={L}>Data base (1ª ocorrência) *</label>
+                <label className="ui-label">Data base (1ª ocorrência) *</label>
                 <input type="date" value={anchor} onChange={e => setAnchor(e.target.value)}/>
               </div>
             )}
             {freq === 'mensal' && (
               <div>
-                <label style={L}>Qual ocorrência no mês *</label>
+                <label className="ui-label">Qual ocorrência no mês *</label>
                 <select value={monthWeek} onChange={e => setMonthWeek(e.target.value)}>
                   <option value="1">1ª do mês</option>
                   <option value="2">2ª do mês</option>
@@ -154,55 +155,50 @@ export default function EventosRecorrentesPage() {
               </div>
             )}
             <div>
-              <label style={L}>Antecedência (dias)</label>
+              <label className="ui-label">Antecedência (dias)</label>
               <input type="number" min="0" value={leadDays} onChange={e => setLeadDays(e.target.value)}/>
             </div>
             <div>
-              <label style={L}>Horário</label>
+              <label className="ui-label">Horário</label>
               <input type="time" value={time} onChange={e => setTime(e.target.value)}/>
             </div>
             <div>
-              <label style={L}>Tipo de evento</label>
+              <label className="ui-label">Tipo de evento</label>
               <select value={eventTypeId} onChange={e => setEventTypeId(e.target.value)}>
                 <option value="">— Sem tipo —</option>
                 {eventTypes.map(et => <option key={et.id} value={et.id}>{et.name}</option>)}
               </select>
             </div>
-            <div style={{ gridColumn:'1 / -1' }}><label style={L}>Descrição</label><input value={desc} onChange={e => setDesc(e.target.value)} placeholder="Opcional"/></div>
+            <div style={{ gridColumn:'1 / -1' }}><label className="ui-label">Descrição</label><input value={desc} onChange={e => setDesc(e.target.value)} placeholder="Opcional"/></div>
           </div>
-          <div style={{ display:'flex', gap:'8px', justifyContent:'flex-end' }}>
-            <button onClick={() => setShowForm(false)} style={{ padding:'8px 16px', borderRadius:'var(--radius-sm)', background:'transparent', border:'1px solid var(--border)', color:'var(--text-2)', cursor:'pointer', fontSize:'13px' }}>Cancelar</button>
-            <button onClick={handleSave} disabled={saving} style={{ padding:'8px 18px', borderRadius:'var(--radius-sm)', background:'var(--brand)', color:'#fff', border:'none', cursor:'pointer', fontSize:'13px', fontWeight:'500' }}>{saving ? 'Salvando...' : 'Criar regra'}</button>
+          <div className="ui-actions">
+            <Button onClick={() => setShowForm(false)}>Cancelar</Button>
+            <Button variant="primary" onClick={handleSave} disabled={saving}>{saving ? 'Salvando...' : 'Criar regra'}</Button>
           </div>
-        </div>
+        </Card>
       )}
 
       {rules.length === 0 ? (
-        <div style={{ textAlign:'center', padding:'60px', color:'var(--text-3)' }}>
-          <div style={{ fontSize:'40px', marginBottom:'12px' }}>🔁</div>
-          <div>Nenhuma regra recorrente cadastrada.</div>
-        </div>
+        <Card className="ui-empty">Nenhuma regra recorrente cadastrada.</Card>
       ) : (
         <>
-          <div style={{ marginBottom: '14px' }}>
-            <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Buscar por nome..." style={{ maxWidth: '320px' }} />
-          </div>
+          <SearchInput value={search} onChange={setSearch} placeholder="Buscar por nome..." />
           {filteredRules.length === 0 ? (
-            <div style={{ textAlign:'center', padding:'60px', color:'var(--text-3)' }}>Nenhuma regra encontrada para essa busca.</div>
+            <Card className="ui-empty">Nenhuma regra encontrada para essa busca.</Card>
           ) : (
-        <DataTable
+        <Table
           rows={filteredRules}
           rowKey={r => r.id}
           dimmed={r => !r.is_active}
           columns={[
             { header: 'Nome', kind: 'primary', sortValue: r => r.name, cell: r => <>{r.name}{r.description && <div style={{ fontSize: '11px', fontWeight: 400, color: 'var(--text-3)' }}>{r.description}</div>}</> },
-            { header: 'Frequência', sortValue: r => FREQ_LABEL[r.frequency], cell: r => <Badge tone="brand">{FREQ_LABEL[r.frequency]}</Badge> },
+            { header: 'Frequência', sortValue: r => FREQ_LABEL[r.frequency], cell: r => <StatusBadge tone="info">{FREQ_LABEL[r.frequency]}</StatusBadge> },
             { header: 'Tipo', cell: r => r.event_type_id ? eventTypes.find(et => et.id === r.event_type_id)?.name || 'Tipo removido' : '—' },
             { header: 'Quando', cell: r => <>{ruleDescription(r)}{r.event_time && ` às ${r.event_time.slice(0,5)}`} · cria {r.lead_days} dia(s) antes</> },
-            { header: 'Status', align: 'center', cell: r => <Badge tone={r.is_active ? 'ok' : 'muted'}>{r.is_active ? 'Ativa' : 'Pausada'}</Badge> },
+            { header: 'Status', align: 'center', cell: r => <ActiveBadge active={r.is_active} on="Ativa" off="Pausada" /> },
             ...(isAdmin ? [{ header: 'Ações', kind: 'actions' as const, cell: (r: (typeof filteredRules)[number]) => <>
-              <RowButton tone={r.is_active ? 'warn' : 'ok'} onClick={() => toggle(r)}>{r.is_active ? 'Pausar' : 'Ativar'}</RowButton>
-              <RowButton tone="danger" onClick={() => remove(r)} title="Excluir">✕</RowButton>
+              <Button size="sm" icon={r.is_active ? 'pause' : 'play'} onClick={() => toggle(r)}>{r.is_active ? 'Pausar' : 'Ativar'}</Button>
+              <Button size="sm" variant="danger" icon="delete" onClick={() => remove(r)}>Excluir</Button>
             </> }] : []),
           ]}
         />

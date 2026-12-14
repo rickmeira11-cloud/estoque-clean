@@ -1,7 +1,13 @@
 ﻿// @ts-nocheck
 'use client'
 import { confirmDialog } from '@/components/ConfirmDialog'
-import DataTable, { RowButton, Badge } from '@/components/DataTable'
+import Button from '@/components/ui/Button'
+import Card from '@/components/ui/Card'
+import Table from '@/components/ui/Table'
+import Icon from '@/components/ui/Icon'
+import PageHeader from '@/components/ui/PageHeader'
+import ViewToggle from '@/components/ui/ViewToggle'
+import StatusBadge, { ActiveBadge } from '@/components/ui/StatusBadge'
 import { useEffect, useState, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import Image from 'next/image'
@@ -131,25 +137,13 @@ export default function IgrejasPage() {
     await load()
   }
 
-  const L = { display: 'block', fontSize: '11px', color: 'var(--text-3)', marginBottom: '5px' }
-
   return (
-    <div style={{ maxWidth: '800px' }}>
-      <div className="page-head" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '24px', gap: '12px' }}>
-        <div style={{ minWidth: 0 }}>
-          <h1 style={{ fontSize: '22px', fontWeight: '600' }}>Igrejas</h1>
-          <p style={{ fontSize: '13px', color: 'var(--text-3)', marginTop: '4px' }}>Organizações cadastradas no sistema</p>
-        </div>
-        <div style={{ display: 'flex', gap: '8px', flexShrink: 0 }}>
-          <div style={{ display: 'flex', border: '1px solid var(--border)', borderRadius: '8px', overflow: 'hidden' }}>
-            <button onClick={() => setViewMode('cards')} style={{ padding: '7px 12px', background: viewMode === 'cards' ? 'var(--bg-3)' : 'transparent', border: 'none', borderRight: '1px solid var(--border)', fontSize: '12px', color: viewMode === 'cards' ? 'var(--text-1)' : 'var(--text-3)', cursor: 'pointer' }}>Cards</button>
-            <button onClick={() => setViewMode('list')} style={{ padding: '7px 12px', background: viewMode === 'list' ? 'var(--bg-3)' : 'transparent', border: 'none', fontSize: '12px', color: viewMode === 'list' ? 'var(--text-1)' : 'var(--text-3)', cursor: 'pointer' }}>Lista</button>
-          </div>
-          <button onClick={openNew} style={{ padding: '9px 18px', background: 'var(--brand)', color: '#fff', border: 'none', borderRadius: '8px', fontSize: '13px', fontWeight: '500', cursor: 'pointer' }}>
-            + Nova igreja
-          </button>
-        </div>
-      </div>
+    <div className="ui-page">
+      <PageHeader title="Igrejas" description="Organizações cadastradas no sistema"
+        action={<div className="ui-head-actions">
+          <ViewToggle value={viewMode} onChange={setViewMode} />
+          <Button variant="primary" icon="add" onClick={openNew}>Nova igreja</Button>
+        </div>} />
 
       {/* Wizard de onboarding */}
       {showWizard && (
@@ -157,7 +151,7 @@ export default function IgrejasPage() {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
             <div>
               <div style={{ fontSize: '14px', fontWeight: '600', color: 'var(--brand-light)', marginBottom: '6px' }}>
-                🎉 Igreja "{newChurchName}" criada com sucesso!
+                <Icon name="celebrate" /> Igreja "{newChurchName}" criada com sucesso!
               </div>
               <div style={{ fontSize: '13px', color: 'var(--text-2)', marginBottom: '12px' }}>
                 Próximo passo: crie o usuário administrador desta igreja.
@@ -165,24 +159,24 @@ export default function IgrejasPage() {
               <a
                 href={`/admin/usuarios?church=${newChurchId}`}
                 style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '8px 16px', background: 'var(--brand)', color: '#fff', borderRadius: '8px', fontSize: '13px', fontWeight: '500', textDecoration: 'none' }}>
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+                <Icon name="userAdd" size={14} />
                 Criar usuário admin
               </a>
             </div>
-            <button onClick={() => setShowWizard(false)} style={{ padding: '4px 8px', background: 'transparent', border: 'none', color: 'var(--text-3)', cursor: 'pointer', fontSize: '16px' }}>✕</button>
+            <Button size="sm" icon="close" aria-label="Fechar aviso" onClick={() => setShowWizard(false)} />
           </div>
         </div>
       )}
 
       {/* Formulário */}
       {showForm && (
-        <div ref={formRef} className="fade-up" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-md)', borderRadius: '12px', padding: '24px', marginBottom: '20px' }}>
-          <h2 style={{ fontSize: '15px', fontWeight: '600', marginBottom: '18px' }}>{editId ? 'Editar' : 'Nova'} igreja</h2>
-          {error && <div style={{ marginBottom: '12px', padding: '8px 12px', borderRadius: '6px', background: 'var(--empty-dim)', fontSize: '12px', color: 'var(--empty)' }}>{error}</div>}
+        <Card ref={formRef} className="ui-form fade-up">
+          <h2 className="ui-section-title">{editId ? 'Editar' : 'Nova'} igreja</h2>
+          {error && <div className="ui-alert ui-alert-danger" role="alert">{error}</div>}
 
           {/* Upload de logo */}
           <div style={{ marginBottom: '16px' }}>
-            <label style={L}>Logo da igreja</label>
+            <label className="ui-label">Logo da igreja</label>
             <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
               <div
                 onClick={() => fileRef.current?.click()}
@@ -192,13 +186,11 @@ export default function IgrejasPage() {
                 {logoPreview ? (
                   <img src={logoPreview} alt="Logo" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                 ) : (
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--text-3)" strokeWidth="1.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  <Icon name="upload" size={20} />
                 )}
               </div>
               <div>
-                <button type="button" onClick={() => fileRef.current?.click()} style={{ padding: '6px 14px', background: 'transparent', border: '1px solid var(--border)', borderRadius: '6px', fontSize: '12px', color: 'var(--text-2)', cursor: 'pointer' }}>
-                  {logoPreview ? 'Trocar logo' : 'Enviar logo'}
-                </button>
+                <Button size="sm" onClick={() => fileRef.current?.click()}>{logoPreview ? 'Trocar logo' : 'Enviar logo'}</Button>
                 <div style={{ fontSize: '11px', color: 'var(--text-3)', marginTop: '4px' }}>PNG, JPG ou SVG • Recomendado 200×200px</div>
               </div>
               <input ref={fileRef} type="file" accept="image/*" onChange={handleLogoChange} style={{ display: 'none' }} />
@@ -206,21 +198,19 @@ export default function IgrejasPage() {
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            <div><label style={L}>Nome *</label><input value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value, slug: f.slug || toSlug(e.target.value) }))} ref={firstRef} placeholder="Ex: Poiema Blumenau" /></div>
-            <div><label style={L}>Slug (único)</label><input value={form.slug} onChange={e => setForm(f => ({ ...f, slug: e.target.value }))} style={{ fontFamily: 'monospace', fontSize: '13px' }} placeholder="poiema-blumenau" /></div>
+            <div><label className="ui-label">Nome *</label><input value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value, slug: f.slug || toSlug(e.target.value) }))} ref={firstRef} placeholder="Ex: Poiema Blumenau" /></div>
+            <div><label className="ui-label">Slug (único)</label><input value={form.slug} onChange={e => setForm(f => ({ ...f, slug: e.target.value }))} style={{ fontFamily: 'monospace', fontSize: '13px' }} placeholder="poiema-blumenau" /></div>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 80px', gap: '10px' }}>
-              <div><label style={L}>Cidade</label><input value={form.city} onChange={e => setForm(f => ({ ...f, city: e.target.value }))} placeholder="Blumenau" /></div>
-              <div><label style={L}>Estado</label><input value={form.state} onChange={e => setForm(f => ({ ...f, state: e.target.value }))} placeholder="SC" maxLength={2} /></div>
+              <div><label className="ui-label">Cidade</label><input value={form.city} onChange={e => setForm(f => ({ ...f, city: e.target.value }))} placeholder="Blumenau" /></div>
+              <div><label className="ui-label">Estado</label><input value={form.state} onChange={e => setForm(f => ({ ...f, state: e.target.value }))} placeholder="SC" maxLength={2} /></div>
             </div>
           </div>
 
-          <div style={{ display: 'flex', gap: '10px', marginTop: '18px' }}>
-            <button onClick={save} disabled={saving || uploadingLogo} style={{ padding: '9px 20px', background: 'var(--brand)', color: '#fff', border: 'none', borderRadius: '8px', fontSize: '13px', fontWeight: '500', cursor: 'pointer', opacity: saving || uploadingLogo ? 0.7 : 1 }}>
-              {uploadingLogo ? 'Enviando logo...' : saving ? 'Salvando...' : editId ? 'Atualizar' : 'Criar igreja'}
-            </button>
-            <button onClick={() => { setShowForm(false); setEditId(null) }} style={{ padding: '9px 16px', background: 'transparent', border: '1px solid var(--border)', borderRadius: '8px', fontSize: '13px', color: 'var(--text-2)', cursor: 'pointer' }}>Cancelar</button>
+          <div className="ui-actions" style={{ marginTop: 'var(--space-4)' }}>
+            <Button onClick={() => { setShowForm(false); setEditId(null) }}>Cancelar</Button>
+            <Button variant="primary" onClick={save} disabled={saving || uploadingLogo}>{uploadingLogo ? 'Enviando logo...' : saving ? 'Salvando...' : editId ? 'Atualizar' : 'Criar igreja'}</Button>
           </div>
-        </div>
+        </Card>
       )}
 
       {/* Lista */}
@@ -229,11 +219,9 @@ export default function IgrejasPage() {
           {[1, 2].map(i => <div key={i} className="skeleton" style={{ height: '72px', borderRadius: '12px' }} />)}
         </div>
       ) : churches.length === 0 ? (
-        <div style={{ textAlign: 'center', padding: '40px', fontSize: '13px', color: 'var(--text-3)', background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: '12px' }}>
-          Nenhuma igreja cadastrada.
-        </div>
+        <Card className="ui-empty">Nenhuma igreja cadastrada.</Card>
       ) : viewMode === 'list' ? (
-        <DataTable
+        <Table
           rows={churches}
           rowKey={c => c.id}
           dimmed={c => !c.is_active}
@@ -247,18 +235,18 @@ export default function IgrejasPage() {
             { header: 'Cidade / UF', sortValue: c => c.city || '', cell: c => [c.city, c.state].filter(Boolean).join(', ') || '—' },
             { header: 'Slug', cell: c => <span style={{ fontFamily: 'monospace', fontSize: '12px' }}>{c.slug}</span> },
             { header: 'Usuários', align: 'center', sortValue: c => c._users ?? 0, cell: c => c._users },
-            { header: 'Status', align: 'center', cell: c => <Badge tone={c.is_active ? 'ok' : 'muted'}>{c.is_active ? 'Ativa' : 'Inativa'}</Badge> },
+            { header: 'Status', align: 'center', cell: c => <ActiveBadge active={c.is_active} on="Ativa" off="Inativa" /> },
             { header: 'Ações', kind: 'actions', cell: c => <>
-              <RowButton onClick={() => openEdit(c)}>Editar</RowButton>
-              <RowButton tone={c.is_active ? 'danger' : 'ok'} onClick={() => toggleActive(c)}>{c.is_active ? 'Desativar' : 'Ativar'}</RowButton>
+              <Button size="sm" icon="edit" onClick={() => openEdit(c)}>Editar</Button>
+              <Button size="sm" variant={c.is_active ? 'danger' : 'secondary'} icon={c.is_active ? 'deactivate' : 'activate'} onClick={() => toggleActive(c)}>{c.is_active ? 'Desativar' : 'Ativar'}</Button>
             </> },
           ]}
         />
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
           {churches.map(c => (
-            <div key={c.id} style={{ borderRadius: '12px', background: 'var(--bg-card)', border: `1px solid ${c.is_active ? 'var(--border)' : 'rgba(255,255,255,0.03)'}`, opacity: c.is_active ? 1 : 0.5, overflow: 'hidden' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '14px 16px' }}>
+            <Card key={c.id} className={c.is_active ? 'ui-list-card' : 'ui-list-card is-off'}>
+              <div className="ui-list-card-body">
                 <div style={{ width: '44px', height: '44px', borderRadius: '10px', background: 'var(--brand-dim)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, overflow: 'hidden' }}>
                   {c.logo_url ? (
                     <img src={c.logo_url} alt={c.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
@@ -274,19 +262,13 @@ export default function IgrejasPage() {
                     <span style={{ color: 'var(--text-2)' }}>{c._users} usuário(s)</span>
                   </div>
                 </div>
-                <span style={{ fontSize: '11px', padding: '3px 10px', borderRadius: '99px', background: c.is_active ? 'var(--ok-dim)' : 'rgba(255,255,255,0.05)', color: c.is_active ? 'var(--ok)' : 'var(--text-3)', flexShrink: 0 }}>
-                  {c.is_active ? 'Ativa' : 'Inativa'}
-                </span>
+                <ActiveBadge active={c.is_active} on="Ativa" off="Inativa" />
               </div>
-              <div style={{ display: 'flex', borderTop: '1px solid var(--border)' }}>
-                <button onClick={() => openEdit(c)} style={{ flex: 1, padding: '10px', background: 'transparent', border: 'none', borderRight: '1px solid var(--border)', fontSize: '13px', color: 'var(--text-2)', cursor: 'pointer', fontWeight: '500' }}>
-                  Editar
-                </button>
-                <button onClick={() => toggleActive(c)} style={{ flex: 1, padding: '10px', background: 'transparent', border: 'none', fontSize: '13px', color: c.is_active ? 'var(--empty)' : 'var(--ok)', cursor: 'pointer', fontWeight: '500' }}>
-                  {c.is_active ? 'Desativar' : 'Ativar'}
-                </button>
+              <div className="ui-list-card-foot">
+              <Button size="sm" icon="edit" onClick={() => openEdit(c)}>Editar</Button>
+              <Button size="sm" variant={c.is_active ? 'danger' : 'secondary'} icon={c.is_active ? 'deactivate' : 'activate'} onClick={() => toggleActive(c)}>{c.is_active ? 'Desativar' : 'Ativar'}</Button>
               </div>
-            </div>
+            </Card>
           ))}
         </div>
       )}

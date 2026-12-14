@@ -1,10 +1,16 @@
 'use client'
 import { confirmDialog } from '@/components/ConfirmDialog'
-import DataTable, { RowButton, Badge, type Column } from '@/components/DataTable'
+import { type Column } from '@/components/DataTable'
+import Button from '@/components/ui/Button'
+import Card from '@/components/ui/Card'
+import Table from '@/components/ui/Table'
+import Icon from '@/components/ui/Icon'
+import CrudPage from '@/components/ui/CrudPage'
+import { ActiveBadge } from '@/components/ui/StatusBadge'
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useProfile } from '@/hooks/useProfile'
-import AdminTable, { type FieldDef } from '@/components/AdminTable'
+import type { FieldDef } from '@/components/AdminTable'
 
 type EventType = { id: string; name: string; is_active: boolean }
 
@@ -146,12 +152,12 @@ export default function TiposEventoPage() {
 
   return (
     <div>
-      <AdminTable<EventType>
+      <CrudPage<EventType>
         title="Tipos de Evento"
         subtitle="Tipos disponíveis ao criar eventos"
         emptyIcon="🏷️"
         emptyText="Nenhum tipo cadastrado."
-        newLabel="+ Novo tipo"
+        newLabel="Novo tipo"
         isAdmin={isAdmin}
         loading={loading}
         items={types}
@@ -168,52 +174,50 @@ export default function TiposEventoPage() {
         columns={[
           { header: 'Nome', kind: 'primary', sortValue: et => et.name, cell: et => et.name },
           { header: 'Campos', align: 'center', sortValue: et => typeFields[et.id]?.length ?? 0, cell: et => typeFields[et.id]?.length ?? 0 },
-          { header: 'Status', align: 'center', cell: x => <Badge tone={x.is_active ? 'ok' : 'muted'}>{x.is_active ? 'Ativo' : 'Inativo'}</Badge> },
+          { header: 'Status', align: 'center', cell: x => <ActiveBadge active={x.is_active} /> },
         ]}
         rowActions={(et, actions, isAdmin) => (<>
-          <RowButton tone={selected?.id === et.id ? 'active' : 'default'} onClick={() => setSelected(selected?.id === et.id ? null : et)}>Campos personalizados</RowButton>
+          <Button size="sm" variant={selected?.id === et.id ? 'primary' : 'secondary'} icon="fields" aria-expanded={selected?.id === et.id} onClick={() => setSelected(selected?.id === et.id ? null : et)}>Campos personalizados</Button>
           {isAdmin && <>
-            <RowButton onClick={actions.onEdit}>Editar</RowButton>
-            <RowButton tone={et.is_active ? 'danger' : 'ok'} onClick={actions.onToggle}>{et.is_active ? 'Desativar' : 'Ativar'}</RowButton>
-            <RowButton tone="danger" onClick={actions.onDelete} title="Excluir">✕</RowButton>
+            <Button size="sm" icon="edit" onClick={actions.onEdit}>Editar</Button>
+            <Button size="sm" variant={et.is_active ? 'danger' : 'secondary'} icon={et.is_active ? 'deactivate' : 'activate'} onClick={actions.onToggle}>{et.is_active ? 'Desativar' : 'Ativar'}</Button>
+            <Button size="sm" variant="danger" icon="delete" onClick={actions.onDelete}>Excluir</Button>
           </>}
         </>)}
         expanded={et => selected?.id === et.id && (
           <div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-                  <span style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-2)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Campos personalizados</span>
-                  {isAdmin && <button onClick={openNewField} style={{ padding: '4px 10px', borderRadius: '6px', background: 'var(--brand-dim)', border: '1px solid var(--brand)', color: 'var(--brand-light)', cursor: 'pointer', fontSize: '11px' }}>+ Novo campo</button>}
+                <div className="ui-sub-head">
+                  <span className="ui-sub-title">Campos personalizados</span>
+                  {isAdmin && <Button size="sm" icon="add" onClick={openNewField}>Novo campo</Button>}
                 </div>
 
                 {showFieldForm && (
-                  <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', padding: '14px', marginBottom: '12px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                    {fieldError && <div style={{ padding: '8px 12px', borderRadius: '6px', background: 'rgba(239,68,68,0.1)', color: 'var(--empty)', fontSize: '13px' }}>{fieldError}</div>}
+                  <Card className="ui-form ui-stack">
+                    {fieldError && <div className="ui-alert ui-alert-danger" role="alert">{fieldError}</div>}
                     <div>
-                      <label style={{ fontSize: '12px', color: 'var(--text-2)', display: 'block', marginBottom: '4px' }}>Label *</label>
-                      <input value={fieldForm.label} onChange={e => setFieldForm(f => ({ ...f, label: e.target.value }))} placeholder="Ex: Quantidade de batizados"
-                        style={{ width: '100%', padding: '7px 10px', borderRadius: '6px', background: 'var(--bg-3)', border: '1px solid var(--border)', color: 'var(--text-1)', fontSize: '13px', boxSizing: 'border-box' }} />
+                      <label className="ui-label">Label *</label>
+                      <input value={fieldForm.label} onChange={e => setFieldForm(f => ({ ...f, label: e.target.value }))} placeholder="Ex: Quantidade de batizados" />
                     </div>
                     <div>
-                      <label style={{ fontSize: '12px', color: 'var(--text-2)', display: 'block', marginBottom: '4px' }}>Tipo do campo</label>
-                      <select value={fieldForm.field_type} onChange={e => setFieldForm(f => ({ ...f, field_type: e.target.value as FieldType }))} disabled={!!editFieldId}
-                        style={{ width: '100%', padding: '7px 10px', borderRadius: '6px', background: 'var(--bg-3)', border: '1px solid var(--border)', color: 'var(--text-1)', fontSize: '13px' }}>
+                      <label className="ui-label">Tipo do campo</label>
+                      <select value={fieldForm.field_type} onChange={e => setFieldForm(f => ({ ...f, field_type: e.target.value as FieldType }))} disabled={!!editFieldId}>
                         {Object.entries(FIELD_TYPE_LABEL).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
                       </select>
-                      {editFieldId && <p style={{ fontSize: '11px', color: 'var(--text-3)', marginTop: '4px' }}>O tipo não pode ser alterado após criado.</p>}
+                      {editFieldId && <p className="ui-hint">O tipo não pode ser alterado após criado.</p>}
                     </div>
-                    <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '13px', color: 'var(--text-1)' }}>
+                    <label className="ui-check">
                       <input type="checkbox" checked={fieldForm.is_required} onChange={e => setFieldForm(f => ({ ...f, is_required: e.target.checked }))} />
                       Campo obrigatório
                     </label>
-                    <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
-                      <button onClick={() => setShowFieldForm(false)} style={{ padding: '6px 14px', borderRadius: '6px', background: 'transparent', border: '1px solid var(--border)', color: 'var(--text-3)', cursor: 'pointer', fontSize: '12px' }}>Cancelar</button>
-                      <button onClick={saveField} disabled={fieldSaving} style={{ padding: '6px 14px', borderRadius: '6px', background: 'var(--brand)', border: 'none', color: '#fff', cursor: 'pointer', fontSize: '12px', opacity: fieldSaving ? 0.6 : 1 }}>{fieldSaving ? 'Salvando…' : 'Salvar'}</button>
+                    <div className="ui-actions">
+                      <Button onClick={() => setShowFieldForm(false)}>Cancelar</Button>
+                      <Button variant="primary" onClick={saveField} disabled={fieldSaving}>{fieldSaving ? 'Salvando…' : 'Salvar'}</Button>
                     </div>
-                  </div>
+                  </Card>
                 )}
 
                 {(typeFields[et.id]?.length ?? 0) > 0 ? (
-                  <DataTable<TypeField>
+                  <Table<TypeField>
                     rows={typeFields[et.id]}
                     rowKey={f => f.id}
                     dimmed={f => !f.is_active}
@@ -221,10 +225,10 @@ export default function TiposEventoPage() {
                       { header: 'Campo', kind: 'primary', cell: f => <>{f.label} {f.is_required && <span style={{ color: 'var(--empty)' }}>*</span>}</> },
                       { header: 'Tipo', cell: f => FIELD_TYPE_LABEL[f.field_type] },
                       { header: 'Chave', cell: f => f.field_key },
-                      { header: 'Status', align: 'center', cell: f => <Badge tone={f.is_active ? 'ok' : 'muted'}>{f.is_active ? 'Ativo' : 'Inativo'}</Badge> },
+                      { header: 'Status', align: 'center', cell: f => <ActiveBadge active={f.is_active} /> },
                       ...(isAdmin ? [{ header: 'Ações', kind: 'actions', cell: f => <>
-                        <RowButton onClick={() => openEditField(f)}>Editar</RowButton>
-                        <RowButton tone={f.is_active ? 'danger' : 'ok'} onClick={() => toggleFieldActive(f)}>{f.is_active ? 'Desativar' : 'Ativar'}</RowButton>
+                        <Button size="sm" icon="edit" onClick={() => openEditField(f)}>Editar</Button>
+                        <Button size="sm" variant={f.is_active ? 'danger' : 'secondary'} icon={f.is_active ? 'deactivate' : 'activate'} onClick={() => toggleFieldActive(f)}>{f.is_active ? 'Desativar' : 'Ativar'}</Button>
                       </> } as Column<TypeField>] : []),
                     ]}
                   />
@@ -235,9 +239,7 @@ export default function TiposEventoPage() {
         )}
       />
       {flash && (
-        <div style={{ position: 'fixed', bottom: '24px', right: '24px', padding: '10px 18px', borderRadius: '8px', background: 'var(--ok)', color: '#fff', fontSize: '13px', fontWeight: 500, zIndex: 1000, boxShadow: '0 4px 12px rgba(0,0,0,0.3)' }}>
-          {flash}
-        </div>
+        <div className="ui-toast" role="status"><Icon name="success" />{flash}</div>
       )}
     </div>
   )

@@ -7,6 +7,7 @@ export default function StatusBadge({ tone = 'neutral', children }: { tone?: Sta
 }
 
 // O par mais comum, para todas as telas usarem o mesmo texto e a mesma cor
-export function ActiveBadge({ active }: { active: boolean }) {
-  return <StatusBadge tone={active ? 'success' : 'neutral'}>{active ? 'Ativo' : 'Inativo'}</StatusBadge>
+export function ActiveBadge({ active, on = 'Ativo', off = 'Inativo' }: { active: boolean; on?: string; off?: string }) {
+  return <StatusBadge tone={active ? 'success' : 'neutral'}>{active ? on : off}</StatusBadge>
 }
+

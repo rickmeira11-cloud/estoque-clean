@@ -1,7 +1,14 @@
 // @ts-nocheck
 'use client'
 import { confirmDialog } from '@/components/ConfirmDialog'
-import DataTable, { RowButton, Badge } from '@/components/DataTable'
+import Button from '@/components/ui/Button'
+import Card from '@/components/ui/Card'
+import Table from '@/components/ui/Table'
+import Icon from '@/components/ui/Icon'
+import PageHeader from '@/components/ui/PageHeader'
+import ViewToggle from '@/components/ui/ViewToggle'
+import StatusBadge, { ActiveBadge } from '@/components/ui/StatusBadge'
+import SearchInput from '@/components/ui/SearchInput'
 import { useEffect, useState, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useProfile } from '@/hooks/useProfile'
@@ -164,8 +171,7 @@ export default function UsuariosPage() {
     }))
   }
 
-  const L = { display: 'block', fontSize: '11px', color: 'var(--text-3)', marginBottom: '5px' }
-  if (!isAdmin) return <div><h1>Usuarios</h1><p>Sem permissao.</p></div>
+  if (!isAdmin) return <div className="ui-page"><PageHeader title="Usuários" description="Sem permissão." /></div>
 
   const searchLower = search.trim().toLowerCase()
   const filteredUsers = searchLower
@@ -173,23 +179,18 @@ export default function UsuariosPage() {
     : users
 
   return (
-    <div style={{ maxWidth: '1100px' }}>
-      <div className="page-head" style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', marginBottom:'24px', gap:'12px' }}>
-        <div><h1 style={{ fontSize:'22px', fontWeight:'600' }}>Usuarios</h1><p style={{ fontSize:'13px', color:'var(--text-3)', marginTop:'4px' }}>Gerencie acessos e vinculos com igrejas</p></div>
-        <div style={{ display: 'flex', gap: '8px', flexShrink: 0 }}>
-          <div style={{ display: 'flex', border: '1px solid var(--border)', borderRadius: '8px', overflow: 'hidden' }}>
-            <button onClick={() => setViewMode('cards')} style={{ padding: '7px 12px', background: viewMode === 'cards' ? 'var(--bg-3)' : 'transparent', border: 'none', borderRight: '1px solid var(--border)', fontSize: '12px', color: viewMode === 'cards' ? 'var(--text-1)' : 'var(--text-3)', cursor: 'pointer' }}>Cards</button>
-            <button onClick={() => setViewMode('list')} style={{ padding: '7px 12px', background: viewMode === 'list' ? 'var(--bg-3)' : 'transparent', border: 'none', fontSize: '12px', color: viewMode === 'list' ? 'var(--text-1)' : 'var(--text-3)', cursor: 'pointer' }}>Lista</button>
-          </div>
-          <button onClick={openNew} style={{ padding:'9px 18px', background:'var(--brand)', color:'#fff', border:'none', borderRadius:'8px', fontSize:'13px', fontWeight:'500', cursor:'pointer' }}>+ Novo usuario</button>
-        </div>
-      </div>
+    <div className="ui-page">
+      <PageHeader title="Usuários" description="Gerencie acessos e vínculos com igrejas"
+        action={<div className="ui-head-actions">
+          <ViewToggle value={viewMode} onChange={setViewMode} />
+          <Button variant="primary" icon="add" onClick={openNew}>Novo usuário</Button>
+        </div>} />
 
       {/* Seção: Pendentes de aprovação */}
       {pendentes.length > 0 && (
         <div style={{ marginBottom: '24px', padding: '16px 20px', borderRadius: '12px', background: 'rgba(245,158,11,0.06)', border: '1px solid rgba(245,158,11,0.25)' }}>
           <div style={{ fontSize: '13px', fontWeight: '600', color: '#f59e0b', marginBottom: '14px' }}>
-            ⏳ {pendentes.length} cadastro{pendentes.length > 1 ? 's' : ''} aguardando aprovação
+            <Icon name="pending" size={14} /> {pendentes.length} cadastro{pendentes.length > 1 ? 's' : ''} aguardando aprovação
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
             {pendentes.map(u => (
@@ -204,8 +205,8 @@ export default function UsuariosPage() {
                   </div>
                   {approvingId !== u.id && (
                     <div style={{ display: 'flex', gap: '6px', flexShrink: 0 }}>
-                      <button onClick={() => { setApprovingId(u.id); setApproveForm({ church_id: churches[0]?.id || '', role: 'operator' }) }} style={{ padding: '5px 12px', borderRadius: '6px', background: 'var(--ok-dim)', border: '1px solid var(--ok)', color: 'var(--ok)', cursor: 'pointer', fontSize: '12px', fontWeight: '500' }}>Aprovar</button>
-                      <button onClick={() => handleReject(u.id)} style={{ padding: '5px 10px', borderRadius: '6px', background: 'transparent', border: '1px solid rgba(239,68,68,0.3)', color: 'var(--empty)', cursor: 'pointer', fontSize: '12px' }}>Rejeitar</button>
+                      <Button size="sm" variant="primary" icon="success" onClick={() => { setApprovingId(u.id); setApproveForm({ church_id: churches[0]?.id || '', role: 'operator' }) }}>Aprovar</Button>
+                      <Button size="sm" variant="danger" icon="close" onClick={() => handleReject(u.id)}>Rejeitar</Button>
                     </div>
                   )}
                 </div>
@@ -225,8 +226,8 @@ export default function UsuariosPage() {
                       </select>
                     </div>
                     <div style={{ display: 'flex', gap: '6px' }}>
-                      <button onClick={() => handleApprove(u.id)} disabled={!approveForm.church_id} style={{ padding: '8px 16px', borderRadius: '6px', background: approveForm.church_id ? 'var(--brand)' : 'var(--bg-3)', color: approveForm.church_id ? '#fff' : 'var(--text-3)', border: 'none', cursor: approveForm.church_id ? 'pointer' : 'not-allowed', fontSize: '13px', fontWeight: '500' }}>Confirmar</button>
-                      <button onClick={() => setApprovingId(null)} style={{ padding: '8px 12px', borderRadius: '6px', background: 'transparent', border: '1px solid var(--border)', color: 'var(--text-2)', cursor: 'pointer', fontSize: '13px' }}>Cancelar</button>
+                      <Button variant="primary" onClick={() => handleApprove(u.id)} disabled={!approveForm.church_id}>Confirmar</Button>
+                      <Button onClick={() => setApprovingId(null)}>Cancelar</Button>
                     </div>
                     <div style={{ width: '100%', fontSize: '11px', color: 'var(--text-3)', marginTop: '4px' }}>
                       O usuário precisará fazer login novamente após a aprovação para que as permissões sejam atualizadas.
@@ -247,57 +248,55 @@ export default function UsuariosPage() {
               <div style={{ fontSize:'12px', color:'var(--text-2)' }}>Senha temporaria:</div>
               <div style={{ fontFamily:'monospace', fontSize:'16px', fontWeight:'700', color:'var(--text-1)', marginTop:'8px', padding:'8px 12px', background:'var(--bg-3)', borderRadius:'6px', letterSpacing:'0.05em' }}>{senhaGerada}</div>
             </div>
-            <button onClick={() => setSenhaGerada('')} style={{ padding:'6px 12px', background:'transparent', border:'1px solid var(--border)', borderRadius:'6px', fontSize:'12px', color:'var(--text-3)', cursor:'pointer', marginLeft:'16px' }}>Fechar</button>
+            <Button size="sm" onClick={() => setSenhaGerada('')}>Fechar</Button>
           </div>
         </div>
       )}
 
       {showForm && (
-        <div ref={formRef} style={{ background:'var(--bg-card)', border:'1px solid var(--border-md)', borderRadius:'12px', padding:'24px', marginBottom:'20px' }}>
-          <h2 style={{ fontSize:'15px', fontWeight:'600', marginBottom:'18px' }}>{editId ? 'Editar' : 'Novo'} usuario</h2>
-          {error && <div style={{ marginBottom:'12px', padding:'8px 12px', borderRadius:'6px', background:'var(--empty-dim)', fontSize:'12px', color:'var(--empty)' }}>{error}</div>}
+        <Card ref={formRef} className="ui-form">
+          <h2 className="ui-section-title">{editId ? 'Editar' : 'Novo'} usuário</h2>
+          {error && <div className="ui-alert ui-alert-danger" role="alert">{error}</div>}
           <div style={{ display:'flex', flexDirection:'column', gap:'14px' }}>
-            <div><label style={L}>Nome *</label><input ref={firstRef} value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} placeholder="Nome completo" /></div>
-            {!editId && <div><label style={L}>E-mail *</label><input type="email" value={form.email} onChange={e => setForm(f => ({ ...f, email: e.target.value }))} placeholder="email@poiema.com" /></div>}
-            <div><label style={L}>Papel padrao</label><select value={form.role} onChange={e => setForm(f => ({ ...f, role: e.target.value }))}>{Object.entries(ROLES).map(([k,v]) => <option key={k} value={k}>{v}</option>)}</select></div>
+            <div><label className="ui-label">Nome *</label><input ref={firstRef} value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} placeholder="Nome completo" /></div>
+            {!editId && <div><label className="ui-label">E-mail *</label><input type="email" value={form.email} onChange={e => setForm(f => ({ ...f, email: e.target.value }))} placeholder="email@poiema.com" /></div>}
+            <div><label className="ui-label">Papel padrao</label><select value={form.role} onChange={e => setForm(f => ({ ...f, role: e.target.value }))}>{Object.entries(ROLES).map(([k,v]) => <option key={k} value={k}>{v}</option>)}</select></div>
             <div>
               <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'8px' }}>
                 <label style={{ fontSize:'12px', fontWeight:'500', color:'var(--text-2)' }}>Igrejas vinculadas</label>
-                <button type="button" onClick={addChurch} disabled={churches.length === userChurches.length} style={{ padding:'3px 10px', background:'var(--brand-dim)', border:'1px solid var(--brand)', borderRadius:'6px', fontSize:'11px', color:'var(--brand-light)', cursor:'pointer' }}>+ Adicionar igreja</button>
+                <Button size="sm" icon="add" onClick={addChurch} disabled={churches.length === userChurches.length}>Adicionar igreja</Button>
               </div>
               <div style={{ display:'flex', flexDirection:'column', gap:'8px' }}>
                 {userChurches.map((uc, idx) => (
                   <div className="church-link-row" key={idx} style={{ display:'grid', gridTemplateColumns:'1fr 150px auto', gap:'8px', alignItems:'center', padding:'10px 12px', borderRadius:'8px', background:'var(--bg-3)', border:'1px solid var(--border)' }}>
                     <select value={uc.church_id} onChange={e => updateChurch(idx, 'church_id', e.target.value)}>{churches.map(c => <option key={c.id} value={c.id} disabled={userChurches.some((u,i) => i !== idx && u.church_id === c.id)}>{c.name}{c.city ? ' - ' + c.city : ''}</option>)}</select>
                     <select value={uc.role} onChange={e => updateChurch(idx, 'role', e.target.value)}>{Object.entries(ROLES).map(([k,v]) => <option key={k} value={k}>{v}</option>)}</select>
-                    <button type="button" onClick={() => removeChurch(idx)} style={{ padding:'6px 10px', background:'transparent', border:'1px solid var(--border)', borderRadius:'6px', fontSize:'12px', color:'var(--empty)', cursor:'pointer' }}>x</button>
+                    <Button size="sm" variant="danger" icon="close" aria-label="Remover igreja" onClick={() => removeChurch(idx)} />
                   </div>
                 ))}
               </div>
             </div>
             {!editId && <div style={{ padding:'10px 12px', borderRadius:'8px', background:'var(--info-dim)', fontSize:'12px', color:'var(--info)', border:'1px solid rgba(99,102,241,0.2)' }}>Uma senha temporaria sera gerada apos a criacao.</div>}
           </div>
-          <div style={{ display:'flex', gap:'10px', marginTop:'18px' }}>
-            <button onClick={save} disabled={saving} style={{ padding:'9px 20px', background:'var(--brand)', color:'#fff', border:'none', borderRadius:'8px', fontSize:'13px', fontWeight:'500', cursor:'pointer', opacity:saving?0.7:1 }}>{saving ? 'Salvando...' : editId ? 'Atualizar' : 'Criar usuario'}</button>
-            <button onClick={() => setShowForm(false)} style={{ padding:'9px 16px', background:'transparent', border:'1px solid var(--border)', borderRadius:'8px', fontSize:'13px', color:'var(--text-2)', cursor:'pointer' }}>Cancelar</button>
+          <div className="ui-actions" style={{ marginTop: 'var(--space-4)' }}>
+            <Button onClick={() => setShowForm(false)}>Cancelar</Button>
+            <Button variant="primary" onClick={save} disabled={saving}>{saving ? 'Salvando...' : editId ? 'Atualizar' : 'Criar usuário'}</Button>
           </div>
-        </div>
+        </Card>
       )}
 
       {!loading && users.length > 0 && (
-        <div style={{ marginBottom: '14px' }}>
-          <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Buscar por nome, e-mail ou igreja..." style={{ maxWidth: '320px' }} />
-        </div>
+        <SearchInput value={search} onChange={setSearch} placeholder="Buscar por nome, e-mail ou igreja..." />
       )}
 
       {loading ? (
         <div style={{ display:'flex', flexDirection:'column', gap:'8px' }}>{[1,2,3].map(i => <div key={i} className="skeleton" style={{ height:'80px', borderRadius:'12px' }} />)}</div>
       ) : users.length === 0 ? (
-        <div style={{ textAlign:'center', padding:'40px', fontSize:'13px', color:'var(--text-3)', background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:'12px' }}>Nenhum usuario.</div>
+        <Card className="ui-empty">Nenhum usuário.</Card>
       ) : filteredUsers.length === 0 ? (
-        <div style={{ textAlign:'center', padding:'40px', fontSize:'13px', color:'var(--text-3)', background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:'12px' }}>Nenhum usuario encontrado para essa busca.</div>
+        <Card className="ui-empty">Nenhum usuário encontrado para essa busca.</Card>
       ) : viewMode === 'list' ? (
-        <DataTable
+        <Table
           rows={filteredUsers}
           rowKey={u => u.id}
           dimmed={u => !u.is_active}
@@ -306,19 +305,19 @@ export default function UsuariosPage() {
             { header: 'Nome', kind: 'primary', sortValue: u => u.name || '', cell: u => u.name || '(sem nome)' },
             { header: 'E-mail', sortValue: u => u.email || '', cell: u => u.email },
             { header: 'Igreja', sortValue: u => u.church?.name || '', cell: u => u.church?.name || '—' },
-            { header: 'Papel', align: 'center', sortValue: u => ROLES[u.role] || u.role || '', cell: u => <Badge tone="brand">{ROLES[u.role]||u.role}</Badge> },
-            { header: 'Status', align: 'center', cell: u => <Badge tone={u.is_active ? 'ok' : 'muted'}>{u.is_active ? 'Ativo' : 'Inativo'}</Badge> },
+            { header: 'Papel', align: 'center', sortValue: u => ROLES[u.role] || u.role || '', cell: u => <StatusBadge tone="info">{ROLES[u.role]||u.role}</StatusBadge> },
+            { header: 'Status', align: 'center', cell: u => <ActiveBadge active={u.is_active} /> },
             { header: 'Ações', kind: 'actions', cell: u => <>
-              <RowButton onClick={() => openEdit(u)}>Editar</RowButton>
-              <RowButton tone={u.is_active ? 'danger' : 'ok'} onClick={() => toggleActive(u)}>{u.is_active ? 'Desativar' : 'Ativar'}</RowButton>
+              <Button size="sm" icon="edit" onClick={() => openEdit(u)}>Editar</Button>
+              <Button size="sm" variant={u.is_active ? 'danger' : 'secondary'} icon={u.is_active ? 'deactivate' : 'activate'} onClick={() => toggleActive(u)}>{u.is_active ? 'Desativar' : 'Ativar'}</Button>
             </> },
           ]}
         />
       ) : (
         <div style={{ display:'flex', flexDirection:'column', gap:'8px' }}>
           {filteredUsers.map(u => (
-            <div key={u.id} style={{ borderRadius:'12px', background:'var(--bg-card)', border:"1px solid " + (u.is_active ? 'var(--border)' : 'rgba(255,255,255,0.03)'), opacity:u.is_active?1:0.5, overflow:'hidden' }}>
-              <div style={{ display:'flex', alignItems:'center', gap:'12px', padding:'14px 16px' }}>
+            <Card key={u.id} className={u.is_active ? 'ui-list-card' : 'ui-list-card is-off'}>
+              <div className="ui-list-card-body">
                 <div style={{ width:'40px', height:'40px', borderRadius:'50%', background:'var(--brand-dim)', display:'flex', alignItems:'center', justifyContent:'center', fontSize:'16px', fontWeight:'700', color:'var(--brand-light)', flexShrink:0 }}>{(u.name||u.email||'?').charAt(0).toUpperCase()}</div>
                 <div style={{ flex:1, minWidth:0 }}>
                   <div style={{ fontSize:'14px', fontWeight:'600', color:'var(--text-1)', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{u.name||'(sem nome)'}</div>
@@ -326,15 +325,15 @@ export default function UsuariosPage() {
                   {u.church && <div style={{ fontSize:'11px', color:'var(--text-3)', marginTop:'1px' }}>{u.church.name}</div>}
                 </div>
                 <div style={{ display:'flex', flexDirection:'column', alignItems:'flex-end', gap:'4px', flexShrink:0 }}>
-                  <span style={{ fontSize:'10px', padding:'2px 8px', borderRadius:'99px', background:'var(--brand-dim)', color:'var(--brand-light)', fontWeight:'500' }}>{ROLES[u.role]||u.role}</span>
-                  <span style={{ fontSize:'10px', padding:'2px 8px', borderRadius:'99px', background:u.is_active?'var(--ok-dim)':'rgba(255,255,255,0.05)', color:u.is_active?'var(--ok)':'var(--text-3)' }}>{u.is_active?'Ativo':'Inativo'}</span>
+                  <StatusBadge tone="info">{ROLES[u.role]||u.role}</StatusBadge>
+                  <ActiveBadge active={u.is_active} />
                 </div>
               </div>
-              <div style={{ display:'flex', borderTop:'1px solid var(--border)' }}>
-                <button onClick={() => openEdit(u)} style={{ flex:1, padding:'10px', background:'transparent', border:'none', borderRight:'1px solid var(--border)', fontSize:'13px', color:'var(--text-2)', cursor:'pointer', fontWeight:'500' }}>Editar</button>
-                <button onClick={() => toggleActive(u)} style={{ flex:1, padding:'10px', background:'transparent', border:'none', fontSize:'13px', color:u.is_active?'var(--empty)':'var(--ok)', cursor:'pointer', fontWeight:'500' }}>{u.is_active?'Desativar':'Ativar'}</button>
+              <div className="ui-list-card-foot">
+              <Button size="sm" icon="edit" onClick={() => openEdit(u)}>Editar</Button>
+              <Button size="sm" variant={u.is_active ? 'danger' : 'secondary'} icon={u.is_active ? 'deactivate' : 'activate'} onClick={() => toggleActive(u)}>{u.is_active ? 'Desativar' : 'Ativar'}</Button>
               </div>
-            </div>
+            </Card>
           ))}
         </div>
       )}

@@ -2,7 +2,8 @@
 // Versão do AdminTable montada sobre os componentes de fundação (mesmas props).
 // Por enquanto só Depósitos usa; as demais telas migram trocando o import.
 import { useRef, useState } from 'react'
-import DataTable from '@/components/DataTable'
+import Table from './Table'
+import SearchInput from './SearchInput'
 import type { AdminTableProps } from '@/components/AdminTable'
 import PageHeader from './PageHeader'
 import Card from './Card'
@@ -14,8 +15,11 @@ export default function CrudPage<T extends { id: string }>({
   isAdmin, loading, items,
   fields, initialForm, formTitle, onEditInit, onSave,
   onDelete, onToggle, columns, rowActions, expanded, dimmed,
-  getSearchText, searchPlaceholder = 'Buscar...',
-}: AdminTableProps<T>) {
+  getSearchText, searchPlaceholder = 'Buscar...', width = 'default',
+}: AdminTableProps<T> & {
+  /** 'wide' (~1400px) para telas com muitas colunas */
+  width?: 'default' | 'wide'
+}) {
   const [showForm, setShowForm] = useState(false)
   const [editId,   setEditId]   = useState<string | null>(null)
   const [form,     setForm]     = useState<Record<string, string>>(initialForm)
@@ -56,15 +60,12 @@ export default function CrudPage<T extends { id: string }>({
   const filtered = getSearchText && term ? items.filter(i => getSearchText(i).toLowerCase().includes(term)) : items
 
   return (
-    <div className="ui-page">
+    <div className={width === 'wide' ? 'ui-page ui-page-wide' : 'ui-page'}>
       <PageHeader title={title} description={subtitle}
         action={isAdmin && <Button variant="primary" icon="add" onClick={() => open(null, initialForm)}>{newLabel}</Button>} />
 
       {getSearchText && !loading && items.length > 0 && (
-        <div className="ui-search">
-          <Icon name="search" />
-          <input value={search} onChange={e => setSearch(e.target.value)} placeholder={searchPlaceholder} aria-label={searchPlaceholder} />
-        </div>
+        <SearchInput value={search} onChange={setSearch} placeholder={searchPlaceholder} />
       )}
 
       {success && <div className="ui-alert ui-alert-success" role="status"><Icon name="success" />{success}</div>}
@@ -106,24 +107,21 @@ export default function CrudPage<T extends { id: string }>({
       ) : filtered.length === 0 ? (
         <Card className="ui-empty">Nenhum item encontrado para essa busca.</Card>
       ) : (
-        <div className="ui-table">
-          <DataTable<T>
-            rows={filtered}
-            rowKey={item => item.id}
-            dimmed={dimmed}
-            expanded={expanded}
-            sortIcon={dir => <Icon name={dir === 1 ? 'sortAsc' : dir === -1 ? 'sortDesc' : 'sortNone'} size={12} />}
-            columns={rowActions && (isAdmin || expanded) ? [...columns, {
-              header: 'Ações',
-              kind: 'actions',
-              cell: item => rowActions(item, {
-                onEdit:   () => open(item.id, onEditInit(item)),
-                onDelete: onDelete ? () => handleDelete(item) : undefined,
-                onToggle: onToggle ? () => onToggle(item) : undefined,
-              }, isAdmin),
-            }] : columns}
-          />
-        </div>
+        <Table<T>
+          rows={filtered}
+          rowKey={item => item.id}
+          dimmed={dimmed}
+          expanded={expanded}
+          columns={rowActions && (isAdmin || expanded) ? [...columns, {
+            header: 'Ações',
+            kind: 'actions',
+            cell: item => rowActions(item, {
+              onEdit:   () => open(item.id, onEditInit(item)),
+              onDelete: onDelete ? () => handleDelete(item) : undefined,
+              onToggle: onToggle ? () => onToggle(item) : undefined,
+            }, isAdmin),
+          }] : columns}
+        />
       )}
     </div>
   )

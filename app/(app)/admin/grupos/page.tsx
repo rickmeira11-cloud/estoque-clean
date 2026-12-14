@@ -1,10 +1,16 @@
 'use client'
 import { confirmDialog } from '@/components/ConfirmDialog'
-import DataTable, { RowButton, Badge, type Column } from '@/components/DataTable'
+import { type Column } from '@/components/DataTable'
+import Button from '@/components/ui/Button'
+import Card from '@/components/ui/Card'
+import Table from '@/components/ui/Table'
+import Icon from '@/components/ui/Icon'
+import CrudPage from '@/components/ui/CrudPage'
+import { ActiveBadge } from '@/components/ui/StatusBadge'
 import { useEffect, useState, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useProfile } from '@/hooks/useProfile'
-import AdminTable, { type FieldDef } from '@/components/AdminTable'
+import type { FieldDef } from '@/components/AdminTable'
 import Link from 'next/link'
 
 const WEEKDAY_LABEL: Record<string, string> = {
@@ -179,12 +185,12 @@ export default function GruposPage() {
 
   return (
     <div>
-      <AdminTable<SmallGroup>
+      <CrudPage<SmallGroup>
         title="Grupos 2ou+"
         subtitle="Grupos de conexão e comunidade"
         emptyIcon="👥"
         emptyText="Nenhum grupo cadastrado ainda."
-        newLabel="+ Novo grupo"
+        newLabel="Novo grupo"
         isAdmin={isAdmin}
         loading={loading}
         items={groups}
@@ -202,36 +208,33 @@ export default function GruposPage() {
           { header: 'Dia e hora', sortValue: g => `${g.weekday} ${g.time}`, cell: g => `${WEEKDAY_LABEL[g.weekday]} · ${g.time.slice(0,5)}` },
           { header: 'Endereço', cell: g => g.address || '—' },
           { header: 'Membros', align: 'center', sortValue: g => g.members?.length ?? 0, cell: g => g.members?.length ?? 0 },
-          { header: 'Status', align: 'center', cell: x => <Badge tone={x.is_active ? 'ok' : 'muted'}>{x.is_active ? 'Ativo' : 'Inativo'}</Badge> },
+          { header: 'Status', align: 'center', cell: x => <ActiveBadge active={x.is_active} /> },
         ]}
         rowActions={(g, actions, isAdmin) => (<>
-          <RowButton tone={selected?.id === g.id ? 'active' : 'default'} onClick={() => setSelected(selected?.id === g.id ? null : g)}>Membros</RowButton>
+          <Button size="sm" variant={selected?.id === g.id ? 'primary' : 'secondary'} icon="members" aria-expanded={selected?.id === g.id} onClick={() => setSelected(selected?.id === g.id ? null : g)}>Membros</Button>
           {isAdmin && <>
-            <RowButton onClick={actions.onEdit}>Editar</RowButton>
-            <RowButton tone={g.is_active ? 'danger' : 'ok'} onClick={actions.onToggle}>{g.is_active ? 'Desativar' : 'Ativar'}</RowButton>
+            <Button size="sm" icon="edit" onClick={actions.onEdit}>Editar</Button>
+            <Button size="sm" variant={g.is_active ? 'danger' : 'secondary'} icon={g.is_active ? 'deactivate' : 'activate'} onClick={actions.onToggle}>{g.is_active ? 'Desativar' : 'Ativar'}</Button>
           </>}
         </>)}
         expanded={g => selected?.id === g.id && (
           <div>
             {/* Painel de membros inline */}
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-                  <span style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-2)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Membros do grupo</span>
-                  {isAdmin && (
-                    <button onClick={openMemForm} style={{ padding: '4px 10px', borderRadius: '6px', background: 'var(--brand-dim)', border: '1px solid var(--brand)', color: 'var(--brand-light)', cursor: 'pointer', fontSize: '11px' }}>+ Adicionar</button>
-                  )}
+                <div className="ui-sub-head">
+                  <span className="ui-sub-title">Membros do grupo</span>
+                  {isAdmin && <Button size="sm" icon="add" onClick={openMemForm}>Adicionar</Button>}
                 </div>
 
                 {/* Form adicionar membro */}
                 {showMemForm && (
-                  <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', padding: '14px', marginBottom: '12px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                    {memError && <div style={{ padding: '8px 12px', borderRadius: '6px', background: 'rgba(239,68,68,0.1)', color: 'var(--empty)', fontSize: '13px' }}>{memError}</div>}
+                  <Card className="ui-form ui-stack">
+                    {memError && <div className="ui-alert ui-alert-danger" role="alert">{memError}</div>}
                     <div ref={dropRef} style={{ position: 'relative' }}>
-                      <label style={{ fontSize: '12px', color: 'var(--text-2)', display: 'block', marginBottom: '4px' }}>Membro *</label>
+                      <label className="ui-label">Membro *</label>
                       <input
                         value={memSearch}
                         onChange={e => handleSearch(e.target.value)}
                         placeholder="Buscar por nome..."
-                        style={{ width: '100%', padding: '7px 10px', borderRadius: '6px', background: 'var(--bg-3)', border: '1px solid var(--border)', color: 'var(--text-1)', fontSize: '13px', boxSizing: 'border-box' }}
                       />
                       {showDrop && memResults.length > 0 && (
                         <div style={{ position: 'absolute', top: '100%', left: 0, right: 0, zIndex: 50, background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: '6px', boxShadow: '0 4px 12px rgba(0,0,0,0.3)', overflow: 'hidden', marginTop: '2px' }}>
@@ -251,29 +254,29 @@ export default function GruposPage() {
                       )}
                     </div>
                     <div>
-                      <label style={{ fontSize: '12px', color: 'var(--text-2)', display: 'block', marginBottom: '4px' }}>Papel no grupo</label>
-                      <select value={memForm.role} onChange={e => setMemForm(f => ({ ...f, role: e.target.value }))} style={{ width: '100%', padding: '7px 10px', borderRadius: '6px', background: 'var(--bg-3)', border: '1px solid var(--border)', color: 'var(--text-1)', fontSize: '13px' }}>
+                      <label className="ui-label">Papel no grupo</label>
+                      <select value={memForm.role} onChange={e => setMemForm(f => ({ ...f, role: e.target.value }))}>
                         <option value="leader">Líder</option>
                         <option value="host">Anfitrião</option>
                         <option value="member">Membro</option>
                       </select>
                     </div>
-                    <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
-                      <button onClick={() => setShowMemForm(false)} style={{ padding: '6px 14px', borderRadius: '6px', background: 'transparent', border: '1px solid var(--border)', color: 'var(--text-3)', cursor: 'pointer', fontSize: '12px' }}>Cancelar</button>
-                      <button onClick={saveMem} disabled={memSaving} style={{ padding: '6px 14px', borderRadius: '6px', background: 'var(--brand)', border: 'none', color: '#fff', cursor: 'pointer', fontSize: '12px', opacity: memSaving ? 0.6 : 1 }}>{memSaving ? 'Salvando…' : 'Adicionar'}</button>
+                    <div className="ui-actions">
+                      <Button onClick={() => setShowMemForm(false)}>Cancelar</Button>
+                      <Button variant="primary" onClick={saveMem} disabled={memSaving}>{memSaving ? 'Salvando…' : 'Adicionar'}</Button>
                     </div>
-                  </div>
+                  </Card>
                 )}
 
                 {/* Lista de membros */}
                 {selectedUpdated?.members && selectedUpdated.members.length > 0 ? (
-                  <DataTable<GroupMember>
+                  <Table<GroupMember>
                     rows={selectedUpdated.members}
                     rowKey={m => m.id}
                     columns={[
                       { header: 'Membro', kind: 'primary', sortValue: m => m.member_name, cell: m => m.member_name },
                       { header: 'Papel', cell: m => ROLE_LABEL[m.role] },
-                      ...(isAdmin ? [{ header: 'Ações', kind: 'actions', cell: m => <RowButton tone="danger" onClick={() => removeMem(m.id)}>Remover</RowButton> } as Column<GroupMember>] : []),
+                      ...(isAdmin ? [{ header: 'Ações', kind: 'actions', cell: m => <Button size="sm" variant="danger" icon="delete" onClick={() => removeMem(m.id)}>Remover</Button> } as Column<GroupMember>] : []),
                     ]}
                   />
                 ) : (
@@ -285,9 +288,7 @@ export default function GruposPage() {
 
       {/* Flash message */}
       {flash && (
-        <div style={{ position: 'fixed', bottom: '24px', right: '24px', padding: '10px 18px', borderRadius: '8px', background: 'var(--ok)', color: '#fff', fontSize: '13px', fontWeight: 500, zIndex: 1000, boxShadow: '0 4px 12px rgba(0,0,0,0.3)' }}>
-          {flash}
-        </div>
+        <div className="ui-toast" role="status"><Icon name="success" />{flash}</div>
       )}
     </div>
   )

@@ -1,7 +1,7 @@
 // Conjunto único de ícones do sistema: lucide-react.
 // Telas importam daqui (não direto da biblioteca, nem emoji/SVG solto).
 import {
-  Plus, Pencil, Ban, RotateCcw, Search, Check, ChevronUp, ChevronDown, ChevronsUpDown, Warehouse,
+  Plus, Pencil, Ban, RotateCcw, Search, Check, ChevronUp, ChevronDown, ChevronsUpDown, Warehouse, Trash2, X, Users, SlidersHorizontal, Pause, Play, Info, PartyPopper, UserPlus, Clock, Upload, LayoutGrid, List,
   type LucideIcon,
 } from 'lucide-react'
 
@@ -16,6 +16,19 @@ const ICONS = {
   sortDesc: ChevronDown,
   sortNone: ChevronsUpDown,
   deposit: Warehouse,
+  delete: Trash2,
+  close: X,
+  members: Users,
+  fields: SlidersHorizontal,
+  pause: Pause,
+  play: Play,
+  info: Info,
+  celebrate: PartyPopper,
+  userAdd: UserPlus,
+  pending: Clock,
+  upload: Upload,
+  cards: LayoutGrid,
+  list: List,
 } satisfies Record<string, LucideIcon>
 
 export type IconName = keyof typeof ICONS
