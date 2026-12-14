@@ -24,6 +24,15 @@ type Attachment = { id: string; file_url: string; file_name: string; file_size: 
 
 const blankForm = { name: '', date: '', time: '', event_type_id: '', desc: '' }
 
+// Primeiro e último dia do mês corrente em São Paulo (toISOString usaria UTC e
+// deslocaria o período à noite)
+function currentMonthRange() {
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date())
+  const [year, month] = today.split('-').map(Number)
+  const prefix = today.slice(0, 7)
+  return { from: `${prefix}-01`, to: `${prefix}-${new Date(Date.UTC(year, month, 0)).getUTCDate()}` }
+}
+
 export default function EventosPage() {
   const { profile, isAdmin } = useProfile()
   const [events,     setEvents]     = useState<Event[]>([])
@@ -33,8 +42,8 @@ export default function EventosPage() {
 
   const [search,     setSearch]     = useState('')
   const [filterType, setFilterType] = useState('')
-  const [filterFrom, setFilterFrom] = useState(() => { const d = new Date(); d.setDate(1); return d.toISOString().split('T')[0] })
-  const [filterTo,   setFilterTo]   = useState(() => { const d = new Date(); d.setMonth(d.getMonth() + 1, 0); return d.toISOString().split('T')[0] })
+  const [filterFrom, setFilterFrom] = useState(() => currentMonthRange().from)
+  const [filterTo,   setFilterTo]   = useState(() => currentMonthRange().to)
 
   const [showForm, setShowForm] = useState(false)
   const [editId,   setEditId]   = useState<string | null>(null)
@@ -43,6 +52,12 @@ export default function EventosPage() {
   const [error,    setError]    = useState<string | null>(null)
   const [flash,    setFlash]    = useState<string | null>(null)
   const formRef  = useRef<HTMLDivElement>(null)
+  // Salvar só libera com tudo carregado: campo ainda vazio seria gravado como apagado
+  const [formLoading, setFormLoading] = useState(false)
+  const [loadFailed,  setLoadFailed]  = useState(false)
+  const [typeLoading, setTypeLoading] = useState(false)
+  const [actionError, setActionError] = useState<string | null>(null)
+  const formToken = useRef(0) // descarta respostas de um formulário já trocado
 
   const [customFieldDefs, setCustomFieldDefs] = useState<TypeField[]>([])
   const [customValues,  setCustomValues]  = useState<Record<string, string>>({})
@@ -92,16 +107,23 @@ export default function EventosPage() {
 
   async function loadFieldDefs(eventTypeId: string): Promise<TypeField[]> {
     if (!eventTypeId) return []
-    const { data } = await createClient()
+    const { data, error: err } = await createClient()
       .from('event_type_fields').select('*')
       .eq('event_type_id', eventTypeId).eq('is_active', true)
       .order('sort_order')
+    if (err) throw new Error(err.message)
     return (data || []) as TypeField[]
   }
 
   async function handleTypeChange(eventTypeId: string) {
     setForm(f => ({ ...f, event_type_id: eventTypeId }))
-    const defs = await loadFieldDefs(eventTypeId)
+    const token = formToken.current
+    setTypeLoading(true)
+    let defs: TypeField[]
+    try { defs = await loadFieldDefs(eventTypeId) }
+    catch (e: any) { if (token === formToken.current) { setError('Não foi possível carregar os campos do tipo: ' + e.message); setLoadFailed(true); setTypeLoading(false) } return }
+    if (token !== formToken.current) return
+    setTypeLoading(false)
     setCustomFieldDefs(defs)
     setCustomValues(prev => {
       const next: Record<string, string> = {}
@@ -116,6 +138,10 @@ export default function EventosPage() {
   }
 
   function resetCustomState() {
+    formToken.current++
+    setFormLoading(false)
+    setTypeLoading(false)
+    setLoadFailed(false)
     setCustomFieldDefs([])
     setCustomValues({})
     setCustomMembers({})
@@ -141,14 +167,22 @@ export default function EventosPage() {
     setShowForm(true)
     setTimeout(() => formRef.current?.scrollIntoView({ behavior: 'smooth' }), 100)
 
+    const token = formToken.current
+    setFormLoading(true)
     const sb = createClient()
-    if (ev.event_type_id) {
-      const defs = await loadFieldDefs(ev.event_type_id)
-      setCustomFieldDefs(defs)
+    try {
+      const defs = await loadFieldDefs(ev.event_type_id || '')
+      const [values, mems, atts] = await Promise.all([
+        sb.from('event_field_values').select('*').eq('event_id', ev.id),
+        sb.from('event_field_members').select('field_id, member_id').eq('event_id', ev.id),
+        sb.from('event_attachments').select('*').eq('event_id', ev.id).order('created_at', { ascending: false }),
+      ])
+      const failed = values.error || mems.error || atts.error
+      if (failed) throw new Error(failed.message)
+      if (token !== formToken.current) return
 
-      const { data: values } = await sb.from('event_field_values').select('*').eq('event_id', ev.id)
       const valMap: Record<string, string> = {}
-      for (const v of values || []) {
+      for (const v of (values.data || []) as any[]) {
         const def = defs.find(d => d.id === v.field_id)
         if (!def) continue
         if (def.field_type === 'number')  valMap[v.field_id] = v.value_number != null ? String(v.value_number) : ''
@@ -156,18 +190,21 @@ export default function EventosPage() {
         else if (def.field_type === 'date') valMap[v.field_id] = v.value_date || ''
         else valMap[v.field_id] = v.value_text || ''
       }
-      setCustomValues(valMap)
-
-      const { data: mems } = await sb.from('event_field_members').select('field_id, member_id').eq('event_id', ev.id)
       const memMap: Record<string, string[]> = {}
-      for (const m of mems || []) {
+      for (const m of (mems.data || []) as any[]) {
         memMap[m.field_id] = [...(memMap[m.field_id] || []), m.member_id]
       }
+      setCustomFieldDefs(defs)
+      setCustomValues(valMap)
       setCustomMembers(memMap)
+      setAttachments((atts.data || []) as Attachment[])
+      setFormLoading(false)
+    } catch (e: any) {
+      if (token !== formToken.current) return
+      setError('Não foi possível carregar os dados do evento: ' + e.message + ' Feche e abra de novo.')
+      setLoadFailed(true)
+      setFormLoading(false)
     }
-
-    const { data: atts } = await sb.from('event_attachments').select('*').eq('event_id', ev.id).order('created_at', { ascending: false })
-    setAttachments((atts || []) as Attachment[])
   }
 
   function setCustomValue(fieldId: string, value: string) {
@@ -223,26 +260,68 @@ export default function EventosPage() {
 
     let eventId = editId
     if (editId) {
-      const { error: err } = await sb.from('events').update(payload).eq('id', editId)
-      if (err) { setError(err.message); setSaving(false); return }
+      const { data, error: err } = await sb.from('events').update(payload).eq('id', editId).select('id')
+      if (err || !data?.length) { setError(err?.message || 'O banco não confirmou a alteração do evento.'); setSaving(false); return }
     } else {
       const { data, error: err } = await sb.from('events').insert(payload).select('id').single()
       if (err) { setError(err.message); setSaving(false); return }
       eventId = data!.id
     }
 
+    const fieldError = await saveCustomFields(sb, eventId!)
+    setSaving(false)
+    if (fieldError) {
+      // O evento já existe: passa a editar este, para "Salvar" de novo não criar outro
+      setEditId(eventId)
+      setError(`O evento foi salvo, mas nem todos os campos do tipo foram gravados. ${fieldError}. Confira e clique em Salvar de novo.`)
+      await load()
+      return
+    }
+
+    setShowForm(false)
+    await load()
+    showFlash(editId ? 'Evento atualizado!' : 'Evento criado!')
+  }
+
+  // Devolve a primeira falha, ou null quando o banco confirmou tudo
+  async function saveCustomFields(sb: ReturnType<typeof createClient>, eventId: string): Promise<string | null> {
+    if (!customFieldDefs.length) return null
+    const [values, mems] = await Promise.all([
+      sb.from('event_field_values').select('field_id').eq('event_id', eventId),
+      sb.from('event_field_members').select('field_id, member_id').eq('event_id', eventId),
+    ])
+    const readError = values.error || mems.error
+    if (readError) return 'Falha ao ler os valores atuais: ' + readError.message
+    const hasValue = new Set((values.data || []).map((v: any) => v.field_id))
+    const refused = 'o banco não confirmou a gravação'
+
     for (const def of customFieldDefs) {
+      const fail = (msg?: string) => `Campo "${def.label}": ${msg || refused}`
+
       if (def.field_type === 'member_relation') {
-        const memberIds = customMembers[def.id] || []
-        await sb.from('event_field_members').delete().eq('event_id', eventId!).eq('field_id', def.id)
-        if (memberIds.length) {
-          await sb.from('event_field_members').insert(memberIds.map(mid => ({ event_id: eventId, field_id: def.id, member_id: mid })))
+        const wanted = customMembers[def.id] || []
+        const current = (mems.data || []).filter((m: any) => m.field_id === def.id).map((m: any) => m.member_id as string)
+        const toAdd = wanted.filter(id => !current.includes(id))
+        const toRemove = current.filter(id => !wanted.includes(id))
+        // Primeiro entra quem é novo; só com isso confirmado sai quem foi retirado
+        if (toAdd.length) {
+          const { data, error: err } = await (sb.from('event_field_members') as any)
+            .insert(toAdd.map(mid => ({ event_id: eventId, field_id: def.id, member_id: mid }))).select('member_id')
+          if (err || data?.length !== toAdd.length) return fail(err?.message)
+        }
+        if (toRemove.length) {
+          const { data, error: err } = await sb.from('event_field_members').delete()
+            .eq('event_id', eventId).eq('field_id', def.id).in('member_id', toRemove).select('member_id')
+          if (err || data?.length !== toRemove.length) return fail(err?.message)
         }
         continue
       }
+
       const raw = customValues[def.id]
       if (raw === undefined || raw === '') {
-        await sb.from('event_field_values').delete().eq('event_id', eventId!).eq('field_id', def.id)
+        if (!hasValue.has(def.id)) continue
+        const { data, error: err } = await sb.from('event_field_values').delete().eq('event_id', eventId).eq('field_id', def.id).select('field_id')
+        if (err || !data?.length) return fail(err?.message)
         continue
       }
       const row: Record<string, unknown> = { event_id: eventId, field_id: def.id, value_text: null, value_number: null, value_boolean: null, value_date: null }
@@ -250,25 +329,36 @@ export default function EventosPage() {
       else if (def.field_type === 'boolean') row.value_boolean = raw === 'true'
       else if (def.field_type === 'date') row.value_date = raw
       else row.value_text = raw
-      await sb.from('event_field_values').upsert(row, { onConflict: 'event_id,field_id' })
+      const { data, error: err } = await (sb.from('event_field_values') as any).upsert(row, { onConflict: 'event_id,field_id' }).select('field_id')
+      if (err || !data?.length) return fail(err?.message)
     }
+    return null
+  }
 
-    setSaving(false)
-    setShowForm(false)
-    await load()
-    showFlash(editId ? 'Evento atualizado!' : 'Evento criado!')
+  // Só conta como feito se o banco devolver a linha: bloqueio por RLS não gera erro
+  function confirmed(res: { data: unknown[] | null; error: { message: string } | null }, what: string) {
+    if (!res.error && res.data?.length) return true
+    const msg = `${what}: ${res.error?.message || 'o banco não confirmou a operação.'}`
+    if (showForm) setError(msg)
+    else setActionError(msg)
+    return false
   }
 
   async function onDelete(ev: Event) {
-    if (!(await confirmDialog({ title: 'Excluir evento', message: `Excluir "${ev.name}"?`, confirmLabel: 'Excluir' }))) return
-    await createClient().from('events').delete().eq('id', ev.id)
+    const message = `Excluir "${ev.name}"? A presença, os membros e os anexos registrados neste evento também serão apagados. As movimentações de estoque vinculadas continuam, mas ficam sem o evento.`
+    if (!(await confirmDialog({ title: 'Excluir evento', message, confirmLabel: 'Excluir' }))) return
+    setActionError(null)
+    const res = await createClient().from('events').delete().eq('id', ev.id).select('id')
+    if (!confirmed(res, 'Não foi possível excluir o evento')) return
     await load()
     showFlash('Evento excluído!')
   }
 
   async function onToggle(ev: Event) {
     if (ev.is_active && !(await confirmDialog({ title: 'Desativar evento', message: `Desativar "${ev.name}"?`, confirmLabel: 'Desativar' }))) return
-    await createClient().from('events').update({ is_active: !ev.is_active }).eq('id', ev.id)
+    setActionError(null)
+    const res = await (createClient().from('events') as any).update({ is_active: !ev.is_active }).eq('id', ev.id).select('id')
+    if (!confirmed(res, ev.is_active ? 'Não foi possível desativar o evento' : 'Não foi possível ativar o evento')) return
     await load()
   }
 
@@ -295,7 +385,9 @@ export default function EventosPage() {
 
   async function removeAttachment(att: Attachment) {
     if (!(await confirmDialog({ title: 'Remover anexo', message: `Remover anexo "${att.file_name}"?`, confirmLabel: 'Remover' }))) return
-    await createClient().from('event_attachments').delete().eq('id', att.id)
+    setError(null)
+    const res = await createClient().from('event_attachments').delete().eq('id', att.id).select('id')
+    if (!confirmed(res, 'Não foi possível remover o anexo')) return
     setAttachments(a => a.filter(x => x.id !== att.id))
   }
 
@@ -434,9 +526,11 @@ export default function EventosPage() {
             </div>
           )}
 
+          {formLoading && <p className="ui-description" role="status">Carregando os dados do evento...</p>}
+
           <div className="ui-actions">
             <Button onClick={() => setShowForm(false)} disabled={saving}>Cancelar</Button>
-            <Button variant="primary" onClick={handleSave} disabled={saving}>{saving ? 'Salvando...' : 'Salvar'}</Button>
+            <Button variant="primary" onClick={handleSave} disabled={saving || formLoading || typeLoading || loadFailed}>{saving ? 'Salvando...' : formLoading || typeLoading ? 'Carregando...' : 'Salvar'}</Button>
           </div>
         </Card>
       )}
@@ -444,6 +538,8 @@ export default function EventosPage() {
       {flash && (
         <div className="ui-alert ui-alert-success" role="status"><Icon name="success" />{flash}</div>
       )}
+
+      {actionError && <div ref={el => el?.scrollIntoView({ block: 'nearest' })} className="ui-alert ui-alert-danger" role="alert"><Icon name="error" />{actionError}<Button size="sm" icon="close" aria-label="Fechar aviso" onClick={() => setActionError(null)} /></div>}
 
       {loading ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
