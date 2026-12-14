@@ -8,7 +8,9 @@ const CHURCH_ID = '8db14705-9da8-4844-8b01-a73845297831'
 const CALENDAR_URL = process.env.CALENDAR_SUPABASE_URL || ''
 const CALENDAR_KEY  = process.env.CALENDAR_SUPABASE_SERVICE_ROLE_KEY || ''
 
-export async function GET() {
+// Vercel Cron chama com GET e Authorization: Bearer CRON_SECRET; o POST valida o secret.
+export async function GET(request: Request) {
+  if (request.headers.get('Authorization')) return POST(request)
   return Response.json({ ok: true, message: 'Sync de eventos do mural. Use POST para executar.' })
 }
 
