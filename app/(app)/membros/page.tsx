@@ -364,8 +364,8 @@ export default function MembrosPage() {
       if (!json.ok) {
         setSyncMsg('Erro: ' + (json.error || 'falha desconhecida'))
       } else {
-        const { inserted = 0, updated = 0, skipped = 0, total = 0 } = json
-        setSyncMsg(`Concluído — ${inserted} novo(s), ${updated} atualizado(s), ${skipped} pulado(s). Total: ${total}`)
+        const { inserted = 0, updated = 0, unchanged = 0, conflicts = 0, skipped = 0, total = 0 } = json
+        setSyncMsg(`Concluído — ${inserted} novo(s), ${updated} atualizado(s), ${unchanged} sem mudança, ${conflicts} conflito(s), ${skipped} pulado(s). Total: ${total}`)
         await load()
       }
     } catch (e: any) {

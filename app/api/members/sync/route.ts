@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { createClient as createServerClient } from '@/lib/supabase/server'
-import { mapRowMembro } from '@/lib/members-planilha'
+import { mapRowMembro, type LinhaMembro } from '@/lib/members-planilha'
+import { latestByEmail, mergeMember, toSnapshot } from '@/lib/members-sync'
 
 const CHURCH_ID = '8db14705-9da8-4844-8b01-a73845297831'
 
@@ -79,75 +80,101 @@ export async function POST(request: Request) {
       if (!data || data.length < 1000) break
     }
 
-    let inserted = 0
-    let updated  = 0
+    let inserted  = 0
+    let updated   = 0
+    let unchanged = 0
+    let conflicts = 0
     let skipped_no_email = 0
     let skipped_error    = 0
     const skipped_reasons: { row: number; name: string; email?: string; reason: string }[] = []
+    const valid: (LinhaMembro & { row: number })[] = []
 
     for (let i = 0; i < rawRows.length; i++) {
-      const raw = rawRows[i]
-      const m = mapRowMembro(raw)
+      const m = mapRowMembro(rawRows[i])
       if (!m) {
         skipped_reasons.push({ row: i + 1, name: '(linha vazia ou sem nome)', reason: 'full_name ausente' })
         skipped_no_email++
         continue
       }
 
-      if (!m.email) {
+      // Email normalizado para lowercase: a constraint members_email_church é
+      // UNIQUE(church_id, email), sem expressão.
+      const email = m.email?.toLowerCase().trim()
+      if (!email) {
         skipped_no_email++
         skipped_reasons.push({ row: i + 1, name: m.full_name, reason: 'email ausente' })
         continue
       }
+      valid.push({ ...m, email, row: i + 1 })
+    }
 
-      // Email normalizado para lowercase antes do upsert.
-      // A constraint members_email_church é UNIQUE(church_id, email) — sem expressão —
-      // exigindo que o valor armazenado já esteja normalizado.
-      const emailNorm = m.email.toLowerCase().trim()
-
-      const payload = {
-        church_id:                    CHURCH_ID,
-        source_row_id:                m.source_row_id,
-        submitted_at:                 m.submitted_at,
-        email:                        emailNorm,
-        full_name:                    m.full_name,
-        birth_date:                   m.birth_date,
-        birth_state:                  m.birth_state,
-        spouse_name:                  m.spouse_name,
-        children_info:                m.children_info,
-        address_street:               m.address_street,
-        address_complement:           m.address_complement,
-        neighborhood:                 m.neighborhood,
-        city:                         m.city,
-        phone:                        m.phone,
-        small_group:                  m.small_group,
-        wants_to_host_group:          m.wants_to_host_group,
-        serves_in_ministry:           m.serves_in_ministry,
-        wants_to_serve_other_ministry: m.wants_to_serve_other_ministry,
-        accepts_communication:        m.accepts_communication,
-        updated_at:                   new Date().toISOString(),
-      }
-
-      // onConflict aponta para a constraint nomeada members_email_church
-      const { error } = await sb
+    // Membros como estavam antes desta execução
+    const existing = new Map<string, any>()
+    for (let from = 0; ; from += 1000) {
+      const { data, error } = await sb
         .from('members')
-        .upsert(payload, {
-          onConflict: 'church_id,email',
-          ignoreDuplicates: false,
-        })
-
+        .select('*')
+        .eq('church_id', CHURCH_ID)
+        .order('id')
+        .range(from, from + 999)
       if (error) {
+        return NextResponse.json({ ok: false, error: 'Falha ao ler membros: ' + error.message }, { status: 500 })
+      }
+      for (const r of data || []) if (r.email) existing.set(r.email.toLowerCase().trim(), r)
+      if (!data || data.length < 1000) break
+    }
+
+    for (const m of latestByEmail(valid)) {
+      const fail = (reason: string) => {
         skipped_error++
-        skipped_reasons.push({ row: i + 1, name: m.full_name, email: emailNorm, reason: error.message })
+        skipped_reasons.push({ row: m.row, name: m.full_name, email: m.email!, reason })
+      }
+      const snapshot = toSnapshot(m)
+      const current = existing.get(m.email!)
+
+      if (!current) {
+        const { error } = await sb.from('members').insert({
+          ...snapshot,
+          church_id:      CHURCH_ID,
+          email:          m.email,
+          sheet_snapshot: snapshot,
+          updated_at:     new Date().toISOString(),
+        })
+        if (error) fail(error.message)
+        else inserted++
         continue
       }
 
-      if (existingEmails.has(emailNorm)) {
-        updated++
-      } else {
-        inserted++
-        existingEmails.add(emailNorm) // e-mail repetido na planilha conta como novo uma vez só
+      const { changes, snapshotChanged, dataChanged, conflict } = mergeMember(current, snapshot)
+      if (!snapshotChanged) { unchanged++; continue }
+
+      // O valor substituído é registrado ANTES de gravar: sem registro, não sobrescreve
+      if (conflict) {
+        const { error } = await sb.from('audit_log').insert({
+          church_id:   CHURCH_ID,
+          user_id:     userId,
+          action:      'member_sync_conflict',
+          entity:      'members',
+          entity_id:   current.id,
+          description: `Planilha substituiu edição do app em ${current.full_name}: ${Object.keys(conflict.old_data).join(', ')}`,
+          ...conflict,
+        })
+        if (error) { fail('falha ao registrar conflito: ' + error.message); continue }
       }
+
+      const { error } = await sb
+        .from('members')
+        .update({
+          ...changes,
+          sheet_snapshot: snapshot,
+          ...(dataChanged ? { updated_at: new Date().toISOString() } : {}),
+        })
+        .eq('id', current.id)
+
+      if (error) { fail(error.message); continue }
+      if (dataChanged) updated++
+      else unchanged++
+      if (conflict) conflicts++
     }
 
     const { count } = await sb
@@ -160,14 +187,14 @@ export async function POST(request: Request) {
 
     // Registro da execução: é dele que a tela de Membros tira o "Último sync".
     // Se todas as gravações falharam, o sync não aconteceu de fato.
-    if (inserted + updated > 0 || skipped_error === 0) {
+    if (inserted + updated + unchanged > 0 || skipped_error === 0) {
       const { error: logError } = await sb.from('audit_log').insert({
         church_id: CHURCH_ID,
         user_id: userId,
         action: 'members_synced',
         entity: 'members',
-        description: `Sincronização de membros${userId ? '' : ' (automática)'}: ${inserted} novo(s), ${updated} atualizado(s), ${skipped} pulado(s)`,
-        new_data: { inserted, updated, skipped_no_email, skipped_error, total },
+        description: `Sincronização de membros${userId ? '' : ' (automática)'}: ${inserted} novo(s), ${updated} atualizado(s), ${unchanged} sem mudança, ${conflicts} conflito(s), ${skipped} pulado(s)`,
+        new_data: { inserted, updated, unchanged, conflicts, skipped_no_email, skipped_error, total },
       })
       if (logError) console.error('[members/sync] falha ao registrar execução:', logError.message)
     }
@@ -176,6 +203,8 @@ export async function POST(request: Request) {
       ok: true,
       inserted,
       updated,
+      unchanged,
+      conflicts,
       skipped,
       skipped_no_email,
       skipped_error,
