@@ -3,13 +3,13 @@ import { useEffect, useState, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useProfile } from '@/hooks/useProfile'
 import { parseNFe, NFeError, type NFeData, type NFeItem } from '@/lib/nfe-parser'
+import PageHeader from '@/components/ui/PageHeader'
+import Button from '@/components/ui/Button'
+import Card from '@/components/ui/Card'
+import Icon from '@/components/ui/Icon'
+import StatusBadge from '@/components/ui/StatusBadge'
 
 type Product = { id: string; name: string; barcode: string | null; unit: string | null }
-
-const L: React.CSSProperties = {
-  display: 'block', fontSize: '11px', fontWeight: '500',
-  color: 'var(--text-3)', marginBottom: '5px', textTransform: 'uppercase', letterSpacing: '0.05em'
-}
 
 export default function NfePage() {
   const { profile } = useProfile()
@@ -150,45 +150,33 @@ export default function NfePage() {
   const selected  = nfe?.items.filter(i => i.selectedProductId) || []
 
   return (
-    <div>
-      {/* Header */}
-      <div style={{ marginBottom: '24px' }}>
-        <h1 style={{ fontSize: '22px', fontWeight: '600', letterSpacing: '-0.02em' }}>Importar NF-e</h1>
-        <p style={{ fontSize: '13px', color: 'var(--text-3)', marginTop: '4px' }}>
-          Importe notas fiscais para lançar entradas automaticamente
-        </p>
-      </div>
+    <div className="ui-page ui-page-wide">
+      <PageHeader title="Importar NF-e" description="Importe notas fiscais para lançar entradas automaticamente" />
 
       {success && (
-        <div style={{ marginBottom: '16px', padding: '12px 16px', borderRadius: '8px', background: 'var(--ok-dim)', color: 'var(--ok)', fontSize: '13px', fontWeight: '500' }}>
-          ✓ {success}
-        </div>
+        <div className="ui-alert ui-alert-success" role="status"><Icon name="success" />{success}</div>
       )}
       {error && (
-        <div style={{ marginBottom: '16px', padding: '12px 16px', borderRadius: '8px', background: 'var(--empty-dim)', color: 'var(--empty)', fontSize: '13px' }}>
-          {error}
-        </div>
+        <div className="ui-alert ui-alert-danger" role="alert">{error}</div>
       )}
 
       {!nfe && (
         <div className="stack-mobile" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
           {/* Upload XML */}
-          <div style={{ background: 'var(--bg-card)', border: '2px dashed var(--border)', borderRadius: 'var(--radius)', padding: '32px', textAlign: 'center', cursor: 'pointer' }}
+          <Card style={{ border: '2px dashed var(--border)', padding: 'var(--space-6)', textAlign: 'center', cursor: 'pointer' }}
             onClick={() => fileRef.current?.click()}
             onDragOver={e => e.preventDefault()}
             onDrop={e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) readFile(f) }}>
-            <div style={{ fontSize: '40px', marginBottom: '12px' }}>📄</div>
+            <div style={{ marginBottom: 'var(--space-3)', color: 'var(--text-3)' }}><Icon name="file" size={32} /></div>
             <div style={{ fontSize: '14px', fontWeight: '600', color: 'var(--text-1)', marginBottom: '6px' }}>Upload do XML</div>
             <div style={{ fontSize: '12px', color: 'var(--text-3)', marginBottom: '16px' }}>Arraste ou clique para selecionar o arquivo .xml da NF-e</div>
-            <button style={{ padding: '8px 20px', borderRadius: 'var(--radius-sm)', background: 'var(--brand)', color: '#fff', border: 'none', cursor: 'pointer', fontSize: '13px', fontWeight: '500' }}>
-              Selecionar arquivo
-            </button>
+            <Button variant="primary" icon="upload">Selecionar arquivo</Button>
             <input ref={fileRef} type="file" accept=".xml" style={{ display: 'none' }} onChange={handleFile}/>
-          </div>
+          </Card>
 
           {/* Chave da nota */}
-          <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', padding: '32px' }}>
-            <div style={{ fontSize: '40px', marginBottom: '12px', textAlign: 'center' }}>🔑</div>
+          <Card style={{ padding: 'var(--space-6)' }}>
+            <div style={{ marginBottom: 'var(--space-3)', textAlign: 'center', color: 'var(--text-3)' }}><Icon name="key" size={32} /></div>
             <div style={{ fontSize: '14px', fontWeight: '600', color: 'var(--text-1)', marginBottom: '6px', textAlign: 'center' }}>Chave da NF-e</div>
             <div style={{ fontSize: '12px', color: 'var(--text-3)', marginBottom: '16px', textAlign: 'center' }}>Digite os 44 dígitos da chave de acesso</div>
             <input value={chave} onChange={e => setChave(e.target.value.replace(/\D/g, '').slice(0, 44))}
@@ -197,18 +185,17 @@ export default function NfePage() {
             <div style={{ fontSize: '11px', color: 'var(--text-3)', marginBottom: '12px', textAlign: 'center' }}>
               {chave.length}/44 dígitos
             </div>
-            <button onClick={fetchByChave} disabled={chave.length !== 44 || loadingChave}
-              style={{ width: '100%', padding: '8px', borderRadius: 'var(--radius-sm)', background: chave.length === 44 ? 'var(--brand)' : 'var(--bg-3)', color: chave.length === 44 ? '#fff' : 'var(--text-3)', border: 'none', cursor: chave.length === 44 ? 'pointer' : 'not-allowed', fontSize: '13px', fontWeight: '500' }}>
+            <Button variant="primary" icon="search" onClick={fetchByChave} disabled={chave.length !== 44 || loadingChave} style={{ width: '100%' }}>
               {loadingChave ? 'Consultando SEFAZ...' : 'Consultar NF-e'}
-            </button>
-          </div>
+            </Button>
+          </Card>
         </div>
       )}
 
       {nfe && (
         <div>
           {/* Info da NF-e */}
-          <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderLeft: '3px solid var(--brand)', borderRadius: 'var(--radius)', padding: '16px', marginBottom: '16px', display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
+          <Card className="ui-mb" style={{ borderLeft: '3px solid var(--brand)', display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 'var(--space-3)' }}>
             <div>
               <div style={{ fontSize: '14px', fontWeight: '600', color: 'var(--text-1)' }}>{nfe.supplier}</div>
               <div style={{ fontSize: '12px', color: 'var(--text-3)', marginTop: '3px' }}>
@@ -217,25 +204,16 @@ export default function NfePage() {
               </div>
             </div>
             <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
-              <span style={{ padding: '3px 10px', borderRadius: '99px', background: 'var(--ok-dim)', color: 'var(--ok)', fontSize: '11px', fontWeight: '600' }}>
-                {matched.length} casados
-              </span>
-              {unmatched.length > 0 && (
-                <span style={{ padding: '3px 10px', borderRadius: '99px', background: 'var(--low-dim)', color: 'var(--low)', fontSize: '11px', fontWeight: '600' }}>
-                  {unmatched.length} não casados
-                </span>
-              )}
-              <button onClick={() => { setNfe(null); if (fileRef.current) fileRef.current.value = '' }}
-                style={{ padding: '5px 12px', borderRadius: '6px', background: 'transparent', border: '1px solid var(--border)', color: 'var(--text-3)', cursor: 'pointer', fontSize: '12px' }}>
-                Cancelar
-              </button>
+              <StatusBadge tone="success">{matched.length} casados</StatusBadge>
+              {unmatched.length > 0 && <StatusBadge tone="warning">{unmatched.length} não casados</StatusBadge>}
+              <Button size="sm" icon="close" onClick={() => { setNfe(null); if (fileRef.current) fileRef.current.value = '' }}>Cancelar</Button>
             </div>
-          </div>
+          </Card>
 
           {/* Deposito */}
-          <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', padding: '16px', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
+          <Card className="ui-mb" style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-4)', flexWrap: 'wrap' }}>
             <div style={{ flex: 1, minWidth: '200px' }}>
-              <label style={L}>Depósito de destino *</label>
+              <label className="ui-label">Depósito de destino *</label>
               <select value={locationId} onChange={e => setLocationId(e.target.value)}>
                 <option value="">Selecione o depósito...</option>
                 {locations.map(l => <option key={l.id} value={l.id}>{l.name}</option>)}
@@ -244,25 +222,23 @@ export default function NfePage() {
             <div style={{ fontSize: '13px', color: 'var(--text-3)' }}>
               <strong style={{ color: 'var(--ok)' }}>{selected.length}</strong> item(s) serão importados
             </div>
-            <button onClick={handleImport} disabled={importing || !locationId || selected.length === 0}
-              style={{ padding: '10px 24px', borderRadius: 'var(--radius-sm)', background: selected.length > 0 && locationId ? 'var(--ok)' : 'var(--bg-3)', color: selected.length > 0 && locationId ? '#fff' : 'var(--text-3)', border: 'none', cursor: selected.length > 0 && locationId ? 'pointer' : 'not-allowed', fontSize: '13px', fontWeight: '600' }}>
-              {importing ? 'Importando...' : `✓ Importar ${selected.length} item(s)`}
-            </button>
-          </div>
+            <Button variant="primary" icon="success" onClick={handleImport} disabled={importing || !locationId || selected.length === 0}
+              style={selected.length > 0 && locationId ? { background: 'var(--ok)' } : undefined}>
+              {importing ? 'Importando...' : `Importar ${selected.length} item(s)`}
+            </Button>
+          </Card>
 
           {/* Tabela de itens */}
-          <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', overflow: 'hidden' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+          <Card className="ui-estoque">
+            <table className="ui-plain-table">
               <thead>
-                <tr style={{ borderBottom: '1px solid var(--border)', background: 'var(--bg-3)' }}>
-                  {['Produto na NF-e', 'EAN', 'Qtd', 'Valor unit.', 'Total', 'Produto no sistema', 'Status'].map(h => (
-                    <th key={h} style={{ padding: '10px 12px', textAlign: 'left', fontSize: '10px', fontWeight: '600', color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.05em', whiteSpace: 'nowrap' }}>{h}</th>
-                  ))}
+                <tr>
+                  {['Produto na NF-e', 'EAN', 'Qtd', 'Valor unit.', 'Total', 'Produto no sistema', 'Status'].map(h => <th key={h}>{h}</th>)}
                 </tr>
               </thead>
               <tbody>
                 {nfe.items.map((item, idx) => (
-                  <tr key={idx} style={{ borderBottom: '1px solid var(--border)', background: item.selectedProductId ? 'var(--ok-dim)' : 'var(--empty-dim)' }}>
+                  <tr key={idx} style={{ background: item.selectedProductId ? 'var(--ok-dim)' : 'var(--empty-dim)' }}>
                     <td style={{ padding: '10px 12px', fontSize: '12px', color: 'var(--text-1)', maxWidth: '180px' }}>
                       <div style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={item.xProd}>{item.xProd}</div>
                     </td>
@@ -286,21 +262,15 @@ export default function NfePage() {
                       </select>
                     </td>
                     <td style={{ padding: '10px 12px', textAlign: 'center' }}>
-                      {item.selectedProductId ? (
-                        <span style={{ fontSize: '11px', padding: '2px 8px', borderRadius: '99px', background: 'var(--ok-dim)', color: 'var(--ok)', fontWeight: '600' }}>
-                          {item.matched ? '✓ Auto' : '✓ Manual'}
-                        </span>
-                      ) : (
-                        <span style={{ fontSize: '11px', padding: '2px 8px', borderRadius: '99px', background: 'var(--low-dim)', color: 'var(--low)', fontWeight: '600' }}>
-                          Ignorado
-                        </span>
-                      )}
+                      {item.selectedProductId
+                        ? <StatusBadge tone="success">{item.matched ? 'Auto' : 'Manual'}</StatusBadge>
+                        : <StatusBadge tone="warning">Ignorado</StatusBadge>}
                     </td>
                   </tr>
                 ))}
               </tbody>
               <tfoot>
-                <tr style={{ borderTop: '2px solid var(--border)', background: 'var(--bg-3)' }}>
+                <tr>
                   <td colSpan={4} style={{ padding: '10px 12px', fontSize: '12px', fontWeight: '600', color: 'var(--text-2)' }}>
                     Total da nota ({nfe.items.length} itens)
                   </td>
@@ -311,7 +281,7 @@ export default function NfePage() {
                 </tr>
               </tfoot>
             </table>
-          </div>
+          </Card>
         </div>
       )}
     </div>

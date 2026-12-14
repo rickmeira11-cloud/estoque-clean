@@ -1,7 +1,7 @@
 // Conjunto único de ícones do sistema: lucide-react.
 // Telas importam daqui (não direto da biblioteca, nem emoji/SVG solto).
 import {
-  Plus, Pencil, Ban, RotateCcw, Search, Check, ChevronUp, ChevronDown, ChevronsUpDown, Warehouse, ShoppingCart, Trash2, X, Users, SlidersHorizontal, Pause, Play, Info, PartyPopper, UserPlus, Clock, Upload, LayoutGrid, List,
+  Plus, Pencil, Ban, RotateCcw, Search, Check, ChevronUp, ChevronDown, ChevronsUpDown, Warehouse, ArrowUp, ArrowDown, ArrowLeftRight, ArrowLeft, ScanLine, ChevronRight, FileText, KeyRound, ClipboardList, ShoppingCart, Trash2, X, Users, SlidersHorizontal, Pause, Play, Info, PartyPopper, UserPlus, Clock, Upload, LayoutGrid, List,
   type LucideIcon,
 } from 'lucide-react'
 
@@ -16,6 +16,15 @@ const ICONS = {
   sortDesc: ChevronDown,
   sortNone: ChevronsUpDown,
   deposit: Warehouse,
+  stockIn: ArrowUp,
+  stockOut: ArrowDown,
+  transfer: ArrowLeftRight,
+  back: ArrowLeft,
+  scan: ScanLine,
+  chevron: ChevronRight,
+  file: FileText,
+  key: KeyRound,
+  inventory: ClipboardList,
   cart: ShoppingCart,
   delete: Trash2,
   close: X,

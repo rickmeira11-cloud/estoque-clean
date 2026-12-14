@@ -5,12 +5,17 @@ import { createClient } from '@/lib/supabase/client'
 import BarcodeScanner from '@/components/BarcodeScanner'
 import { useProfile } from '@/hooks/useProfile'
 import type { Product } from '@/types'
+import PageHeader from '@/components/ui/PageHeader'
+import Button from '@/components/ui/Button'
+import Card from '@/components/ui/Card'
+import Icon from '@/components/ui/Icon'
+import SearchInput from '@/components/ui/SearchInput'
 
 type MovType = 'in' | 'out' | 'transfer'
 const CFG = {
-  in:         { label:'Entrada',    color:'var(--ok)',          dim:'var(--ok-dim)',    icon:'↑', desc:'Adicionar ao estoque' },
-  out:        { label:'Saída',      color:'var(--empty)',        dim:'var(--empty-dim)', icon:'↓', desc:'Retirar do estoque' },
-  transfer:   { label:'Transferir', color:'var(--brand-light)',  dim:'var(--brand-dim)', icon:'⇌', desc:'Mover entre depósitos' },
+  in:         { label:'Entrada',    color:'var(--ok)',          dim:'var(--ok-dim)',    icon:'stockIn' as const, desc:'Adicionar ao estoque' },
+  out:        { label:'Saída',      color:'var(--empty)',        dim:'var(--empty-dim)', icon:'stockOut' as const, desc:'Retirar do estoque' },
+  transfer:   { label:'Transferir', color:'var(--brand-light)',  dim:'var(--brand-dim)', icon:'transfer' as const, desc:'Mover entre depósitos' },
 }
 
 export default function MovimentacoesPage() {
@@ -188,7 +193,6 @@ export default function MovimentacoesPage() {
 
   const isTransfer = type === 'out' && !!destLocationId
 
-  const L = { display: 'block' as const, fontSize: '11px', color: 'var(--text-3)', marginBottom: '6px' }
 
 
   // Auto-preencher deposito de origem quando produto tem saldo em apenas 1 deposito
@@ -205,15 +209,12 @@ export default function MovimentacoesPage() {
 
 
   return (
-    <div style={{ maxWidth: '900px' }}>
-      <div style={{ marginBottom: '24px' }}>
-        <h1 style={{ fontSize: '22px', fontWeight: '600' }}>Movimentação</h1>
-        <p style={{ fontSize: '13px', color: 'var(--text-3)', marginTop: '4px' }}>Registre entradas, saídas e transferencias entre depositos</p>
-      </div>
+    <div className="ui-page">
+      <PageHeader title="Movimentação" description="Registre entradas, saídas e transferências entre depósitos" />
 
       {success && (
-        <div className="fade-up" style={{ marginBottom: '16px', padding: '12px 16px', borderRadius: '10px', background: 'var(--ok-dim)', border: '1px solid var(--ok-dim)', fontSize: '13px', color: 'var(--ok)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <span style={{ fontSize: '16px' }}>✓</span>
+        <div className="ui-alert ui-alert-success fade-up" role="status">
+          <Icon name="success" />
           {isTransfer ? 'Transferência registrada com sucesso!' : 'Movimentação registrada com sucesso!'}
         </div>
       )}
@@ -221,20 +222,11 @@ export default function MovimentacoesPage() {
       <div className='mov-grid' style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
 
         {/* Coluna esquerda — selecionar produto */}
-        <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', padding: '18px' }}>
-          <div style={{ fontSize: '13px', fontWeight: '500', color: 'var(--text-1)', marginBottom: '14px' }}>1. Selecionar produto</div>
-          <div style={{ display: 'flex', gap: '6px', marginBottom: '12px' }}>
-            <input
-              placeholder="Buscar produto..."
-              value={search}
-              onChange={e => { setSearch(e.target.value); setScanError('') }}
-              style={{ flex: 1, minWidth: 0 }}
-            />
-            <button onClick={() => { setScanError(''); setScanning(true) }} title="Escanear código" aria-label="Escanear código"
-              style={{ padding: '0 12px', height: '38px', flexShrink: 0, borderRadius: 'var(--radius-sm)', background: 'var(--bg-3)', border: '1px solid var(--border)', cursor: 'pointer', color: 'var(--text-2)', display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px' }}>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 9V5a2 2 0 012-2h4M3 15v4a2 2 0 002 2h4M21 9V5a2 2 0 00-2-2h-4M21 15v4a2 2 0 01-2 2h-4M7 12h10"/></svg>
-              Escanear código
-            </button>
+        <Card>
+          <h2 className="ui-section-title">1. Selecionar produto</h2>
+          <div className="ui-input-row ui-mb">
+            <SearchInput value={search} onChange={v => { setSearch(v); setScanError('') }} placeholder="Buscar produto..." />
+            <Button icon="scan" onClick={() => { setScanError(''); setScanning(true) }} title="Escanear código">Escanear código</Button>
           </div>
           {scanning && (
             <BarcodeScanner
@@ -243,7 +235,7 @@ export default function MovimentacoesPage() {
               onCancel={() => setScanning(false)}
             />
           )}
-          {scanError && <div style={{ marginBottom: '12px', padding: '8px 12px', borderRadius: '8px', background: 'var(--empty-dim)', color: 'var(--empty)', fontSize: '13px' }}>{scanError}</div>}
+          {scanError && <div className="ui-alert ui-alert-danger" role="alert">{scanError}</div>}
           <div style={{ maxHeight: '340px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '5px' }}>
             {filtered.length === 0 ? (
               <div style={{ fontSize: '13px', color: 'var(--text-3)', textAlign: 'center', padding: '20px 0' }}>Nenhum produto encontrado</div>
@@ -271,16 +263,14 @@ export default function MovimentacoesPage() {
               </div>
             ))}
           </div>
-        </div>
+        </Card>
 
         {/* Coluna direita — registrar movimentação */}
-        <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', padding: '18px' }}>
-          <div style={{ fontSize: '13px', fontWeight: '500', color: 'var(--text-1)', marginBottom: '14px' }}>2. Registrar movimentação</div>
+        <Card>
+          <h2 className="ui-section-title">2. Registrar movimentação</h2>
 
           {!selected ? (
-            <div style={{ fontSize: '13px', color: 'var(--text-3)', textAlign: 'center', padding: '40px 0' }}>
-              ← Selecione um produto
-            </div>
+            <div className="ui-empty">Selecione um produto</div>
           ) : (
             <>
               {/* Produto selecionado */}
@@ -311,7 +301,7 @@ export default function MovimentacoesPage() {
 
               {/* Tipo */}
               <div style={{ marginBottom: '16px' }}>
-                <label style={L}>Tipo de movimentação</label>
+                <label className="ui-label">Tipo de movimentação</label>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: '6px' }}>
                   {(Object.entries(CFG) as [MovType, typeof CFG.in][]).map(([k, v]) => (
                     <button key={k} onClick={() => { setType(k); setDestLocationId('') }} style={{
@@ -322,7 +312,7 @@ export default function MovimentacoesPage() {
                       fontSize: '12px', fontWeight: type === k ? '500' : '400',
                       transition: 'all 0.15s', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2px',
                     }}>
-                      <span style={{ fontSize: '16px' }}>{v.icon}</span>
+                      <Icon name={v.icon} />
                       <span>{v.label}</span>
                     </button>
                   ))}
@@ -331,7 +321,7 @@ export default function MovimentacoesPage() {
 
               {/* Quantidade */}
               <div style={{ marginBottom: '16px' }}>
-                <label style={L}>Quantidade</label>
+                <label className="ui-label">Quantidade</label>
                 <input
                   type="number" min="1" value={qty}
                   onChange={e => setQty(e.target.value)}
@@ -340,14 +330,14 @@ export default function MovimentacoesPage() {
                 />
                 {preview !== null && (
                   <div style={{ marginTop: '8px', fontSize: '12px', color: 'var(--text-3)', textAlign: 'center' }}>
-                    {type === 'transfer' ? <span style={{fontSize:'12px',color:'var(--brand-light)'}}>⇌ Não altera o estoque total</span> : <span>Estoque após: <strong style={{ color: preview! < 0 ? 'var(--empty)' : preview! <= selected.min_stock ? 'var(--low)' : 'var(--ok)', fontSize: '15px', fontFamily: 'var(--font-mono)' }}>{preview}</strong></span>}
+                    {type === 'transfer' ? <span style={{color:'var(--brand-light)'}}><Icon name="transfer" size={12} /> Não altera o estoque total</span> : <span>Estoque após: <strong style={{ color: preview! < 0 ? 'var(--empty)' : preview! <= selected.min_stock ? 'var(--low)' : 'var(--ok)', fontSize: '15px', fontFamily: 'var(--font-mono)' }}>{preview}</strong></span>}
                   </div>
                 )}
               </div>
 
               {/* Depósito origem */}
               <div style={{ marginBottom: '16px' }}>
-                <label style={L}>
+                <label className="ui-label">
                   {'Depósito *'}
                   {type !== 'transfer' && type !== 'out' && <span style={{ fontWeight: '400' }}> (opcional)</span>}
                 </label>
@@ -368,7 +358,7 @@ export default function MovimentacoesPage() {
               {/* Depósito destino — só para saída */}
               {(type === 'out' || type === 'transfer') && (
                 <div style={{ marginBottom: '16px' }}>
-                  <label style={L}>
+                  <label className="ui-label">
                     Depósito de destino{type === 'transfer' ? ' *' : ''}
                     {type !== 'transfer' && <span style={{ fontWeight: '400' }}> (opcional — para transferência)</span>}
                   </label>
@@ -380,7 +370,7 @@ export default function MovimentacoesPage() {
                   </select>
                   {destLocationId && (
                     <div style={{ marginTop: '6px', fontSize: '11px', color: 'var(--info)', display: 'flex', alignItems: 'center', gap: '5px' }}>
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                      <Icon name="info" size={12} />
                       Transferência: {locations.find(l=>l.id===locationId)?.name||'Origem'} → {locations.find(l=>l.id===destLocationId)?.name}
                     </div>
                   )}
@@ -390,13 +380,13 @@ export default function MovimentacoesPage() {
               {/* Mais opções — colapsável (aberta por padrão em entrada/saída, já que ministério/evento/preço raramente são preenchidos quando ficam escondidos) */}
               <details open={type !== 'transfer' || !!(ministryId || eventId || supplier || unitCost || note)} style={{ marginBottom: '16px' }}>
                 <summary style={{ fontSize: '13px', fontWeight: '500', color: 'var(--text-2)', cursor: 'pointer', userSelect: 'none', padding: '8px 10px', borderRadius: 'var(--radius-sm)', background: 'var(--bg-3)', border: '1px solid var(--border)', listStyle: 'none', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <span style={{ fontSize: '10px' }}>▶</span> Mais opções
+                  <span className="ui-chevron" style={{ display: 'flex' }}><Icon name="chevron" size={14} /></span> Mais opções
                 </summary>
                 <div style={{ marginTop: '12px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
                   {/* Ministério — apenas para saídas */}
                   {type === 'out' && ministries.length > 0 && (
                     <div>
-                      <label style={L}>Ministério <span style={{ fontWeight: '400' }}>(opcional)</span></label>
+                      <label className="ui-label">Ministério <span style={{ fontWeight: '400' }}>(opcional)</span></label>
                       <select value={ministryId} onChange={e => setMinistryId(e.target.value)}>
                         <option value="">Nenhum / Uso geral</option>
                         {ministries.map(m => <option key={m.id} value={m.id}>{m.name}</option>)}
@@ -407,7 +397,7 @@ export default function MovimentacoesPage() {
                   {/* Evento — apenas para saídas */}
                   {type === 'out' && events.length > 0 && (
                     <div>
-                      <label style={L}>Evento <span style={{ fontWeight:'400' }}>(opcional)</span></label>
+                      <label className="ui-label">Evento <span style={{ fontWeight:'400' }}>(opcional)</span></label>
                       <select value={eventId} onChange={e => setEventId(e.target.value)}>
                         <option value="">Nenhum / Uso geral</option>
                         {events.map(e => (
@@ -429,11 +419,11 @@ export default function MovimentacoesPage() {
                   {type === 'in' && (
                     <div className="form-2col" style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:'12px' }}>
                       <div>
-                        <label style={L}>Fornecedor <span style={{ fontWeight:'400' }}>(opcional)</span></label>
+                        <label className="ui-label">Fornecedor <span style={{ fontWeight:'400' }}>(opcional)</span></label>
                         <input value={supplier} onChange={e => setSupplier(e.target.value)} placeholder="Ex: Atacadão, Dona Maria..."/>
                       </div>
                       <div>
-                        <label style={L}>Valor unitário <span style={{ fontWeight:'400' }}>(opcional)</span></label>
+                        <label className="ui-label">Valor unitário <span style={{ fontWeight:'400' }}>(opcional)</span></label>
                         <input type="number" min="0" step="0.01" value={unitCost} onChange={e => setUnitCost(e.target.value)} placeholder="Ex: 4.50"/>
                       </div>
                     </div>
@@ -441,28 +431,23 @@ export default function MovimentacoesPage() {
 
                   {/* Observação */}
                   <div>
-                    <label style={L}>Observação <span style={{ fontWeight: '400' }}>(opcional)</span></label>
+                    <label className="ui-label">Observação <span style={{ fontWeight: '400' }}>(opcional)</span></label>
                     <input value={note} onChange={e => setNote(e.target.value)} placeholder="Ex: Doação recebida, consumido no evento..."/>
                   </div>
                 </div>
               </details>
 
               {error && (
-                <div style={{ marginBottom: '12px', padding: '8px 12px', borderRadius: '8px', background: 'var(--empty-dim)', fontSize: '13px', color: 'var(--empty)' }}>{error}</div>
+                <div className="ui-alert ui-alert-danger" role="alert">{error}</div>
               )}
 
-              <button onClick={handleSubmit} disabled={saving || !qty} style={{
-                width: '100%', padding: '11px',
-                background: saving || !qty ? 'var(--bg-3)' : isTransfer ? 'var(--info)' : CFG[type].color,
-                color: saving || !qty ? 'var(--text-3)' : '#fff',
-                border: 'none', borderRadius: 'var(--radius-sm)', fontSize: '14px', fontWeight: '600',
-                cursor: saving || !qty ? 'not-allowed' : 'pointer', transition: 'all 0.15s',
-              }}>
+              <Button variant="primary" onClick={handleSubmit} disabled={saving || !qty}
+                style={{ width: '100%', minHeight: '44px', ...(saving || !qty ? {} : { background: isTransfer ? 'var(--info)' : CFG[type].color }) }}>
                 {saving ? 'Registrando...' : type === 'transfer' ? `Transferir para ${locations.find(l=>l.id===destLocationId)?.name||'...'}` : isTransfer ? `Transferir para ${locations.find(l=>l.id===destLocationId)?.name}` : `Registrar ${CFG[type].label}`}
-              </button>
+              </Button>
             </>
           )}
-        </div>
+        </Card>
       </div>
     </div>
   )

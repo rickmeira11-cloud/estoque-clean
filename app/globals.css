@@ -315,3 +315,14 @@ select option { background: var(--bg-3); }
 .ui-estoque { padding: 0; overflow: hidden; }
 @media (min-width: 769px) { .ui-estoque { overflow-x: auto; } }
 .estoque-filters .ui-search { max-width: none; margin: 0; }
+.ui-input-row { display: flex; gap: var(--space-2); }
+.ui-input-row > .ui-search, .ui-input-row > input { flex: 1; min-width: 0; max-width: none; margin: 0; }
+.ui-input-row > .ui-btn { flex-shrink: 0; }
+.ui-block { width: 100%; }
+.ui-mb { margin-bottom: var(--space-4); }
+.ui-plain-table { width: 100%; border-collapse: collapse; }
+.ui-plain-table thead tr, .ui-plain-table tfoot tr { background: var(--bg-3); }
+.ui-plain-table tr { border-bottom: 1px solid var(--border); }
+.ui-plain-table th { padding: var(--space-3); text-align: left; font-size: var(--fs-caption); font-weight: var(--fw-bold); color: var(--text-3); text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap; }
+.ui-plain-table td { padding: var(--space-3); font-size: var(--fs-body); }
+details[open] > summary .ui-chevron { transform: rotate(90deg); }

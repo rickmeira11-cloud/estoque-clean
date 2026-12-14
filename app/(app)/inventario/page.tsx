@@ -1,7 +1,12 @@
 'use client'
 import BarcodeScanner from '@/components/BarcodeScanner'
 import { confirmDialog } from '@/components/ConfirmDialog'
-import DataTable, { RowButton, Badge } from '@/components/DataTable'
+import PageHeader from '@/components/ui/PageHeader'
+import Button from '@/components/ui/Button'
+import Card from '@/components/ui/Card'
+import Icon from '@/components/ui/Icon'
+import Table from '@/components/ui/Table'
+import StatusBadge from '@/components/ui/StatusBadge'
 import { useEffect, useState, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
@@ -25,11 +30,6 @@ type InventoryItem = {
   difference: number
   product: { name: string; category: string | null; unit: string | null }
   location: { name: string }
-}
-
-const L: React.CSSProperties = {
-  display: 'block', fontSize: '11px', fontWeight: '500',
-  color: 'var(--text-3)', marginBottom: '5px', textTransform: 'uppercase', letterSpacing: '0.05em'
 }
 
 export default function InventarioFisicoPage() {
@@ -228,89 +228,63 @@ export default function InventarioFisicoPage() {
   const totalDiffs = items.filter(i => i.counted_qty !== null && i.difference !== 0).length
   const totalCounted = items.filter(i => i.counted_qty !== null).length
 
-  if (loading) return <div style={{ padding: '40px', textAlign: 'center', color: 'var(--text-3)' }}>Carregando...</div>
+  if (loading) return <div className="ui-page"><PageHeader title="Inventário Físico" /><Card className="ui-empty">Carregando...</Card></div>
 
   return (
-    <div>
-      {/* Header */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '24px', flexWrap: 'wrap', gap: '12px' }}>
-        <div>
-          <h1 style={{ fontSize: '22px', fontWeight: '600', letterSpacing: '-0.02em' }}>Inventário Físico</h1>
-          <p style={{ fontSize: '13px', color: 'var(--text-3)', marginTop: '4px' }}>Contagem e reconciliação de estoque</p>
-        </div>
-        {isAdmin && !selected && (
-          <button onClick={() => setShowNew(true)} style={{ padding: '8px 18px', borderRadius: 'var(--radius-sm)', background: 'var(--brand)', color: '#fff', border: 'none', cursor: 'pointer', fontSize: '13px', fontWeight: '500' }}>
-            + Novo inventário
-          </button>
-        )}
-        {selected && (
-          <div style={{ display: 'flex', gap: '8px' }}>
-            <button onClick={() => { setSelected(null); setItems([]) }} style={{ padding: '8px 16px', borderRadius: 'var(--radius-sm)', background: 'transparent', color: 'var(--text-2)', border: '1px solid var(--border)', cursor: 'pointer', fontSize: '13px' }}>
-              ← Voltar
-            </button>
+    <div className="ui-page">
+      <PageHeader title="Inventário Físico" description="Contagem e reconciliação de estoque"
+        action={<div className="ui-head-actions">
+          {isAdmin && !selected && <Button variant="primary" icon="add" onClick={() => setShowNew(true)}>Novo inventário</Button>}
+          {selected && <>
+            <Button icon="back" onClick={() => { setSelected(null); setItems([]) }}>Voltar</Button>
             {selected.status === 'open' && (
-              <button onClick={() => setScanMode(s => !s)} style={{ padding:'8px 16px', borderRadius:'var(--radius-sm)', background:scanMode?'var(--brand)':'var(--bg-3)', color:scanMode?'#fff':'var(--text-2)', border:'1px solid var(--border)', cursor:'pointer', fontSize:'13px', display:'flex', alignItems:'center', gap:'6px' }}>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 9V5a2 2 0 012-2h4M3 15v4a2 2 0 002 2h4M21 9V5a2 2 0 00-2-2h-4M21 15v4a2 2 0 01-2 2h-4M7 12h10"/></svg>
-                {scanMode ? 'Fechar scanner' : 'Modo scanner'}
-              </button>
+              <Button variant={scanMode ? 'primary' : 'secondary'} icon="scan" aria-pressed={scanMode} onClick={() => setScanMode(s => !s)}>{scanMode ? 'Fechar scanner' : 'Modo scanner'}</Button>
             )}
-          {selected.status === 'open' && isAdmin && (
-              <button onClick={closeInventory} disabled={saving} style={{ padding: '8px 18px', borderRadius: 'var(--radius-sm)', background: 'var(--ok)', color: '#fff', border: 'none', cursor: 'pointer', fontSize: '13px', fontWeight: '500' }}>
-                {saving ? 'Fechando...' : 'Fechar inventário'}
-              </button>
+            {selected.status === 'open' && isAdmin && (
+              <Button variant="primary" icon="success" onClick={closeInventory} disabled={saving} style={{ background: 'var(--ok)' }}>{saving ? 'Fechando...' : 'Fechar inventário'}</Button>
             )}
-          </div>
-        )}
-      </div>
+          </>}
+        </div>} />
 
       {success && (
-        <div style={{ marginBottom: '16px', padding: '12px 16px', borderRadius: '8px', background: 'var(--ok-dim)', color: 'var(--ok)', fontSize: '13px', fontWeight: '500' }}>
-          ✓ Inventário fechado! Ajustes aplicados ao estoque.
-        </div>
+        <div className="ui-alert ui-alert-success" role="status"><Icon name="success" />Inventário fechado! Ajustes aplicados ao estoque.</div>
       )}
 
       {error && (
-        <div style={{ marginBottom: '16px', padding: '12px 16px', borderRadius: '8px', background: 'var(--empty-dim)', color: 'var(--empty)', fontSize: '13px' }}>
-          {error}
-        </div>
+        <div className="ui-alert ui-alert-danger" role="alert">{error}</div>
       )}
 
       {/* Formulario novo inventario */}
       {showNew && (
-        <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', padding: '20px', marginBottom: '20px' }}>
-          <h3 style={{ fontSize: '14px', fontWeight: '600', marginBottom: '16px' }}>Novo inventário físico</h3>
+        <Card className="ui-form ui-mb">
+          <h2 className="ui-section-title">Novo inventário físico</h2>
           <div className="form-2col" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' }}>
             <div>
-              <label style={L}>Nome *</label>
+              <label className="ui-label">Nome *</label>
               <input value={newName} onChange={e => setNewName(e.target.value)} placeholder="Ex: Inventário Maio 2026"/>
             </div>
             <div>
-              <label style={L}>Observações</label>
+              <label className="ui-label">Observações</label>
               <input value={newNotes} onChange={e => setNewNotes(e.target.value)} placeholder="Opcional"/>
             </div>
           </div>
-          <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
-            <button onClick={() => { setShowNew(false); setNewName(''); setNewNotes('') }} style={{ padding: '8px 16px', borderRadius: 'var(--radius-sm)', background: 'transparent', border: '1px solid var(--border)', color: 'var(--text-2)', cursor: 'pointer', fontSize: '13px' }}>
-              Cancelar
-            </button>
-            <button onClick={openInventory} disabled={saving} style={{ padding: '8px 18px', borderRadius: 'var(--radius-sm)', background: 'var(--brand)', color: '#fff', border: 'none', cursor: 'pointer', fontSize: '13px', fontWeight: '500' }}>
-              {saving ? 'Criando...' : 'Abrir inventário'}
-            </button>
+          <div className="ui-actions">
+            <Button onClick={() => { setShowNew(false); setNewName(''); setNewNotes('') }}>Cancelar</Button>
+            <Button variant="primary" onClick={openInventory} disabled={saving}>{saving ? 'Criando...' : 'Abrir inventário'}</Button>
           </div>
-        </div>
+        </Card>
       )}
 
       {/* Lista de inventarios */}
       {!selected && (
         <div>
           {inventories.length === 0 ? (
-            <div style={{ textAlign: 'center', padding: '60px', color: 'var(--text-3)' }}>
-              <div style={{ fontSize: '40px', marginBottom: '12px' }}>📋</div>
-              <div style={{ fontSize: '14px' }}>Nenhum inventário físico realizado ainda.</div>
-              {isAdmin && <div style={{ fontSize: '12px', marginTop: '6px' }}>Clique em "+ Novo inventário" para começar.</div>}
-            </div>
+            <Card className="ui-empty">
+              Nenhum inventário físico realizado ainda.
+              {isAdmin && <div style={{ marginTop: 'var(--space-2)' }}>Clique em "Novo inventário" para começar.</div>}
+            </Card>
           ) : (
-            <DataTable
+            <Table
               rows={inventories}
               rowKey={inv => inv.id}
               onRowClick={inv => selectInventory(inv)}
@@ -318,8 +292,8 @@ export default function InventarioFisicoPage() {
                 { header: 'Nome', kind: 'primary', sortValue: inv => inv.name, cell: inv => <>{inv.name}{inv.notes && <div style={{ fontSize: '11px', fontWeight: 400, color: 'var(--text-3)' }}>{inv.notes}</div>}</> },
                 { header: 'Aberto em', sortValue: inv => inv.opened_at, cell: inv => new Date(inv.opened_at).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) },
                 { header: 'Fechado em', cell: inv => inv.closed_at ? new Date(inv.closed_at).toLocaleDateString('pt-BR') : '—' },
-                { header: 'Status', align: 'center', cell: inv => <Badge tone={inv.status === 'open' ? 'brand' : 'muted'}>{inv.status === 'open' ? 'Em andamento' : 'Fechado'}</Badge> },
-                { header: 'Ações', kind: 'actions', cell: inv => <RowButton onClick={() => selectInventory(inv)}>Abrir</RowButton> },
+                { header: 'Status', align: 'center', cell: inv => <StatusBadge tone={inv.status === 'open' ? 'info' : 'neutral'}>{inv.status === 'open' ? 'Em andamento' : 'Fechado'}</StatusBadge> },
+                { header: 'Ações', kind: 'actions', cell: inv => <Button size="sm" onClick={() => selectInventory(inv)}>Abrir</Button> },
               ]}
             />
           )}
@@ -330,7 +304,7 @@ export default function InventarioFisicoPage() {
       {selected && (
         <div>
           {/* Info + progresso */}
-          <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', padding: '16px', marginBottom: '16px' }}>
+          <Card className="ui-mb">
             <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
               <div>
                 <div style={{ fontSize: '16px', fontWeight: '600', color: 'var(--text-1)' }}>{selected.name}</div>
@@ -349,39 +323,35 @@ export default function InventarioFisicoPage() {
             <div style={{ marginTop: '12px', height: '4px', borderRadius: '99px', background: 'var(--bg-3)', overflow: 'hidden' }}>
               <div style={{ height: '100%', borderRadius: '99px', background: 'var(--brand)', width: `${items.length > 0 ? (totalCounted / items.length) * 100 : 0}%`, transition: 'width 0.3s' }}/>
             </div>
-          </div>
+          </Card>
 
           {/* Painel modo scanner */}
           {scanMode && selected.status === 'open' && (
-            <div style={{ background:'var(--bg-card)', border:'1px solid var(--brand)', borderRadius:'var(--radius)', padding:'16px', marginBottom:'16px' }}>
+            <Card className="ui-mb" style={{ borderColor: 'var(--brand)' }}>
               <div style={{ fontSize:'13px', fontWeight:'600', color:'var(--text-1)', marginBottom:'12px', display:'flex', alignItems:'center', gap:'8px' }}>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--brand-light)" strokeWidth="2"><path d="M3 9V5a2 2 0 012-2h4M3 15v4a2 2 0 002 2h4M21 9V5a2 2 0 00-2-2h-4M21 15v4a2 2 0 01-2 2h-4M7 12h10"/></svg>
+                <Icon name="scan" size={14} />
                 Modo scanner — escaneie ou digite o código
               </div>
               <div style={{ display:'flex', gap:'8px', flexWrap:'wrap', alignItems:'flex-end' }}>
                 <div style={{ flex:'1', minWidth:'160px' }}>
-                  <label style={L}>Código de barras</label>
+                  <label className="ui-label">Código de barras</label>
                   <div style={{ display:'flex', gap:'6px' }}>
                     <input ref={barcodeInputRef} value={scanBarcode} onChange={e => setScanBarcode(e.target.value)}
                       onKeyDown={e => e.key === 'Enter' && submitScanCount()}
                       placeholder="Ex: 7891000100103" style={{ flex:1 }}/>
-                    <button onClick={() => { setScanError2(''); setScanning2(true) }} title="Ler com a câmera" aria-label="Ler com a câmera" style={{ padding:'0 12px', height:'38px', borderRadius:'var(--radius-sm)', background:'var(--bg-3)', border:'1px solid var(--border)', cursor:'pointer', color:'var(--text-2)' }}>
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 9V5a2 2 0 012-2h4M3 15v4a2 2 0 002 2h4M21 9V5a2 2 0 00-2-2h-4M21 15v4a2 2 0 01-2 2h-4M7 12h10"/></svg>
-                    </button>
+                    <Button icon="scan" onClick={() => { setScanError2(''); setScanning2(true) }} title="Ler com a câmera" aria-label="Ler com a câmera" />
                   </div>
                 </div>
                 <div style={{ width:'100px' }}>
-                  <label style={L}>Quantidade</label>
+                  <label className="ui-label">Quantidade</label>
                   <input type="number" min="0" value={scanQty} onChange={e => setScanQty(e.target.value)}
                     onKeyDown={e => e.key === 'Enter' && submitScanCount()}/>
                 </div>
-                <button onClick={submitScanCount} style={{ padding:'8px 18px', height:'38px', borderRadius:'var(--radius-sm)', background:'var(--brand)', color:'#fff', border:'none', cursor:'pointer', fontSize:'13px', fontWeight:'500', flexShrink:0 }}>
-                  Registrar
-                </button>
+                <Button variant="primary" onClick={submitScanCount}>Registrar</Button>
               </div>
-              {scanMsg && <div style={{ marginTop:'10px', padding:'8px 12px', borderRadius:'8px', background:'var(--ok-dim)', color:'var(--ok)', fontSize:'13px' }}>{scanMsg}</div>}
-              {scanError2 && <div style={{ marginTop:'10px', padding:'8px 12px', borderRadius:'8px', background:'var(--empty-dim)', color:'var(--empty)', fontSize:'13px' }}>{scanError2}</div>}
-            </div>
+              {scanMsg && <div className="ui-alert ui-alert-success" role="status" style={{ margin:'var(--space-3) 0 0' }}>{scanMsg}</div>}
+              {scanError2 && <div className="ui-alert ui-alert-danger" role="alert" style={{ margin:'var(--space-3) 0 0' }}>{scanError2}</div>}
+            </Card>
           )}
 
           {/* Modal camera scanner inventario */}
@@ -394,18 +364,16 @@ export default function InventarioFisicoPage() {
           )}
 
           {/* Tabela de contagem */}
-          <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', overflow: 'hidden' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+          <Card className="ui-estoque">
+            <table className="ui-plain-table">
               <thead>
-                <tr style={{ borderBottom: '1px solid var(--border)', background: 'var(--bg-3)' }}>
-                  {['Produto', 'Categoria', 'Depósito', 'Esperado', 'Contado', 'Diferença'].map(h => (
-                    <th key={h} style={{ padding: '10px 14px', textAlign: 'left', fontSize: '10px', fontWeight: '600', color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{h}</th>
-                  ))}
+                <tr>
+                  {['Produto', 'Categoria', 'Depósito', 'Esperado', 'Contado', 'Diferença'].map(h => <th key={h}>{h}</th>)}
                 </tr>
               </thead>
               <tbody>
                 {filteredItems.map(item => (
-                  <tr key={item.id} style={{ borderBottom: '1px solid var(--border)', background: item.counted_qty !== null && item.difference !== 0 ? 'var(--empty-dim)' : 'transparent' }}>
+                  <tr key={item.id} style={{ background: item.counted_qty !== null && item.difference !== 0 ? 'var(--empty-dim)' : 'transparent' }}>
                     <td style={{ padding: '10px 14px', fontSize: '13px', fontWeight: '500', color: 'var(--text-1)' }}>{item.product.name}</td>
                     <td style={{ padding: '10px 14px', fontSize: '12px', color: 'var(--text-3)' }}>{item.product.category || '—'}</td>
                     <td style={{ padding: '10px 14px', fontSize: '12px', color: 'var(--text-2)' }}>{item.location.name}</td>
@@ -427,7 +395,7 @@ export default function InventarioFisicoPage() {
                     </td>
                     <td style={{ padding: '10px 14px', fontSize: '14px', fontWeight: '700', fontFamily: 'var(--font-mono)',
                       color: item.counted_qty === null ? 'var(--text-3)' : item.difference === 0 ? 'var(--ok)' : item.difference > 0 ? 'var(--ok)' : 'var(--empty)' }}>
-                      {item.counted_qty === null ? '—' : item.difference === 0 ? '✓' : `${item.difference > 0 ? '+' : ''}${item.difference}`}
+                      {item.counted_qty === null ? '—' : item.difference === 0 ? <Icon name="success" /> : `${item.difference > 0 ? '+' : ''}${item.difference}`}
                     </td>
                   </tr>
                 ))}
@@ -438,7 +406,7 @@ export default function InventarioFisicoPage() {
                 Nenhum item encontrado.
               </div>
             )}
-          </div>
+          </Card>
         </div>
       )}
     </div>
