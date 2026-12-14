@@ -48,6 +48,12 @@ export default function UsuariosPage() {
     if (data) setPendentes(data)
   }
 
+  async function updateProfile(userId, values) {
+    const { data, error } = await createClient().from('profiles').update(values).eq('id', userId).select('id')
+    if (error) return error.message
+    return data?.length ? null : 'sem permissão sobre este usuário'
+  }
+
   async function handleApprove(userId) {
     if (!approveForm.church_id) return
     const sb = createClient()
@@ -58,12 +64,8 @@ export default function UsuariosPage() {
       is_active: true,
     }, { onConflict: 'user_id,church_id' })
     if (linkErr) { setError('Sem permissão para vincular a esta igreja: ' + linkErr.message); return }
-    const { error: profErr } = await sb.from('profiles').update({
-      church_id: approveForm.church_id,
-      role: approveForm.role,
-      is_active: true,
-    }).eq('id', userId)
-    if (profErr) { setError(profErr.message); return }
+    const profErr = await updateProfile(userId, { church_id: approveForm.church_id, role: approveForm.role, is_active: true })
+    if (profErr) { setError('Não foi possível aprovar: ' + profErr); return }
     setError(null)
     setApprovingId(null)
     setApproveForm({ church_id: '', role: 'operator' })
@@ -122,7 +124,8 @@ export default function UsuariosPage() {
     setSaving(true); setError(null)
     const sb = createClient()
     if (editId) {
-      await sb.from('profiles').update({ name: form.name.trim(), role: form.role }).eq('id', editId)
+      const profErr = await updateProfile(editId, { name: form.name.trim(), role: form.role })
+      if (profErr) { setError('Não foi possível salvar: ' + profErr); setSaving(false); return }
       const atuais = await loadUserChurches(editId)
       const upResults = await Promise.all(userChurches.map(uc =>
         sb.from('user_churches').upsert({ user_id: editId, church_id: uc.church_id, role: uc.role, is_active: uc.is_active !== false }, { onConflict: 'user_id,church_id' })
@@ -158,7 +161,10 @@ export default function UsuariosPage() {
 
   async function toggleActive(u) {
     if (u.is_active && !(await confirmDialog({ title: 'Desativar usuário', message: `Desativar o acesso de "${u.name}"?`, confirmLabel: 'Desativar' }))) return
-    await createClient().from('profiles').update({ is_active: !u.is_active }).eq('id', u.id); await loadAll()
+    setError(null)
+    const falha = await updateProfile(u.id, { is_active: !u.is_active })
+    if (falha) setError('Não foi possível alterar o status: ' + falha)
+    await loadAll()
   }
 
   function addChurch() {
@@ -179,6 +185,9 @@ export default function UsuariosPage() {
       return { ...uc, [field]: value }
     }))
   }
+
+  // só super_admin pode atribuir o papel super_admin (o banco também recusa)
+  const roleOptions = Object.entries(ROLES).filter(([k]) => profile?.role === 'super_admin' || k !== 'super_admin')
 
   if (!isAdmin) return <div className="ui-page"><PageHeader title="Usuários" description="Sem permissão." /></div>
 
@@ -233,7 +242,7 @@ export default function UsuariosPage() {
                     <div style={{ minWidth: '130px' }}>
                       <label style={{ display: 'block', fontSize: '11px', color: 'var(--text-3)', marginBottom: '4px' }}>Papel</label>
                       <select value={approveForm.role} onChange={e => setApproveForm(f => ({ ...f, role: e.target.value }))}>
-                        {Object.entries(ROLES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                        {roleOptions.map(([k, v]) => <option key={k} value={k}>{v}</option>)}
                       </select>
                     </div>
                     <div style={{ display: 'flex', gap: '6px' }}>
@@ -271,7 +280,7 @@ export default function UsuariosPage() {
           <div style={{ display:'flex', flexDirection:'column', gap:'14px' }}>
             <div><label className="ui-label">Nome *</label><input ref={firstRef} value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} placeholder="Nome completo" /></div>
             {!editId && <div><label className="ui-label">E-mail *</label><input type="email" value={form.email} onChange={e => setForm(f => ({ ...f, email: e.target.value }))} placeholder="email@poiema.com" /></div>}
-            <div><label className="ui-label">Papel padrao</label><select value={form.role} onChange={e => setForm(f => ({ ...f, role: e.target.value }))}>{Object.entries(ROLES).map(([k,v]) => <option key={k} value={k}>{v}</option>)}</select></div>
+            <div><label className="ui-label">Papel padrao</label><select value={form.role} onChange={e => setForm(f => ({ ...f, role: e.target.value }))}>{roleOptions.map(([k,v]) => <option key={k} value={k}>{v}</option>)}</select></div>
             <div>
               <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'8px' }}>
                 <label style={{ fontSize:'12px', fontWeight:'500', color:'var(--text-2)' }}>Igrejas vinculadas</label>
@@ -281,7 +290,7 @@ export default function UsuariosPage() {
                 {userChurches.map((uc, idx) => (
                   <div className="church-link-row" key={idx} style={{ display:'grid', gridTemplateColumns:'1fr 150px auto', gap:'8px', alignItems:'center', padding:'10px 12px', borderRadius:'8px', background:'var(--bg-3)', border:'1px solid var(--border)' }}>
                     <select value={uc.church_id} onChange={e => updateChurch(idx, 'church_id', e.target.value)}>{churches.map(c => <option key={c.id} value={c.id} disabled={userChurches.some((u,i) => i !== idx && u.church_id === c.id)}>{c.name}{c.city ? ' - ' + c.city : ''}</option>)}</select>
-                    <select value={uc.role} onChange={e => updateChurch(idx, 'role', e.target.value)}>{Object.entries(ROLES).map(([k,v]) => <option key={k} value={k}>{v}</option>)}</select>
+                    <select value={uc.role} onChange={e => updateChurch(idx, 'role', e.target.value)}>{roleOptions.map(([k,v]) => <option key={k} value={k}>{v}</option>)}</select>
                     <Button size="sm" variant="danger" icon="close" aria-label="Remover igreja" onClick={() => removeChurch(idx)} />
                   </div>
                 ))}
