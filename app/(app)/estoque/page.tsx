@@ -11,7 +11,7 @@ import Icon from '@/components/ui/Icon'
 import SearchInput from '@/components/ui/SearchInput'
 import StatusBadge from '@/components/ui/StatusBadge'
 const S={ok:{label:'OK',tone:'success',color:'var(--ok)'},low:{label:'Baixo',tone:'warning',color:'var(--low)'},empty:{label:'Zerado',tone:'danger',color:'var(--empty)'}} as const
-const getStatus=(p:Product)=>p.quantity===0?'empty':p.quantity<=p.min_stock?'low':'ok'
+const getStatus=(qty:number,min:number)=>qty===0?'empty':qty<=min?'low':'ok'
 const blank={name:'',category:'',type:'non_perishable',container:'',unit:'un',min_stock:'1',last_purchase_value:'',expiration_date:'',notes:'',barcode:''}
 function formsDiffer(a:typeof blank,b:typeof blank){return (Object.keys(a) as (keyof typeof blank)[]).some(k=>a[k]!==b[k])}
 export default function EstoquePage() {
@@ -172,7 +172,9 @@ export default function EstoquePage() {
     setShowModal(false);setSaving(false);load()
   }
   async function deactivate(id:string){if(!(await confirmDialog({title:'Desativar item',message:'Desativar este item do estoque?',confirmLabel:'Desativar'})))return;await createClient().from('products').update({is_active:false}).eq('id',id);load()}
-  const filtered=products.filter(p=>{const s=getStatus(p);const ms=!search||p.name.toLowerCase().includes(search.toLowerCase())||(p.category||'').toLowerCase().includes(search.toLowerCase());return ms&&(filterStatus==='all'||s===filterStatus)&&(filterCat==='all'||p.category===filterCat)&&(filterLoc==='all'||productsByLoc[filterLoc]?.has(p.id))}).sort((a,b)=>{
+  // Quantidade exibida e base do status: a do depósito selecionado, ou o total
+  const qtyOf=(p:Product):number=>filterLoc==='all'?p.quantity:(locBalance[p.id+'|'+filterLoc]||0)
+  const filtered=products.filter(p=>{const s=getStatus(qtyOf(p),p.min_stock);const ms=!search||p.name.toLowerCase().includes(search.toLowerCase())||(p.category||'').toLowerCase().includes(search.toLowerCase());return ms&&(filterStatus==='all'||s===filterStatus)&&(filterCat==='all'||p.category===filterCat)&&(filterLoc==='all'||productsByLoc[filterLoc]?.has(p.id))}).sort((a,b)=>{
   const dir=sortDir==='asc'?1:-1
   if(sortCol==='name') return a.name.localeCompare(b.name)*dir
   if(sortCol==='category') return ((a.category||'').localeCompare(b.category||''))*dir
@@ -213,7 +215,7 @@ export default function EstoquePage() {
 ))}</tr></thead>
             <tbody>
               {filtered.length===0?(<tr><td colSpan={7} style={{padding:'40px',textAlign:'center',color:'var(--text-3)',fontSize:'13px'}}>Nenhum produto encontrado</td></tr>):filtered.map(p=>{
-                const locId=filterLoc!=='all'?filterLoc:null;const displayQty=locId?(locBalance[p.id+'|'+locId]||0):p.quantity;const sKey=displayQty===0?'empty':displayQty<=p.min_stock?'low':'ok';const {label,tone}=S[sKey]
+                const locId=filterLoc!=='all'?filterLoc:null;const displayQty=qtyOf(p);const sKey=getStatus(displayQty,p.min_stock);const {label,tone}=S[sKey]
                 return (<tr key={p.id} style={{borderBottom:'1px solid var(--border)'}} onMouseEnter={e=>(e.currentTarget.style.background='var(--bg-3)')} onMouseLeave={e=>(e.currentTarget.style.background='transparent')}>
                   <td style={{padding:'12px 14px'}}><div style={{fontSize:'13px',fontWeight:'500'}}>{p.name}</div>{p.notes&&<div style={{fontSize:'11px',color:'var(--text-3)',marginTop:'2px'}}>{p.notes}</div>}</td>
                   <td style={{padding:'12px 14px',fontSize:'12px',color:'var(--text-2)'}}>{p.category||'—'}</td>
@@ -230,9 +232,8 @@ export default function EstoquePage() {
           {/* Cards mobile */}
           <div className="estoque-cards">
             {filtered.length===0?(<div style={{padding:'40px',textAlign:'center',color:'var(--text-3)',fontSize:'13px'}}>Nenhum produto encontrado</div>):filtered.map(p=>{
-              const locId=filterLoc!=='all'?filterLoc:null
-              const displayQty=locId?(locBalance[p.id+'|'+locId]||0):p.quantity
-              const sKey=displayQty===0?'empty':displayQty<=p.min_stock?'low':'ok'
+              const displayQty=qtyOf(p)
+              const sKey=getStatus(displayQty,p.min_stock)
               const {label,tone,color}=S[sKey]
               const locs=Object.entries(locBalance).filter(([k,v])=>k.startsWith(p.id+'|')&&v>0)
               return (
