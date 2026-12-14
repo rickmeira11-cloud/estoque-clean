@@ -8,6 +8,7 @@ import Link from 'next/link'
 import dynamic from 'next/dynamic'
 const DashboardLineChart = dynamic(() => import('@/components/charts/DashboardLineChart'), { ssr: false })
 const DashboardPieChart  = dynamic(() => import('@/components/charts/DashboardPieChart'),  { ssr: false })
+import ChurchOverview from '@/components/dashboard/ChurchOverview'
 import type { Product } from '@/types'
 
 // ── tipos ───────────────────────────────────────────────────────
@@ -95,7 +96,8 @@ const gridPanels: React.CSSProperties = { display: 'grid', gridTemplateColumns: 
 
 // ── página ──────────────────────────────────────────────────────
 export default function DashboardPage() {
-  const { profile } = useProfile()
+  const { profile, isAdmin } = useProfile()
+  const [stockOpen, setStockOpen] = useState<boolean | null>(null)
   const theme = useSyncTheme()
   const COLORS = useMemo(() => {
     if (typeof document === 'undefined') return COLOR_VARS.map(() => '')
@@ -108,7 +110,6 @@ export default function DashboardPage() {
   const [patItems,  setPatItems]  = useState<any[]>([])
   const [emprestimos, setEmprestimos] = useState<any[]>([])
   const [manutAvisos, setManutAvisos] = useState<any[]>([])
-  const [eventos,   setEventos]   = useState<any[]>([])
   const [loading,   setLoading]   = useState(true)
   const [period,    setPeriod]    = useState<'7d' | '30d' | '90d'>('90d')
 
@@ -121,9 +122,6 @@ export default function DashboardPage() {
     setLoading(true)
     const sb = createClient()
     const since = getCutoff('90d').toISOString()
-    const hojeStr = new Date().toISOString().split('T')[0]
-    const in7 = new Date(); in7.setDate(in7.getDate() + 7)
-    const in7Str = in7.toISOString().split('T')[0]
 
     // Queries paralelas — sem waterfall (nenhum canal realtime novo)
     const [
@@ -133,7 +131,6 @@ export default function DashboardPage() {
       { data: pats },
       { data: emps },
       { data: manuts },
-      { data: evs },
     ] = await Promise.all([
       sb.from('products')
         .select('id,name,quantity,min_stock,category,unit,expiration_date,is_active')
@@ -161,13 +158,6 @@ export default function DashboardPage() {
         .select('patrimonio_id,date,next_maintenance_date,patrimonio:patrimonio(name,is_active)')
         .eq('church_id', profile!.church_id)
         .order('date', { ascending: false }),
-      sb.from('events')
-        .select('id,name,event_date')
-        .eq('church_id', profile!.church_id)
-        .eq('is_active', true)
-        .gte('event_date', hojeStr)
-        .lte('event_date', in7Str)
-        .order('event_date', { ascending: true }),
     ])
 
     if (prods) setProducts(prods as Product[])
@@ -191,7 +181,6 @@ export default function DashboardPage() {
     }
     setManutAvisos(Array.from(recentePorBem.values()).filter((m: any) => m.next_maintenance_date && m.patrimonio?.is_active))
 
-    setEventos(evs || [])
     setLoading(false)
   }
 
@@ -320,15 +309,8 @@ export default function DashboardPage() {
 
   const hora = new Date().getHours()
   const firstName = profile?.name?.split(' ')[0] || ''
-  const NOMES_DIA = ['dom','seg','ter','qua','qui','sex','sáb']
-
-  if (loading) return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-      {[...Array(3)].map((_, i) => (
-        <div key={i} className="skeleton" style={{ height: '120px', borderRadius: '12px' }} />
-      ))}
-    </div>
-  )
+  // Admin começa com a seção recolhida; quem só opera estoque já a vê aberta
+  const showStock = stockOpen ?? !isAdmin
 
   return (
     <div>
@@ -342,14 +324,43 @@ export default function DashboardPage() {
             {profile?.church?.name} · {new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}
           </p>
         </div>
-        <div style={{ display: 'flex', gap: '6px' }} className="dashboard-period">
-          <PeriodBtn label="7 dias"  active={period === '7d'}  onClick={() => setPeriod('7d')}/>
-          <PeriodBtn label="30 dias" active={period === '30d'} onClick={() => setPeriod('30d')}/>
-          <PeriodBtn label="3 meses" active={period === '90d'} onClick={() => setPeriod('90d')}/>
-        </div>
       </div>
 
-      {/* ═══════════ FAIXA 1 — ESTOQUE ═══════════ */}
+      {profile?.church_id && <ChurchOverview churchId={profile.church_id} isAdmin={isAdmin}/>}
+
+      {/* ═══════════ SEÇÃO SECUNDÁRIA — ESTOQUE E PATRIMÔNIO ═══════════ */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', margin: '28px 0 12px' }}>
+        <span style={{ fontSize: '11px', fontWeight: '600', color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>Estoque e patrimônio</span>
+        <span style={{ flex: 1, height: '1px', background: 'var(--border)' }}/>
+        <button onClick={() => setStockOpen(!showStock)} aria-expanded={showStock} style={{ padding: '5px 12px', borderRadius: '99px', fontSize: '12px', cursor: 'pointer', background: 'transparent', color: 'var(--text-2)', border: '1px solid var(--border)' }}>
+          {showStock ? 'Ocultar detalhes ▴' : 'Ver detalhes ▾'}
+        </button>
+      </div>
+
+      {loading ? <div className="skeleton" style={{ height: '64px', borderRadius: '12px' }}/> : !showStock ? (
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+          {[
+            { href: '/estoque',    label: 'Itens em estoque',     value: stats.total },
+            { href: '/estoque',    label: 'Estoque baixo',        value: stats.low, warn: stats.low > 0 },
+            { href: '/estoque',    label: 'Zerados',              value: stats.empty, warn: stats.empty > 0 },
+            { href: '/patrimonio', label: 'Valor do patrimônio',  value: fmtBRL(patValor) },
+            { href: '/patrimonio', label: 'Devoluções pendentes', value: emprestimos.length, warn: empVencidos.length > 0 },
+            { href: '/patrimonio', label: 'Manutenções',          value: manutStats.vencidas + manutStats.proximas, warn: manutStats.vencidas > 0 },
+            { href: '/relatorios', label: 'Bens a regularizar',   value: pendencias.total },
+          ].map(k => (
+            <Link key={k.label} href={k.href} style={{ textDecoration: 'none', padding: '8px 12px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)', fontSize: '12px', color: 'var(--text-3)' }}>
+              {k.label}: <b style={{ color: k.warn ? 'var(--low)' : 'var(--text-2)', fontFamily: 'var(--font-mono)' }}>{k.value}</b>
+            </Link>
+          ))}
+        </div>
+      ) : (
+      <>
+      <div style={{ display: 'flex', gap: '6px', marginBottom: '14px' }} className="dashboard-period">
+        <PeriodBtn label="7 dias"  active={period === '7d'}  onClick={() => setPeriod('7d')}/>
+        <PeriodBtn label="30 dias" active={period === '30d'} onClick={() => setPeriod('30d')}/>
+        <PeriodBtn label="3 meses" active={period === '90d'} onClick={() => setPeriod('90d')}/>
+      </div>
+
       {/* KPIs */}
       <div style={{ ...gridKpis, marginBottom: '14px' }}>
         <Card label="Total de itens"  value={stats.total}   color="var(--border-md)"  icon="📦" href="/estoque" sub={`${stats.ok} em estoque`}/>
@@ -508,38 +519,6 @@ export default function DashboardPage() {
         )}
       </div>
 
-      {/* ═══════════ FAIXA 2 — PATRIMÔNIO & EVENTOS ═══════════ */}
-      <div style={{ fontSize: '11px', fontWeight: '600', color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '14px', display: 'flex', alignItems: 'center', gap: '10px' }}>
-        Patrimônio &amp; Eventos
-        <span style={{ flex: 1, height: '1px', background: 'var(--border)' }}/>
-      </div>
-
-      {/* Próximos eventos — no topo, largo e convidativo */}
-      <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderLeft: '3px solid var(--brand)', borderRadius: 'var(--radius)', padding: '20px', marginBottom: '14px' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: eventos.length > 0 ? '14px' : '0' }}>
-          <span style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-1)', display: 'flex', alignItems: 'center', gap: '8px' }}>📅 Próximos eventos <span style={{ fontSize: '11px', color: 'var(--text-3)', fontWeight: '400' }}>· 7 dias</span></span>
-          <a href="https://calendariopoiema.vercel.app/" target="_blank" rel="noopener noreferrer" style={{ fontSize: '12px', color: 'var(--brand-light)', textDecoration: 'none', fontWeight: '500' }}>Ver agenda →</a>
-        </div>
-        {eventos.length === 0 ? (
-          <div style={{ fontSize: '13px', color: 'var(--text-3)', padding: '4px 0' }}>Nenhum evento nos próximos 7 dias. <a href="https://calendariopoiema.vercel.app/" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--brand-light)', textDecoration: 'none' }}>Agendar um evento →</a></div>
-        ) : (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: '10px' }}>
-            {eventos.map(ev => {
-              const d = new Date(ev.event_date + 'T12:00:00')
-              return (
-                <div key={ev.id} style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '10px 12px', borderRadius: 'var(--radius-sm)', background: 'var(--bg-3)', border: '1px solid var(--border)' }}>
-                  <div style={{ textAlign: 'center', flexShrink: 0, minWidth: '38px' }}>
-                    <div style={{ fontSize: '18px', fontWeight: '700', color: 'var(--brand-light)', fontFamily: 'var(--font-mono)', lineHeight: 1 }}>{d.getDate()}</div>
-                    <div style={{ fontSize: '10px', color: 'var(--text-3)', textTransform: 'uppercase' }}>{NOMES_DIA[d.getDay()]}</div>
-                  </div>
-                  <div style={{ fontSize: '13px', fontWeight: '500', color: 'var(--text-1)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{ev.name}</div>
-                </div>
-              )
-            })}
-          </div>
-        )}
-      </div>
-
       {/* KPIs de patrimônio */}
       <div style={{ ...gridKpis, marginBottom: '8px' }}>
         {/* Valor do patrimônio — informativo, neutro */}
@@ -575,6 +554,8 @@ export default function DashboardPage() {
           sub={`${pendencias.semNF} s/ NF · ${pendencias.semValor} s/ valor · ${pendencias.semLocal} s/ local`}
         />
       </div>
+      </>
+      )}
     </div>
   )
 }
