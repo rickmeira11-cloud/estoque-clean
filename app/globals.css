@@ -326,3 +326,11 @@ select option { background: var(--bg-3); }
 .ui-plain-table th { padding: var(--space-3); text-align: left; font-size: var(--fs-caption); font-weight: var(--fw-bold); color: var(--text-3); text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap; }
 .ui-plain-table td { padding: var(--space-3); font-size: var(--fs-body); }
 details[open] > summary .ui-chevron { transform: rotate(90deg); }
+@keyframes ui-spin { to { transform: rotate(360deg); } }
+.ui-spin > svg { animation: ui-spin 1s linear infinite; }
+.ui-title-row { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-3); }
+.ui-modal { padding: 0; width: 100%; max-width: 580px; max-height: 90vh; overflow: hidden; display: flex; flex-direction: column; }
+.ui-modal-head { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-4) var(--space-5); border-bottom: 1px solid var(--border); flex-shrink: 0; }
+.ui-modal-body { padding: var(--space-4) var(--space-5) var(--space-5); overflow-y: auto; flex: 1; }
+.ui-modal-foot { padding: var(--space-3) var(--space-5); border-top: 1px solid var(--border); flex-shrink: 0; }
+a.ui-badge { text-decoration: none; }

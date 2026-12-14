@@ -1,5 +1,11 @@
 'use client'
-import DataTable, { Badge, RowButton } from '@/components/DataTable'
+import Table from '@/components/ui/Table'
+import PageHeader from '@/components/ui/PageHeader'
+import Button from '@/components/ui/Button'
+import Card from '@/components/ui/Card'
+import Icon from '@/components/ui/Icon'
+import SearchInput from '@/components/ui/SearchInput'
+import StatusBadge, { ActiveBadge } from '@/components/ui/StatusBadge'
 import { useEffect, useState, useMemo } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useProfile } from '@/hooks/useProfile'
@@ -107,16 +113,10 @@ function Avatar({ name, size = 36, inactive }: { name: string; size?: number; in
 function FormField({ label, children, half }: { label: string; children: React.ReactNode; half?: boolean }) {
   return (
     <div style={{ gridColumn: half ? 'span 1' : 'span 2', marginBottom: '2px' }}>
-      <label style={{ display: 'block', fontSize: '11px', fontWeight: '600', color: 'var(--text-3)', marginBottom: '4px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{label}</label>
+      <label className="ui-label">{label}</label>
       {children}
     </div>
   )
-}
-
-const INPUT_STYLE: React.CSSProperties = {
-  width: '100%', padding: '7px 10px', background: 'var(--bg-3)',
-  border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)',
-  fontSize: '13px', color: 'var(--text-1)', boxSizing: 'border-box', outline: 'none',
 }
 
 export default function MembrosPage() {
@@ -385,68 +385,37 @@ export default function MembrosPage() {
   const activeCount = members.filter(m => m.is_active).length
 
   return (
-    <div style={{ padding: '24px 20px', maxWidth: '1200px', margin: '0 auto' }}>
+    <div className="ui-page ui-page-wide">
 
       {/* Cabeçalho */}
-      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: '20px', gap: '12px', flexWrap: 'wrap' }}>
-        <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <h1 style={{ fontSize: '20px', fontWeight: '700', color: 'var(--text-1)', margin: 0, letterSpacing: '-0.02em' }}>Membros</h1>
-            {!loading && (
-              <span style={{ fontSize: '12px', padding: '2px 10px', borderRadius: '99px', background: 'var(--brand-dim)', color: 'var(--brand-light)', fontWeight: '600' }}>
-                {activeCount} ativo{activeCount !== 1 ? 's' : ''}
-              </span>
-            )}
-            {!loading && members.length !== activeCount && (
-              <span style={{ fontSize: '12px', padding: '2px 10px', borderRadius: '99px', background: 'var(--bg-3)', color: 'var(--text-3)', fontWeight: '500' }}>
-                {members.length - activeCount} inativo{members.length - activeCount !== 1 ? 's' : ''}
-              </span>
-            )}
-          </div>
-          {lastSync && <div style={{ fontSize: '11px', color: 'var(--text-3)', marginTop: '3px' }}>Último sync {timeAgo(lastSync)}</div>}
+      <PageHeader title="Membros" description={lastSync ? `Último sync ${timeAgo(lastSync)}` : undefined}
+        action={isAdmin && <div className="ui-head-actions">
+          <Button icon="add" onClick={openCreate}>Novo membro</Button>
+          <Button variant="primary" icon="sync" className={syncing ? 'ui-spin' : ''} onClick={handleSync} disabled={syncing}>{syncing ? 'Sincronizando...' : 'Sincronizar agora'}</Button>
+        </div>} />
+      {!loading && (
+        <div className="ui-title-row">
+          <StatusBadge tone="success">{activeCount} ativo{activeCount !== 1 ? 's' : ''}</StatusBadge>
+          {members.length !== activeCount && <StatusBadge tone="neutral">{members.length - activeCount} inativo{members.length - activeCount !== 1 ? 's' : ''}</StatusBadge>}
         </div>
-
-        {isAdmin && (
-          <div style={{ display: 'flex', gap: '8px' }}>
-            <button onClick={openCreate} style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '8px 14px', borderRadius: 'var(--radius-sm)', background: 'transparent', color: 'var(--text-1)', border: '1px solid var(--border)', cursor: 'pointer', fontSize: '13px', fontWeight: '500' }}>
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 5v14M5 12h14"/></svg>
-              Novo membro
-            </button>
-            <button onClick={handleSync} disabled={syncing} style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '8px 14px', borderRadius: 'var(--radius-sm)', background: syncing ? 'var(--bg-3)' : 'var(--brand)', color: '#fff', border: 'none', cursor: syncing ? 'not-allowed' : 'pointer', fontSize: '13px', fontWeight: '500', opacity: syncing ? 0.7 : 1 }}>
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ animation: syncing ? 'spin 1s linear infinite' : 'none' }}>
-                <path d="M23 4v6h-6M1 20v-6h6M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/>
-              </svg>
-              {syncing ? 'Sincronizando...' : 'Sincronizar agora'}
-            </button>
-          </div>
-        )}
-      </div>
+      )}
 
       {/* Toast sync */}
       {syncMsg && (
-        <div style={{ marginBottom: '16px', padding: '10px 14px', borderRadius: 'var(--radius-sm)', background: syncMsg.startsWith('Erro') ? 'var(--empty-dim)' : 'var(--ok-dim)', border: '1px solid var(--border-md)', color: syncMsg.startsWith('Erro') ? 'var(--empty)' : 'var(--ok)', fontSize: '13px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            {syncMsg.startsWith('Erro') ? <><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></> : <><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></>}
-          </svg>
+        <div className={`ui-alert ${syncMsg.startsWith('Erro') ? 'ui-alert-danger' : 'ui-alert-success'}`} role="status">
+          <Icon name={syncMsg.startsWith('Erro') ? 'error' : 'success'} />
           {syncMsg}
         </div>
       )}
 
       {/* Busca */}
-      <div style={{ marginBottom: '12px', position: 'relative' }}>
-        <div style={{ position: 'absolute', left: '11px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-3)' }}>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-        </div>
-        <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Buscar por nome, bairro ou ministério..."
-          style={{ width: '100%', padding: '8px 14px 8px 34px', background: 'var(--bg-3)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', fontSize: '13px', color: 'var(--text-1)', outline: 'none', boxSizing: 'border-box' }}
-          onFocus={e => { e.target.style.borderColor = 'var(--brand)'; e.target.style.boxShadow = '0 0 0 3px var(--brand-dim)' }}
-          onBlur={e => { e.target.style.borderColor = 'var(--border)'; e.target.style.boxShadow = 'none' }}
-        />
-        {search && <button onClick={() => setSearch('')} style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-3)', padding: '2px' }}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button>}
+      <div className="ui-input-row ui-mb">
+        <SearchInput value={search} onChange={setSearch} placeholder="Buscar por nome, bairro ou ministério..." />
+        {search && <Button icon="close" aria-label="Limpar busca" onClick={() => setSearch('')} />}
       </div>
 
       {/* Erro de leitura */}
-      {loadErr && <div style={{ marginBottom: '12px', padding: '10px 14px', borderRadius: 'var(--radius-sm)', background: 'var(--empty-dim)', border: '1px solid var(--border-md)', color: 'var(--empty)', fontSize: '13px' }}>Erro ao carregar: {loadErr}</div>}
+      {loadErr && <div className="ui-alert ui-alert-danger" role="alert">Erro ao carregar: {loadErr}</div>}
 
       {/* Tabela */}
       {loading ? (
@@ -454,11 +423,11 @@ export default function MembrosPage() {
           {[1,2,3,4,5].map(i => <div key={i} style={{ height: '48px', background: 'var(--bg-3)', borderRadius: 'var(--radius-sm)', opacity: 0.6 }}/>)}
         </div>
       ) : filtered.length === 0 ? (
-        <div style={{ textAlign: 'center', padding: '60px 0', color: 'var(--text-3)', fontSize: '14px' }}>
+        <Card className="ui-empty">
           {search ? `Nenhum resultado para "${search}".` : 'Nenhum membro cadastrado. Clique em "Sincronizar agora" para importar.'}
-        </div>
+        </Card>
       ) : (
-        <DataTable
+        <Table
           rows={filtered}
           rowKey={m => m.id}
           dimmed={m => !m.is_active}
@@ -469,8 +438,8 @@ export default function MembrosPage() {
             { header: 'Bairro', sortValue: m => m.neighborhood || '', cell: m => m.neighborhood || '—' },
             { header: 'Telefone', cell: m => m.phone || '—' },
             { header: 'Ministério', sortValue: m => m.serves_in_ministry || '', cell: m => m.serves_in_ministry ? m.serves_in_ministry.split(',')[0].trim() : '—' },
-            { header: 'Status', align: 'center', cell: m => <Badge tone={m.is_active ? 'ok' : 'muted'}>{m.is_active ? 'Ativo' : 'Inativo'}</Badge> },
-            { header: 'Ações', kind: 'actions', cell: m => <RowButton onClick={() => { setSelected(m); setEditing(false); setSaveErr(null) }}>Ver</RowButton> },
+            { header: 'Status', align: 'center', cell: m => <ActiveBadge active={m.is_active} /> },
+            { header: 'Ações', kind: 'actions', cell: m => <Button size="sm" onClick={() => { setSelected(m); setEditing(false); setSaveErr(null) }}>Ver</Button> },
           ]}
         />
       )}
@@ -479,10 +448,10 @@ export default function MembrosPage() {
       {selected && (
         <div style={{ position: 'fixed', inset: 0, background: 'var(--overlay)', backdropFilter: 'blur(8px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100, padding: '20px' }}
           onClick={e => e.target === e.currentTarget && !saving && (setSelected(null), setEditing(false))}>
-          <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border-md)', borderRadius: 'var(--radius)', width: '100%', maxWidth: '580px', maxHeight: '90vh', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+          <Card className="ui-modal">
 
             {/* Header do modal */}
-            <div style={{ padding: '18px 20px 14px', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'center', gap: '14px', flexShrink: 0 }}>
+            <div className="ui-modal-head">
               <Avatar name={selected.full_name} size={48} inactive={!selected.is_active}/>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontSize: '16px', fontWeight: '700', color: 'var(--text-1)' }}>{selected.full_name}</div>
@@ -493,18 +462,14 @@ export default function MembrosPage() {
               </div>
               <div style={{ display: 'flex', gap: '8px', flexShrink: 0 }}>
                 {isAdmin && !editing && (
-                  <button onClick={() => openEdit(selected)} style={{ padding: '6px 12px', borderRadius: 'var(--radius-sm)', background: 'var(--brand)', color: '#fff', border: 'none', cursor: 'pointer', fontSize: '12px', fontWeight: '500' }}>
-                    Editar
-                  </button>
+                  <Button variant="primary" size="sm" icon="edit" onClick={() => openEdit(selected)}>Editar</Button>
                 )}
-                <button onClick={() => !saving && (setSelected(null), setEditing(false))} style={{ width: '28px', height: '28px', borderRadius: '50%', background: 'var(--bg-3)', border: '1px solid var(--border)', color: 'var(--text-2)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
-                </button>
+                <Button size="sm" icon="close" aria-label="Fechar" onClick={() => !saving && (setSelected(null), setEditing(false))} />
               </div>
             </div>
 
             {/* Corpo */}
-            <div style={{ padding: '16px 20px 20px', overflowY: 'auto', flex: 1 }}>
+            <div className="ui-modal-body">
               {!editing ? (
                 // Modo leitura
                 <>
@@ -524,20 +489,20 @@ export default function MembrosPage() {
                       ['Anfitrião de 2ou+', selected.wants_to_host_group],
                     ].map(([label, val]) => val ? (
                       <div key={label as string} style={{ marginBottom: '10px' }}>
-                        <div style={{ fontSize: '10px', fontWeight: '600', color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '2px' }}>{label}</div>
+                        <div className="ui-label">{label}</div>
                         <div style={{ fontSize: '13px', color: 'var(--text-1)' }}>{val}</div>
                       </div>
                     ) : null)}
                   </div>
                   <div style={{ marginTop: '12px', display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-                    {selected.accepts_communication && <span style={{ fontSize: '11px', padding: '2px 8px', borderRadius: '99px', background: 'var(--info-dim)', color: 'var(--info)', fontWeight: '500' }}>Aceita comunicação</span>}
-                    <span style={{ fontSize: '11px', padding: '2px 8px', borderRadius: '99px', background: selected.is_active ? 'var(--ok-dim)' : 'var(--bg-3)', color: selected.is_active ? 'var(--ok)' : 'var(--text-3)', fontWeight: '500' }}>{selected.is_active ? 'Ativo' : 'Inativo'}</span>
+                    {selected.accepts_communication && <StatusBadge tone="info">Aceita comunicação</StatusBadge>}
+                    <ActiveBadge active={selected.is_active} />
                   </div>
                   <div style={{ marginTop: '12px', fontSize: '11px', color: 'var(--text-3)' }}>Atualizado {timeAgo(selected.updated_at)}</div>
 
                   {/* Vínculos atuais (somente leitura) */}
                   <div style={{ marginTop: '18px', paddingTop: '14px', borderTop: '1px solid var(--border)' }}>
-                    <div style={{ fontSize: '11px', fontWeight: '600', color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '8px' }}>Vínculos atuais</div>
+                    <div className="ui-sub-title" style={{ marginBottom: 'var(--space-2)' }}>Vínculos atuais</div>
                     {linksLoading ? (
                       <div style={{ fontSize: '12px', color: 'var(--text-3)' }}>Carregando...</div>
                     ) : ministryLinks.length === 0 && groupLinks.length === 0 ? (
@@ -549,7 +514,7 @@ export default function MembrosPage() {
                             <div style={{ fontSize: '10px', color: 'var(--text-3)', marginBottom: '4px' }}>Ministérios</div>
                             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
                               {ministryLinks.map((l, i) => (
-                                <a key={i} href="/ministerios" style={{ fontSize: '12px', padding: '4px 10px', borderRadius: '99px', background: 'var(--brand-dim)', color: 'var(--brand-light)', textDecoration: 'none' }}>
+                                <a key={i} href="/ministerios" className="ui-badge ui-badge-info">
                                   {l.ministry_name}{l.role && ` · ${MINISTRY_ROLE_LABEL[l.role] || l.role}`}
                                 </a>
                               ))}
@@ -561,7 +526,7 @@ export default function MembrosPage() {
                             <div style={{ fontSize: '10px', color: 'var(--text-3)', marginBottom: '4px' }}>Grupos (2ou+)</div>
                             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
                               {groupLinks.map((l, i) => (
-                                <a key={i} href="/admin/grupos" style={{ fontSize: '12px', padding: '4px 10px', borderRadius: '99px', background: 'var(--ok-dim)', color: 'var(--ok)', textDecoration: 'none' }}>
+                                <a key={i} href="/admin/grupos" className="ui-badge ui-badge-success">
                                   {l.group_name}{l.role && ` · ${GROUP_ROLE_LABEL[l.role] || l.role}`}
                                 </a>
                               ))}
@@ -575,63 +540,50 @@ export default function MembrosPage() {
               ) : form && (
                 // Modo edição
                 <>
-                  {saveErr && <div style={{ marginBottom: '12px', padding: '8px 12px', borderRadius: 'var(--radius-sm)', background: 'var(--empty-dim)', color: 'var(--empty)', fontSize: '12px' }}>Erro: {saveErr}</div>}
+                  {saveErr && <div className="ui-alert ui-alert-danger" role="alert">Erro: {saveErr}</div>}
 
                   <div className="form-2col" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px 16px' }}>
                     <FormField label="Nome completo">
-                      <input value={form.full_name} onChange={e => set('full_name', e.target.value)} style={INPUT_STYLE}
-                        onFocus={e => e.target.style.borderColor = 'var(--brand)'} onBlur={e => e.target.style.borderColor = 'var(--border)'}/>
+                      <input value={form.full_name} onChange={e => set('full_name', e.target.value)}/>
                     </FormField>
                     <FormField label="Telefone" half>
-                      <input value={form.phone} onChange={e => set('phone', e.target.value)} style={INPUT_STYLE}
-                        onFocus={e => e.target.style.borderColor = 'var(--brand)'} onBlur={e => e.target.style.borderColor = 'var(--border)'}/>
+                      <input value={form.phone} onChange={e => set('phone', e.target.value)}/>
                     </FormField>
                     <FormField label="Bairro" half>
-                      <input value={form.neighborhood} onChange={e => set('neighborhood', e.target.value)} style={INPUT_STYLE}
-                        onFocus={e => e.target.style.borderColor = 'var(--brand)'} onBlur={e => e.target.style.borderColor = 'var(--border)'}/>
+                      <input value={form.neighborhood} onChange={e => set('neighborhood', e.target.value)}/>
                     </FormField>
                     <FormField label="Cidade" half>
-                      <input value={form.city} onChange={e => set('city', e.target.value)} style={INPUT_STYLE}
-                        onFocus={e => e.target.style.borderColor = 'var(--brand)'} onBlur={e => e.target.style.borderColor = 'var(--border)'}/>
+                      <input value={form.city} onChange={e => set('city', e.target.value)}/>
                     </FormField>
                     <FormField label="Rua / Endereço" half>
-                      <input value={form.address_street} onChange={e => set('address_street', e.target.value)} style={INPUT_STYLE}
-                        onFocus={e => e.target.style.borderColor = 'var(--brand)'} onBlur={e => e.target.style.borderColor = 'var(--border)'}/>
+                      <input value={form.address_street} onChange={e => set('address_street', e.target.value)}/>
                     </FormField>
                     <FormField label="Complemento" half>
-                      <input value={form.address_complement} onChange={e => set('address_complement', e.target.value)} style={INPUT_STYLE}
-                        onFocus={e => e.target.style.borderColor = 'var(--brand)'} onBlur={e => e.target.style.borderColor = 'var(--border)'}/>
+                      <input value={form.address_complement} onChange={e => set('address_complement', e.target.value)}/>
                     </FormField>
                     <FormField label="Nascimento (DD/MM/AAAA)" half>
-                      <input value={form.birth_date} onChange={e => set('birth_date', e.target.value)} placeholder="ex: 20/05/1990" style={INPUT_STYLE}
-                        onFocus={e => e.target.style.borderColor = 'var(--brand)'} onBlur={e => e.target.style.borderColor = 'var(--border)'}/>
+                      <input value={form.birth_date} onChange={e => set('birth_date', e.target.value)} placeholder="ex: 20/05/1990"/>
                     </FormField>
                     <FormField label="Naturalidade" half>
-                      <input value={form.birth_state} onChange={e => set('birth_state', e.target.value)} style={INPUT_STYLE}
-                        onFocus={e => e.target.style.borderColor = 'var(--brand)'} onBlur={e => e.target.style.borderColor = 'var(--border)'}/>
+                      <input value={form.birth_state} onChange={e => set('birth_state', e.target.value)}/>
                     </FormField>
                     <FormField label="Cônjuge" half>
-                      <input value={form.spouse_name} onChange={e => set('spouse_name', e.target.value)} style={INPUT_STYLE}
-                        onFocus={e => e.target.style.borderColor = 'var(--brand)'} onBlur={e => e.target.style.borderColor = 'var(--border)'}/>
+                      <input value={form.spouse_name} onChange={e => set('spouse_name', e.target.value)}/>
                     </FormField>
                     <FormField label="Filhos">
-                      <input value={form.children_info} onChange={e => set('children_info', e.target.value)} style={INPUT_STYLE}
-                        onFocus={e => e.target.style.borderColor = 'var(--brand)'} onBlur={e => e.target.style.borderColor = 'var(--border)'}/>
+                      <input value={form.children_info} onChange={e => set('children_info', e.target.value)}/>
                     </FormField>
                     <FormField label="Grupo (2OU+)">
-                      <input value={form.small_group} onChange={e => set('small_group', e.target.value)} style={INPUT_STYLE}
-                        onFocus={e => e.target.style.borderColor = 'var(--brand)'} onBlur={e => e.target.style.borderColor = 'var(--border)'}/>
+                      <input value={form.small_group} onChange={e => set('small_group', e.target.value)}/>
                     </FormField>
                     <FormField label="Ministra em">
-                      <input value={form.serves_in_ministry} onChange={e => set('serves_in_ministry', e.target.value)} style={INPUT_STYLE}
-                        onFocus={e => e.target.style.borderColor = 'var(--brand)'} onBlur={e => e.target.style.borderColor = 'var(--border)'}/>
+                      <input value={form.serves_in_ministry} onChange={e => set('serves_in_ministry', e.target.value)}/>
                     </FormField>
                     <FormField label="Deseja servir em">
-                      <input value={form.wants_to_serve_other_ministry} onChange={e => set('wants_to_serve_other_ministry', e.target.value)} style={INPUT_STYLE}
-                        onFocus={e => e.target.style.borderColor = 'var(--brand)'} onBlur={e => e.target.style.borderColor = 'var(--border)'}/>
+                      <input value={form.wants_to_serve_other_ministry} onChange={e => set('wants_to_serve_other_ministry', e.target.value)}/>
                     </FormField>
                     <FormField label="Deseja ser anfitrião de 2ou+?">
-                      <select value={form.wants_to_host_group} onChange={e => set('wants_to_host_group', e.target.value)} style={{ ...INPUT_STYLE, cursor: 'pointer' }}>
+                      <select value={form.wants_to_host_group} onChange={e => set('wants_to_host_group', e.target.value)}>
                         <option value="">Não informado</option>
                         <option value="Sim">Sim</option>
                         <option value="Não">Não</option>
@@ -659,16 +611,12 @@ export default function MembrosPage() {
 
             {/* Footer do modal (modo edição) */}
             {editing && form && (
-              <div style={{ padding: '12px 20px', borderTop: '1px solid var(--border)', display: 'flex', justifyContent: 'flex-end', gap: '8px', flexShrink: 0 }}>
-                <button onClick={() => setEditing(false)} disabled={saving} style={{ padding: '7px 14px', borderRadius: 'var(--radius-sm)', background: 'var(--bg-3)', color: 'var(--text-1)', border: '1px solid var(--border)', cursor: saving ? 'not-allowed' : 'pointer', fontSize: '13px' }}>
-                  Cancelar
-                </button>
-                <button onClick={handleSave} disabled={saving || !form.full_name.trim()} style={{ padding: '7px 14px', borderRadius: 'var(--radius-sm)', background: 'var(--brand)', color: '#fff', border: 'none', cursor: (saving || !form.full_name.trim()) ? 'not-allowed' : 'pointer', fontSize: '13px', fontWeight: '500', opacity: saving ? 0.7 : 1 }}>
-                  {saving ? 'Salvando...' : 'Salvar alterações'}
-                </button>
+              <div className="ui-actions ui-modal-foot">
+                <Button onClick={() => setEditing(false)} disabled={saving}>Cancelar</Button>
+                <Button variant="primary" onClick={handleSave} disabled={saving || !form.full_name.trim()}>{saving ? 'Salvando...' : 'Salvar alterações'}</Button>
               </div>
             )}
-          </div>
+          </Card>
         </div>
       )}
 
@@ -676,80 +624,64 @@ export default function MembrosPage() {
       {showCreate && (
         <div style={{ position: 'fixed', inset: 0, background: 'var(--overlay)', backdropFilter: 'blur(8px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100, padding: '20px' }}
           onClick={e => e.target === e.currentTarget && !creating && setShowCreate(false)}>
-          <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border-md)', borderRadius: 'var(--radius)', width: '100%', maxWidth: '580px', maxHeight: '90vh', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+          <Card className="ui-modal">
 
-            <div style={{ padding: '18px 20px 14px', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'center', gap: '14px', flexShrink: 0 }}>
+            <div className="ui-modal-head">
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontSize: '16px', fontWeight: '700', color: 'var(--text-1)' }}>Novo membro</div>
                 <div style={{ fontSize: '12px', color: 'var(--text-3)', marginTop: '2px' }}>Cadastro manual (fora da sincronização de planilha)</div>
               </div>
-              <button onClick={() => !creating && setShowCreate(false)} style={{ width: '28px', height: '28px', borderRadius: '50%', background: 'var(--bg-3)', border: '1px solid var(--border)', color: 'var(--text-2)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
-              </button>
+              <Button size="sm" icon="close" aria-label="Fechar" onClick={() => !creating && setShowCreate(false)} />
             </div>
 
-            <div style={{ padding: '16px 20px 20px', overflowY: 'auto', flex: 1 }}>
-              {createErr && <div style={{ marginBottom: '12px', padding: '8px 12px', borderRadius: 'var(--radius-sm)', background: 'var(--empty-dim)', color: 'var(--empty)', fontSize: '12px' }}>Erro: {createErr}</div>}
+            <div className="ui-modal-body">
+              {createErr && <div className="ui-alert ui-alert-danger" role="alert">Erro: {createErr}</div>}
 
               <div className="form-2col" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px 16px' }}>
                 <FormField label="Nome completo">
-                  <input value={createForm.full_name} onChange={e => setCreateField('full_name', e.target.value)} style={INPUT_STYLE}
-                    onFocus={e => e.target.style.borderColor = 'var(--brand)'} onBlur={e => e.target.style.borderColor = 'var(--border)'}/>
+                  <input value={createForm.full_name} onChange={e => setCreateField('full_name', e.target.value)}/>
                 </FormField>
                 <FormField label="E-mail">
-                  <input value={createForm.email} onChange={e => setCreateField('email', e.target.value)} placeholder="email@exemplo.com" style={INPUT_STYLE}
-                    onFocus={e => e.target.style.borderColor = 'var(--brand)'} onBlur={e => e.target.style.borderColor = 'var(--border)'}/>
+                  <input value={createForm.email} onChange={e => setCreateField('email', e.target.value)} placeholder="email@exemplo.com"/>
                 </FormField>
                 <FormField label="Telefone" half>
-                  <input value={createForm.phone} onChange={e => setCreateField('phone', e.target.value)} style={INPUT_STYLE}
-                    onFocus={e => e.target.style.borderColor = 'var(--brand)'} onBlur={e => e.target.style.borderColor = 'var(--border)'}/>
+                  <input value={createForm.phone} onChange={e => setCreateField('phone', e.target.value)}/>
                 </FormField>
                 <FormField label="Bairro" half>
-                  <input value={createForm.neighborhood} onChange={e => setCreateField('neighborhood', e.target.value)} style={INPUT_STYLE}
-                    onFocus={e => e.target.style.borderColor = 'var(--brand)'} onBlur={e => e.target.style.borderColor = 'var(--border)'}/>
+                  <input value={createForm.neighborhood} onChange={e => setCreateField('neighborhood', e.target.value)}/>
                 </FormField>
                 <FormField label="Cidade" half>
-                  <input value={createForm.city} onChange={e => setCreateField('city', e.target.value)} style={INPUT_STYLE}
-                    onFocus={e => e.target.style.borderColor = 'var(--brand)'} onBlur={e => e.target.style.borderColor = 'var(--border)'}/>
+                  <input value={createForm.city} onChange={e => setCreateField('city', e.target.value)}/>
                 </FormField>
                 <FormField label="Rua / Endereço" half>
-                  <input value={createForm.address_street} onChange={e => setCreateField('address_street', e.target.value)} style={INPUT_STYLE}
-                    onFocus={e => e.target.style.borderColor = 'var(--brand)'} onBlur={e => e.target.style.borderColor = 'var(--border)'}/>
+                  <input value={createForm.address_street} onChange={e => setCreateField('address_street', e.target.value)}/>
                 </FormField>
                 <FormField label="Complemento" half>
-                  <input value={createForm.address_complement} onChange={e => setCreateField('address_complement', e.target.value)} style={INPUT_STYLE}
-                    onFocus={e => e.target.style.borderColor = 'var(--brand)'} onBlur={e => e.target.style.borderColor = 'var(--border)'}/>
+                  <input value={createForm.address_complement} onChange={e => setCreateField('address_complement', e.target.value)}/>
                 </FormField>
                 <FormField label="Nascimento (DD/MM/AAAA)" half>
-                  <input value={createForm.birth_date} onChange={e => setCreateField('birth_date', e.target.value)} placeholder="ex: 20/05/1990" style={INPUT_STYLE}
-                    onFocus={e => e.target.style.borderColor = 'var(--brand)'} onBlur={e => e.target.style.borderColor = 'var(--border)'}/>
+                  <input value={createForm.birth_date} onChange={e => setCreateField('birth_date', e.target.value)} placeholder="ex: 20/05/1990"/>
                 </FormField>
                 <FormField label="Naturalidade" half>
-                  <input value={createForm.birth_state} onChange={e => setCreateField('birth_state', e.target.value)} style={INPUT_STYLE}
-                    onFocus={e => e.target.style.borderColor = 'var(--brand)'} onBlur={e => e.target.style.borderColor = 'var(--border)'}/>
+                  <input value={createForm.birth_state} onChange={e => setCreateField('birth_state', e.target.value)}/>
                 </FormField>
                 <FormField label="Cônjuge" half>
-                  <input value={createForm.spouse_name} onChange={e => setCreateField('spouse_name', e.target.value)} style={INPUT_STYLE}
-                    onFocus={e => e.target.style.borderColor = 'var(--brand)'} onBlur={e => e.target.style.borderColor = 'var(--border)'}/>
+                  <input value={createForm.spouse_name} onChange={e => setCreateField('spouse_name', e.target.value)}/>
                 </FormField>
                 <FormField label="Filhos">
-                  <input value={createForm.children_info} onChange={e => setCreateField('children_info', e.target.value)} style={INPUT_STYLE}
-                    onFocus={e => e.target.style.borderColor = 'var(--brand)'} onBlur={e => e.target.style.borderColor = 'var(--border)'}/>
+                  <input value={createForm.children_info} onChange={e => setCreateField('children_info', e.target.value)}/>
                 </FormField>
                 <FormField label="Grupo (2OU+)">
-                  <input value={createForm.small_group} onChange={e => setCreateField('small_group', e.target.value)} style={INPUT_STYLE}
-                    onFocus={e => e.target.style.borderColor = 'var(--brand)'} onBlur={e => e.target.style.borderColor = 'var(--border)'}/>
+                  <input value={createForm.small_group} onChange={e => setCreateField('small_group', e.target.value)}/>
                 </FormField>
                 <FormField label="Ministra em">
-                  <input value={createForm.serves_in_ministry} onChange={e => setCreateField('serves_in_ministry', e.target.value)} style={INPUT_STYLE}
-                    onFocus={e => e.target.style.borderColor = 'var(--brand)'} onBlur={e => e.target.style.borderColor = 'var(--border)'}/>
+                  <input value={createForm.serves_in_ministry} onChange={e => setCreateField('serves_in_ministry', e.target.value)}/>
                 </FormField>
                 <FormField label="Deseja servir em">
-                  <input value={createForm.wants_to_serve_other_ministry} onChange={e => setCreateField('wants_to_serve_other_ministry', e.target.value)} style={INPUT_STYLE}
-                    onFocus={e => e.target.style.borderColor = 'var(--brand)'} onBlur={e => e.target.style.borderColor = 'var(--border)'}/>
+                  <input value={createForm.wants_to_serve_other_ministry} onChange={e => setCreateField('wants_to_serve_other_ministry', e.target.value)}/>
                 </FormField>
                 <FormField label="Deseja ser anfitrião de 2ou+?">
-                  <select value={createForm.wants_to_host_group} onChange={e => setCreateField('wants_to_host_group', e.target.value)} style={{ ...INPUT_STYLE, cursor: 'pointer' }}>
+                  <select value={createForm.wants_to_host_group} onChange={e => setCreateField('wants_to_host_group', e.target.value)}>
                     <option value="">Não informado</option>
                     <option value="Sim">Sim</option>
                     <option value="Não">Não</option>
@@ -772,19 +704,14 @@ export default function MembrosPage() {
               </div>
             </div>
 
-            <div style={{ padding: '12px 20px', borderTop: '1px solid var(--border)', display: 'flex', justifyContent: 'flex-end', gap: '8px', flexShrink: 0 }}>
-              <button onClick={() => setShowCreate(false)} disabled={creating} style={{ padding: '7px 14px', borderRadius: 'var(--radius-sm)', background: 'var(--bg-3)', color: 'var(--text-1)', border: '1px solid var(--border)', cursor: creating ? 'not-allowed' : 'pointer', fontSize: '13px' }}>
-                Cancelar
-              </button>
-              <button onClick={handleCreate} disabled={creating || !createForm.full_name.trim() || !createForm.email.trim()} style={{ padding: '7px 14px', borderRadius: 'var(--radius-sm)', background: 'var(--brand)', color: '#fff', border: 'none', cursor: (creating || !createForm.full_name.trim() || !createForm.email.trim()) ? 'not-allowed' : 'pointer', fontSize: '13px', fontWeight: '500', opacity: creating ? 0.7 : 1 }}>
-                {creating ? 'Salvando...' : 'Cadastrar membro'}
-              </button>
+            <div className="ui-actions ui-modal-foot">
+              <Button onClick={() => setShowCreate(false)} disabled={creating}>Cancelar</Button>
+              <Button variant="primary" onClick={handleCreate} disabled={creating || !createForm.full_name.trim() || !createForm.email.trim()}>{creating ? 'Salvando...' : 'Cadastrar membro'}</Button>
             </div>
-          </div>
+          </Card>
         </div>
       )}
 
-      <style>{`@keyframes spin { to { transform: rotate(360deg) } }`}</style>
     </div>
   )
 }
