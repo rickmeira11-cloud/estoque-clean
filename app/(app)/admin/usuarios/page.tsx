@@ -51,17 +51,20 @@ export default function UsuariosPage() {
   async function handleApprove(userId) {
     if (!approveForm.church_id) return
     const sb = createClient()
-    await sb.from('profiles').update({
-      church_id: approveForm.church_id,
-      role: approveForm.role,
-      is_active: true,
-    }).eq('id', userId)
-    await sb.from('user_churches').upsert({
+    const { error: linkErr } = await sb.from('user_churches').upsert({
       user_id: userId,
       church_id: approveForm.church_id,
       role: approveForm.role,
       is_active: true,
     }, { onConflict: 'user_id,church_id' })
+    if (linkErr) { setError('Sem permissão para vincular a esta igreja: ' + linkErr.message); return }
+    const { error: profErr } = await sb.from('profiles').update({
+      church_id: approveForm.church_id,
+      role: approveForm.role,
+      is_active: true,
+    }).eq('id', userId)
+    if (profErr) { setError(profErr.message); return }
+    setError(null)
     setApprovingId(null)
     setApproveForm({ church_id: '', role: 'operator' })
     await loadPendentes()
@@ -120,13 +123,17 @@ export default function UsuariosPage() {
     const sb = createClient()
     if (editId) {
       await sb.from('profiles').update({ name: form.name.trim(), role: form.role }).eq('id', editId)
-      const { error: delErr } = await sb.from('user_churches').delete().eq('user_id', editId)
-      if (delErr) { setError('Del: ' + delErr.message); setSaving(false); return }
-      const insResults = await Promise.all(userChurches.map(uc =>
-        sb.from('user_churches').insert({ user_id: editId, church_id: uc.church_id, role: uc.role, is_active: uc.is_active !== false })
+      const atuais = await loadUserChurches(editId)
+      const upResults = await Promise.all(userChurches.map(uc =>
+        sb.from('user_churches').upsert({ user_id: editId, church_id: uc.church_id, role: uc.role, is_active: uc.is_active !== false }, { onConflict: 'user_id,church_id' })
       ))
-      const insErr = insResults.find(r => r.error)
-      if (insErr) { setError('Ins: ' + insErr.error.message); setSaving(false); return }
+      const upErr = upResults.find(r => r.error)
+      if (upErr) { setError('Vínculo não gravado: ' + upErr.error.message); setSaving(false); return }
+      const retirados = atuais.filter(a => !userChurches.some(uc => uc.church_id === a.church_id)).map(a => a.church_id)
+      if (retirados.length) {
+        const { data: apagados, error: delErr } = await sb.from('user_churches').delete().eq('user_id', editId).in('church_id', retirados).select('id')
+        if (delErr || (apagados?.length ?? 0) < retirados.length) { setError('Não foi possível remover o vínculo: ' + (delErr?.message || 'sem permissão')); setSaving(false); return }
+      }
       setShowForm(false); await loadAll()
     } else {
       if (!form.email.trim()) { setError('E-mail obrigatorio'); setSaving(false); return }
@@ -139,10 +146,12 @@ export default function UsuariosPage() {
       })
       const data = await res.json()
       if (!res.ok) { setError(data.error || 'Erro ao criar usuario'); setSaving(false); return }
-      await Promise.all(userChurches.map(uc =>
+      const linkResults = await Promise.all(userChurches.map(uc =>
         sb.from('user_churches').upsert({ user_id: data.id, church_id: uc.church_id, role: uc.role, is_active: true }, { onConflict: 'user_id,church_id' })
       ))
-      setSenhaGerada(data.tempPassword || ''); setShowForm(false); await loadAll()
+      const linkErr = linkResults.find(r => r.error)
+      if (linkErr) setError('Usuário criado, mas um vínculo não foi gravado: ' + linkErr.error.message)
+      setSenhaGerada(data.tempPassword || ''); if (!linkErr) setShowForm(false); await loadAll()
     }
     setSaving(false)
   }
@@ -185,6 +194,8 @@ export default function UsuariosPage() {
           <ViewToggle value={viewMode} onChange={setViewMode} />
           <Button variant="primary" icon="add" onClick={openNew}>Novo usuário</Button>
         </div>} />
+
+      {error && !showForm && <div className="ui-alert ui-alert-danger" role="alert"><Icon name="error" />{error}</div>}
 
       {/* Seção: Pendentes de aprovação */}
       {pendentes.length > 0 && (
