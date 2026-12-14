@@ -603,7 +603,7 @@ export default function RelatoriosPage() {
 
     doc.setFillColor(17,17,19); doc.rect(0,0,297,30,'F')
     doc.setTextColor(250,250,250); doc.setFontSize(16); doc.setFont('helvetica','bold')
-    doc.text('Poiema · Gestão de Estoque', 14, 12)
+    doc.text('Gestão Poiema Bnu', 14, 12)
     doc.setFontSize(10); doc.setFont('helvetica','normal'); doc.setTextColor(161,161,170)
     doc.text(`${tabLabel} · ${church} · ${dateFrom} a ${dateTo}`, 14, 20)
     doc.text(`Gerado em ${today}`, 14, 26)

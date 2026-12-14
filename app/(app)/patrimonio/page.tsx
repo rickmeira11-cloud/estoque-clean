@@ -1020,7 +1020,7 @@ export default function PatrimonioPage() {
 
                       {prop.change_type === 'sumiu_planilha' && (
                         <div style={{ fontSize: '12px', color: 'var(--text-2)' }}>
-                          Este item existe no Gestoque mas <strong>sumiu da planilha</strong>. Aprovar apenas marca como revisado — nada é apagado ou inativado.
+                          Este item existe no sistema mas <strong>sumiu da planilha</strong>. Aprovar apenas marca como revisado — nada é apagado ou inativado.
                         </div>
                       )}
 

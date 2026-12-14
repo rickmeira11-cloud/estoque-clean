@@ -64,7 +64,7 @@ export default function EstoquePage() {
     doc.setTextColor(250,250,250); doc.setFontSize(16); doc.setFont('helvetica','bold');
     doc.text('Lista de Compras', 14, 12);
     doc.setFontSize(10); doc.setFont('helvetica','normal'); doc.setTextColor(161,161,170);
-    doc.text('Poiema · Gestão de Estoque', 14, 20);
+    doc.text('Gestão Poiema Bnu', 14, 20);
     doc.text('Gerada em ' + today, 14, 26);
 
     // Agrupar por categoria
@@ -112,7 +112,7 @@ export default function EstoquePage() {
     // Rodape
     doc.setFontSize(8); doc.setTextColor(161,161,170); doc.setFont('helvetica','normal');
     doc.text('Total de itens: ' + criticos.length + ' | ' + criticos.filter((p:any)=>p.quantity===0).length + ' zerado(s)', 14, doc.internal.pageSize.height - 10);
-    doc.text('Poiema Gestão de Estoque', 196, doc.internal.pageSize.height - 10, {align:'right'});
+    doc.text('Gestão Poiema Bnu', 196, doc.internal.pageSize.height - 10, {align:'right'});
 
     doc.save('lista-compras-' + new Date().toISOString().split('T')[0] + '.pdf');
   }

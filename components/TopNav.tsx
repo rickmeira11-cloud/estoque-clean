@@ -133,7 +133,7 @@ export function TopNav() {
             <div style={{display:'flex',alignItems:'center',gap:'6px'}}>
               <span style={{fontSize:'13px',fontWeight:'600',color:'var(--brand-light)',lineHeight:1,letterSpacing:'-0.01em'}}>{churchName}</span>
             </div>
-            <div style={{fontSize:'10px',color:'var(--text-3)',marginTop:'3px'}}>Gestão de Estoque</div>
+            <div style={{fontSize:'10px',color:'var(--text-3)',marginTop:'3px'}}>Gestão</div>
           </div>
         </Link>
 

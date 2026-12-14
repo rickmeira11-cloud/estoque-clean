@@ -81,10 +81,7 @@ export default function LoginPage() {
               style={{ objectFit: 'contain', filter: 'brightness(0) invert(1) opacity(0.9)' }}/>
           </div>
           <div style={{ fontSize: '22px', fontWeight: '700', color: 'var(--text-1)', letterSpacing: '-0.02em' }}>
-            Poiema
-          </div>
-          <div style={{ fontSize: '12px', color: 'var(--text-3)', marginTop: '3px', letterSpacing: '0.04em' }}>
-            Gestoque
+            Gestão Poiema Bnu
           </div>
         </div>
 

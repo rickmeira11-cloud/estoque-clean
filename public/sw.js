@@ -1,4 +1,4 @@
-﻿const CACHE = 'gestoque-v2';
+﻿const CACHE = 'gestoque-v3';
 const OFFLINE = ['/dashboard', '/estoque', '/offline.html'];
 
 self.addEventListener('install', e => {
@@ -33,7 +33,7 @@ self.addEventListener('fetch', e => {
 // Push notifications
 self.addEventListener('push', e => {
   const data = e.data?.json() || {};
-  const title = data.title || 'Gestoque Poiema';
+  const title = data.title || 'Gestão Poiema Bnu';
   const options = {
     body: data.body || 'Nova notificação',
     icon: '/icon-192.png',

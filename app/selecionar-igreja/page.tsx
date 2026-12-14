@@ -113,7 +113,7 @@ export default function SelecionarIgrejaPage() {
         </div>
 
         <div style={{ textAlign:'center', marginTop:'24px', fontSize:'11px', color:'var(--text-3)' }}>
-          Gestoque · Sistema de Gestão de Estoque
+          Gestão Poiema Bnu
         </div>
       </div>
     </div>

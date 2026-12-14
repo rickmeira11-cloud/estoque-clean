@@ -297,7 +297,7 @@ export default function NfePage() {
             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
               <thead>
                 <tr style={{ borderBottom: '1px solid var(--border)', background: 'var(--bg-3)' }}>
-                  {['Produto na NF-e', 'EAN', 'Qtd', 'Valor unit.', 'Total', 'Produto no Gestoque', 'Status'].map(h => (
+                  {['Produto na NF-e', 'EAN', 'Qtd', 'Valor unit.', 'Total', 'Produto no sistema', 'Status'].map(h => (
                     <th key={h} style={{ padding: '10px 12px', textAlign: 'left', fontSize: '10px', fontWeight: '600', color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.05em', whiteSpace: 'nowrap' }}>{h}</th>
                   ))}
                 </tr>
