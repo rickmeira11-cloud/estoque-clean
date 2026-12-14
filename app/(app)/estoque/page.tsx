@@ -1,5 +1,5 @@
 'use client'
-import { confirmDialog } from '@/components/ConfirmDialog'
+import { confirmDialog, alertDialog } from '@/components/ConfirmDialog'
 import { useEffect, useState, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useProfile } from '@/hooks/useProfile'
@@ -53,7 +53,7 @@ export default function EstoquePage() {
       const ca = a.category||'Sem categoria'; const cb = b.category||'Sem categoria';
       return ca.localeCompare(cb) || a.name.localeCompare(b.name);
     });
-    if (criticos.length === 0) { alert('Nenhum item abaixo do mínimo no momento.'); return; }
+    if (criticos.length === 0) { alertDialog({title:'Tudo em ordem',message:'Nenhum item abaixo do mínimo no momento.'}); return; }
 
     const { default: jsPDF } = await import('jspdf');
     const { default: autoTable } = await import('jspdf-autotable');

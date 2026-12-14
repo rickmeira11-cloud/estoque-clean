@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
 
-type Options = { title: string; message: string; confirmLabel?: string; danger?: boolean }
+type Options = { title: string; message: string; confirmLabel?: string; danger?: boolean; hideCancel?: boolean }
 type Request = Options & { resolve: (ok: boolean) => void }
 
 let open: ((r: Request) => void) | null = null
@@ -12,6 +12,11 @@ export function confirmDialog(options: Options): Promise<boolean> {
     if (open) open({ ...options, resolve })
     else resolve(false) // sem <ConfirmHost/> montado, nunca executa a ação
   })
+}
+
+// Substitui o alert(): aviso informativo, só com o botão OK
+export function alertDialog({ title, message }: { title: string; message: string }): Promise<void> {
+  return confirmDialog({ title, message, confirmLabel: 'OK', danger: false, hideCancel: true }).then(() => {})
 }
 
 export function ConfirmHost() {
@@ -28,7 +33,7 @@ export function ConfirmHost() {
   useEffect(() => {
     if (!req) return
     const previous = document.activeElement as HTMLElement | null
-    box.current?.querySelector('button')?.focus() // foco começa em Cancelar
+    box.current?.querySelector('button')?.focus() // foco no 1º botão: Cancelar (ou OK, no aviso)
     // Captura na window: o Esc não pode chegar ao modal que está por baixo
     function onKey(e: KeyboardEvent) {
       if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); close(false) }
@@ -52,7 +57,7 @@ export function ConfirmHost() {
         <h2 id="confirm-title" style={{ fontSize: '16px', fontWeight: 600, color: 'var(--text-1)', marginBottom: '8px' }}>{req.title}</h2>
         <p id="confirm-message" style={{ fontSize: '13px', color: 'var(--text-2)', lineHeight: 1.5, whiteSpace: 'pre-line', marginBottom: '18px', overflowWrap: 'anywhere' }}>{req.message}</p>
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', flexWrap: 'wrap' }}>
-          <button type="button" onClick={() => close(false)} style={{ ...button, background: 'transparent', border: '1px solid var(--border-md)', color: 'var(--text-2)' }}>Cancelar</button>
+          {!req.hideCancel && <button type="button" onClick={() => close(false)} style={{ ...button, background: 'transparent', border: '1px solid var(--border-md)', color: 'var(--text-2)' }}>Cancelar</button>}
           <button type="button" onClick={() => close(true)} style={{ ...button, border: '1px solid transparent', color: '#fff', background: req.danger === false ? 'var(--brand)' : '#dc2626' }}>{req.confirmLabel || 'Confirmar'}</button>
         </div>
       </div>

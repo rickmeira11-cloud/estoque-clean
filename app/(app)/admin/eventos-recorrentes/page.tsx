@@ -1,5 +1,5 @@
 'use client'
-import { confirmDialog } from '@/components/ConfirmDialog'
+import { confirmDialog, alertDialog } from '@/components/ConfirmDialog'
 import DataTable, { RowButton, Badge } from '@/components/DataTable'
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
@@ -60,7 +60,7 @@ export default function EventosRecorrentesPage() {
 
   async function handleSave() {
     if (!name.trim()) return
-    if (freq === 'quinzenal' && !anchor) { setSuccess(''); alert('Para quinzenal, informe a data base'); return }
+    if (freq === 'quinzenal' && !anchor) { setSuccess(''); alertDialog({ title: 'Falta a data base', message: 'Para quinzenal, informe a data base' }); return }
     setSaving(true)
     await createClient().from('recurring_events').insert({
       church_id: profile!.church_id, name: name.trim(), weekday: parseInt(weekday),
