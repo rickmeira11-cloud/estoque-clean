@@ -31,6 +31,7 @@ export default function EventosPage() {
   const [memberOptions, setMemberOptions] = useState<RegisteredMember[]>([])
 
   const [search,     setSearch]     = useState('')
+  const [sortBy, setSortBy] = useState<'data' | 'nome'>('data')
   const [filterType, setFilterType] = useState('')
   const [filterFrom, setFilterFrom] = useState(() => { const d = new Date(); d.setDate(1); return d.toISOString().split('T')[0] })
   const [filterTo,   setFilterTo]   = useState(() => { const d = new Date(); d.setMonth(d.getMonth() + 1, 0); return d.toISOString().split('T')[0] })
@@ -64,6 +65,8 @@ export default function EventosPage() {
     if (filterTo && (!ev.event_date || ev.event_date > filterTo)) return false
     return true
   })
+  // A consulta já vem por data; "nome" reordena em ordem alfabética
+  if (sortBy === 'nome') filteredEvents.sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'))
 
   async function loadTypes() {
     const { data } = await createClient()
@@ -319,6 +322,10 @@ export default function EventosPage() {
         </select>
         <input type="date" value={filterFrom} onChange={e => setFilterFrom(e.target.value)} style={INPUT_STYLE} title="De" />
         <input type="date" value={filterTo} onChange={e => setFilterTo(e.target.value)} style={INPUT_STYLE} title="Até" />
+        <select value={sortBy} onChange={e => setSortBy(e.target.value as 'data' | 'nome')} style={INPUT_STYLE} title="Ordenar">
+          <option value="data">Ordenar por data</option>
+          <option value="nome">Ordenar A–Z</option>
+        </select>
       </div>
 
       {showForm && (

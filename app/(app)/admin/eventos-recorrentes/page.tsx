@@ -93,9 +93,9 @@ export default function EventosRecorrentesPage() {
 
   if (loading) return <div style={{ padding:'40px', textAlign:'center', color:'var(--text-3)' }}>Carregando...</div>
 
-  const filteredRules = search.trim()
-    ? rules.filter(r => r.name.toLowerCase().includes(search.trim().toLowerCase()))
-    : rules
+  const filteredRules = rules
+    .filter(r => r.name.toLowerCase().includes(search.trim().toLowerCase()))
+    .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'))
 
   return (
     <div>

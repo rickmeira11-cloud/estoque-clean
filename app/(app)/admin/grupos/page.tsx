@@ -69,7 +69,7 @@ export default function GruposPage() {
   async function load() {
     setLoading(true)
     const sb = createClient()
-    const { data: gs } = await sb.from('small_groups').select('*').eq('church_id', profile!.church_id).order('weekday').order('time')
+    const { data: gs } = await sb.from('small_groups').select('*').eq('church_id', profile!.church_id).order('name')
     if (gs) {
       const withMembers = await Promise.all(gs.map(async g => {
         const { data: mems } = await sb
