@@ -2,6 +2,7 @@
 import { useEffect, useState, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
+import BarcodeScanner from '@/components/BarcodeScanner'
 import { useProfile } from '@/hooks/useProfile'
 import type { Product } from '@/types'
 
@@ -31,8 +32,6 @@ export default function MovimentacoesPage() {
   const [events,         setEvents]         = useState<{id:string,name:string,event_date:string|null}[]>([])
   const [scanning,       setScanning]       = useState(false)
   const [scanError,      setScanError]      = useState('')
-  const videoRef = useRef<HTMLVideoElement>(null)
-  const streamRef = useRef<MediaStream | null>(null)
   const [unitCost,       setUnitCost]       = useState('')
   const [locBalance,     setLocBalance]     = useState<Record<string,number>>({})
   const [saving,         setSaving]         = useState(false)
@@ -63,48 +62,6 @@ export default function MovimentacoesPage() {
   }, [profile?.church_id])
 
 
-  async function startScanner() {
-    setScanError(''); setScanning(true)
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
-      streamRef.current = stream
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream
-        videoRef.current.play()
-      }
-      // Usar BarcodeDetector se disponivel
-      if ('BarcodeDetector' in window) {
-        const detector = new (window as any).BarcodeDetector({ formats: ['ean_13','ean_8','code_128','code_39','qr_code'] })
-        const scan = async () => {
-          if (!videoRef.current || !scanning) return
-          try {
-            const codes = await detector.detect(videoRef.current)
-            if (codes.length > 0) {
-              const code = codes[0].rawValue
-              stopScanner()
-              await searchByBarcode(code)
-            } else {
-              requestAnimationFrame(scan)
-            }
-          } catch { requestAnimationFrame(scan) }
-        }
-        videoRef.current?.addEventListener('playing', () => requestAnimationFrame(scan))
-      } else {
-        setScanError('BarcodeDetector não disponível neste dispositivo. Use Chrome Android.')
-        stopScanner()
-      }
-    } catch (e: any) {
-      setScanError('Erro ao acessar câmera: ' + e.message)
-      setScanning(false)
-    }
-  }
-
-  function stopScanner() {
-    streamRef.current?.getTracks().forEach(t => t.stop())
-    streamRef.current = null
-    setScanning(false)
-  }
-
   async function searchByBarcode(code: string) {
     const { data } = await createClient()
       .from('products')
@@ -112,10 +69,11 @@ export default function MovimentacoesPage() {
       .eq('church_id', profile!.church_id)
       .eq('barcode', code)
       .eq('is_active', true)
-      .single()
+      .maybeSingle()
     if (data) {
       setSelected(data as Product)
       setSearch(data.name)
+      setSuccess(false); setError(null)
     } else {
       setScanError('Produto com código "' + code + '" não encontrado.')
     }
@@ -265,12 +223,27 @@ export default function MovimentacoesPage() {
         {/* Coluna esquerda — selecionar produto */}
         <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', padding: '18px' }}>
           <div style={{ fontSize: '13px', fontWeight: '500', color: 'var(--text-1)', marginBottom: '14px' }}>1. Selecionar produto</div>
-          <input
-            placeholder="Buscar produto..."
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-            style={{ marginBottom: '12px' }}
-          />
+          <div style={{ display: 'flex', gap: '6px', marginBottom: '12px' }}>
+            <input
+              placeholder="Buscar produto..."
+              value={search}
+              onChange={e => { setSearch(e.target.value); setScanError('') }}
+              style={{ flex: 1, minWidth: 0 }}
+            />
+            <button onClick={() => { setScanError(''); setScanning(true) }} title="Escanear código" aria-label="Escanear código"
+              style={{ padding: '0 12px', height: '38px', flexShrink: 0, borderRadius: 'var(--radius-sm)', background: 'var(--bg-3)', border: '1px solid var(--border)', cursor: 'pointer', color: 'var(--text-2)', display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px' }}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 9V5a2 2 0 012-2h4M3 15v4a2 2 0 002 2h4M21 9V5a2 2 0 00-2-2h-4M21 15v4a2 2 0 01-2 2h-4M7 12h10"/></svg>
+              Escanear código
+            </button>
+          </div>
+          {scanning && (
+            <BarcodeScanner
+              onCode={code => { setScanning(false); searchByBarcode(code) }}
+              onError={msg => { setScanning(false); setScanError(msg) }}
+              onCancel={() => setScanning(false)}
+            />
+          )}
+          {scanError && <div style={{ marginBottom: '12px', padding: '8px 12px', borderRadius: '8px', background: 'var(--empty-dim)', color: 'var(--empty)', fontSize: '13px' }}>{scanError}</div>}
           <div style={{ maxHeight: '340px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '5px' }}>
             {filtered.length === 0 ? (
               <div style={{ fontSize: '13px', color: 'var(--text-3)', textAlign: 'center', padding: '20px 0' }}>Nenhum produto encontrado</div>

@@ -148,12 +148,20 @@ export default function EstoquePage() {
     if(!form.name.trim()){setFormError('Nome obrigatório');return}
     setSaving(true);setFormError(null)
     const sb=createClient()
-    const payload={church_id:profile.church_id,name:form.name.trim(),category:form.category||null,type:form.type,container:form.container||null,unit:form.unit||'un',min_stock:parseInt(form.min_stock)||0,last_purchase_value:form.last_purchase_value?parseFloat(form.last_purchase_value):null,expiration_date:form.expiration_date||null,notes:form.notes||null,barcode:form.barcode||null}
+    const payload={church_id:profile.church_id,name:form.name.trim(),category:form.category||null,type:form.type,container:form.container||null,unit:form.unit||'un',min_stock:parseInt(form.min_stock)||0,last_purchase_value:form.last_purchase_value?parseFloat(form.last_purchase_value):null,expiration_date:form.expiration_date||null,notes:form.notes||null,barcode:form.barcode.trim()||null}
     console.log('[save] profile:', profile)
     console.log('[save] payload:', payload)
     const {data,error}=editItem?await sb.from('products').update(payload).eq('id',editItem.id).select():await sb.from('products').insert(payload).select()
     console.log('[save] data:', data, 'error:', error)
-    if(error){setFormError(error.message);setSaving(false);return}
+    if(error){
+      let msg=error.message
+      if(error.code==='23505'&&error.message.includes('products_church_barcode_unique')){
+        // Diz qual produto já usa o código (pode estar desativado e fora da lista)
+        const {data:other}=await sb.from('products').select('name,is_active').eq('church_id',profile.church_id).eq('barcode',payload.barcode!).maybeSingle()
+        msg='Já existe um produto com esse código de barras'+(other?': '+other.name+(other.is_active?'':' (desativado)'):'')+'.'
+      }
+      setFormError(msg);setSaving(false);return
+    }
     if(!data||data.length===0){setFormError('Nenhum dado retornado — verifique RLS no Supabase.');setSaving(false);return}
     setShowModal(false);setSaving(false);load()
   }
