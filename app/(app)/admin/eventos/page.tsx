@@ -16,7 +16,7 @@ const FIELD_TYPE_LABEL: Record<FieldType, string> = {
   number: 'Número', text: 'Texto curto', textarea: 'Texto longo',
   boolean: 'Sim/Não', date: 'Data', member_relation: 'Relação com membros',
 }
-type TypeField = { id: string; event_type_id: string; field_key: string; label: string; field_type: FieldType; is_required: boolean; sort_order: number; is_active: boolean }
+type TypeField = { id: string; event_type_id: string; field_key: string; label: string; field_type: FieldType; is_required: boolean; sort_order: number; is_active: boolean; required_after_event: boolean }
 type EventType = { id: string; name: string }
 type Event = { id: string; name: string; event_date: string | null; event_time: string | null; description: string | null; is_active: boolean; event_type_id: string | null; event_type?: EventType | null }
 type RegisteredMember = { id: string; full_name: string }
@@ -24,10 +24,19 @@ type Attachment = { id: string; file_url: string; file_name: string; file_size: 
 
 const blankForm = { name: '', date: '', time: '', event_type_id: '', desc: '' }
 
-// Primeiro e último dia do mês corrente em São Paulo (toISOString usaria UTC e
-// deslocaria o período à noite)
+// Data de hoje (AAAA-MM-DD) em São Paulo; toISOString usaria UTC e mudaria o dia à noite
+function todayInSaoPaulo() {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date())
+}
+
+// Sempre obrigatório, ou obrigatório a partir do dia do evento. Sem data não há "depois"
+function isRequired(def: TypeField, eventDate: string) {
+  return def.is_required || (def.required_after_event && !!eventDate && eventDate <= todayInSaoPaulo())
+}
+
+// Primeiro e último dia do mês corrente em São Paulo
 function currentMonthRange() {
-  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date())
+  const today = todayInSaoPaulo()
   const [year, month] = today.split('-').map(Number)
   const prefix = today.slice(0, 7)
   return { from: `${prefix}-01`, to: `${prefix}-${new Date(Date.UTC(year, month, 0)).getUTCDate()}` }
@@ -226,12 +235,15 @@ export default function EventosPage() {
 
   function validateCustomFields(): string | null {
     for (const def of customFieldDefs) {
-      if (!def.is_required) continue
+      if (!isRequired(def, form.date)) continue
+      const message = def.is_required
+        ? `O campo "${def.label}" é obrigatório.`
+        : `O campo "${def.label}" é obrigatório a partir da data do evento (${form.date.split('-').reverse().join('/')}). Preencha para salvar.`
       if (def.field_type === 'member_relation') {
-        if (!(customMembers[def.id] || []).length) return `O campo "${def.label}" é obrigatório.`
+        if (!(customMembers[def.id] || []).length) return message
       } else {
         const v = customValues[def.id]
-        if (v === undefined || v === '') return `O campo "${def.label}" é obrigatório.`
+        if (v === undefined || v === '') return message
       }
     }
     return null
@@ -404,7 +416,7 @@ export default function EventosPage() {
       {showForm && (
         <Card ref={formRef} className="ui-form">
           <h2 className="ui-section-title">{editId ? 'Editar evento' : 'Novo evento'}</h2>
-          {error && <div className="ui-alert ui-alert-danger" role="alert"><Icon name="error" />{error}</div>}
+          {error && <div ref={el => el?.scrollIntoView({ block: 'nearest' })} className="ui-alert ui-alert-danger" role="alert"><Icon name="error" />{error}</div>}
 
           <div className="ui-form-grid">
             <div>
@@ -439,7 +451,8 @@ export default function EventosPage() {
               <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                 {customFieldDefs.map(def => (
                   <div key={def.id}>
-                    <label className="ui-label">{def.label}{def.is_required ? ' *' : ''}</label>
+                    <label className="ui-label">{def.label}{isRequired(def, form.date) ? ' *' : ''}</label>
+                    {def.required_after_event && !isRequired(def, form.date) && <p className="ui-hint">Opcional por enquanto; obrigatório a partir da data do evento.</p>}
                     {def.field_type === 'number' && (
                       <input type="number" value={customValues[def.id] ?? ''} onChange={e => setCustomValue(def.id, e.target.value)} />
                     )}

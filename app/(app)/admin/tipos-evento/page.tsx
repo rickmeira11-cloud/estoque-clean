@@ -19,7 +19,7 @@ const FIELD_TYPE_LABEL: Record<FieldType, string> = {
   number: 'Número', text: 'Texto curto', textarea: 'Texto longo',
   boolean: 'Sim/Não', date: 'Data', member_relation: 'Relação com membros',
 }
-type TypeField = { id: string; event_type_id: string; field_key: string; label: string; field_type: FieldType; is_required: boolean; sort_order: number; is_active: boolean }
+type TypeField = { id: string; event_type_id: string; field_key: string; label: string; field_type: FieldType; is_required: boolean; sort_order: number; is_active: boolean; required_after_event: boolean }
 
 const FIELDS: FieldDef[] = [
   { type: 'text', key: 'name', label: 'Nome', placeholder: 'Ex: Culto, Batismo...', required: true },
@@ -33,7 +33,7 @@ function slugify(s: string): string {
     .replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '')
 }
 
-const blankCustomField = { label: '', field_type: 'text' as FieldType, is_required: false }
+const blankCustomField = { label: '', field_type: 'text' as FieldType, is_required: false, required_after_event: false }
 
 export default function TiposEventoPage() {
   const { profile, isAdmin } = useProfile()
@@ -104,7 +104,7 @@ export default function TiposEventoPage() {
 
   function openEditField(f: TypeField) {
     setEditFieldId(f.id)
-    setFieldForm({ label: f.label, field_type: f.field_type, is_required: f.is_required })
+    setFieldForm({ label: f.label, field_type: f.field_type, is_required: f.is_required, required_after_event: f.required_after_event })
     setFieldError(null)
     setShowFieldForm(true)
   }
@@ -121,6 +121,7 @@ export default function TiposEventoPage() {
         label: fieldForm.label.trim(),
         field_type: fieldForm.field_type,
         is_required: fieldForm.is_required,
+        required_after_event: fieldForm.required_after_event,
       }).eq('id', editFieldId)
       if (error) { setFieldError(error.message); setFieldSaving(false); return }
     } else {
@@ -133,6 +134,7 @@ export default function TiposEventoPage() {
         label: fieldForm.label.trim(),
         field_type: fieldForm.field_type,
         is_required: fieldForm.is_required,
+        required_after_event: fieldForm.required_after_event,
         sort_order: existing.length,
       })
       if (error) { setFieldError(error.code === '23505' ? 'Já existe um campo com essa chave neste tipo.' : error.message); setFieldSaving(false); return }
@@ -206,8 +208,12 @@ export default function TiposEventoPage() {
                       {editFieldId && <p className="ui-hint">O tipo não pode ser alterado após criado.</p>}
                     </div>
                     <label className="ui-check">
-                      <input type="checkbox" checked={fieldForm.is_required} onChange={e => setFieldForm(f => ({ ...f, is_required: e.target.checked }))} />
-                      Campo obrigatório
+                      <input type="checkbox" checked={fieldForm.is_required} onChange={e => setFieldForm(f => ({ ...f, is_required: e.target.checked, required_after_event: e.target.checked ? false : f.required_after_event }))} />
+                      Sempre obrigatório (desde o cadastro)
+                    </label>
+                    <label className="ui-check">
+                      <input type="checkbox" checked={fieldForm.required_after_event} onChange={e => setFieldForm(f => ({ ...f, required_after_event: e.target.checked, is_required: e.target.checked ? false : f.is_required }))} />
+                      Só exigir a partir da data do evento
                     </label>
                     <div className="ui-actions">
                       <Button onClick={() => setShowFieldForm(false)}>Cancelar</Button>
@@ -222,7 +228,7 @@ export default function TiposEventoPage() {
                     rowKey={f => f.id}
                     dimmed={f => !f.is_active}
                     columns={[
-                      { header: 'Campo', kind: 'primary', cell: f => <>{f.label} {f.is_required && <span style={{ color: 'var(--empty)' }}>*</span>}</> },
+                      { header: 'Campo', kind: 'primary', cell: f => <>{f.label} {f.is_required && <span style={{ color: 'var(--empty)' }}>*</span>}{f.required_after_event && <span className="ui-hint"> (obrigatório após o evento)</span>}</> },
                       { header: 'Tipo', cell: f => FIELD_TYPE_LABEL[f.field_type] },
                       { header: 'Chave', cell: f => f.field_key },
                       { header: 'Status', align: 'center', cell: f => <ActiveBadge active={f.is_active} /> },
