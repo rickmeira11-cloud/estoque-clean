@@ -1,4 +1,5 @@
 'use client'
+import { RowButton, Badge } from '@/components/DataTable'
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useProfile } from '@/hooks/useProfile'
@@ -71,30 +72,16 @@ export default function DepositosPage() {
       onToggle={onToggle}
       getSearchText={l => l.name + ' ' + (l.description || '')}
       searchPlaceholder="Buscar depósito..."
-      renderItem={(loc, actions, isAdmin) => (
-        <div style={{ borderRadius: 'var(--radius)', background: 'var(--bg-card)', border: `1px solid ${loc.is_active ? 'var(--border)' : 'rgba(255,255,255,0.03)'}`, opacity: loc.is_active ? 1 : 0.5, overflow: 'hidden' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '14px 16px' }}>
-            <div style={{ width: '38px', height: '38px', borderRadius: '9px', background: 'var(--brand-dim)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--brand-light)" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
-              </svg>
-            </div>
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontSize: '14px', fontWeight: '600', color: 'var(--text-1)' }}>{loc.name}</div>
-              {loc.description && <div style={{ fontSize: '11px', color: 'var(--text-3)', marginTop: '2px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{loc.description}</div>}
-            </div>
-            <span style={{ fontSize: '11px', padding: '3px 10px', borderRadius: '99px', background: loc.is_active ? 'var(--ok-dim)' : 'rgba(255,255,255,0.05)', color: loc.is_active ? 'var(--ok)' : 'var(--text-3)', flexShrink: 0 }}>
-              {loc.is_active ? 'Ativo' : 'Inativo'}
-            </span>
-          </div>
-          {isAdmin && (
-            <div style={{ display: 'flex', borderTop: '1px solid var(--border)' }}>
-              <button onClick={actions.onEdit}   style={{ flex: 1, padding: '10px', background: 'transparent', border: 'none', borderRight: '1px solid var(--border)', fontSize: '13px', color: 'var(--text-2)', cursor: 'pointer', fontWeight: '500' }}>Editar</button>
-              <button onClick={actions.onToggle} style={{ flex: 1, padding: '10px', background: 'transparent', border: 'none', fontSize: '13px', color: loc.is_active ? 'var(--empty)' : 'var(--ok)', cursor: 'pointer', fontWeight: '500' }}>{loc.is_active ? 'Desativar' : 'Ativar'}</button>
-            </div>
-          )}
-        </div>
-      )}
+      dimmed={l => !l.is_active}
+      columns={[
+        { header: 'Nome', kind: 'primary', sortValue: l => l.name, cell: l => l.name },
+        { header: 'Descrição', sortValue: l => l.description || '', cell: l => l.description || '—' },
+        { header: 'Status', align: 'center', cell: x => <Badge tone={x.is_active ? 'ok' : 'muted'}>{x.is_active ? 'Ativo' : 'Inativo'}</Badge> },
+      ]}
+      rowActions={(loc, actions) => (<>
+        <RowButton onClick={actions.onEdit}>Editar</RowButton>
+        <RowButton tone={loc.is_active ? 'danger' : 'ok'} onClick={actions.onToggle}>{loc.is_active ? 'Desativar' : 'Ativar'}</RowButton>
+      </>)}
     />
   )
 }

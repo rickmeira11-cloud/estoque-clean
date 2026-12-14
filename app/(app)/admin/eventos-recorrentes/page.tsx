@@ -1,4 +1,5 @@
 'use client'
+import DataTable, { RowButton, Badge } from '@/components/DataTable'
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useProfile } from '@/hooks/useProfile'
@@ -187,34 +188,22 @@ export default function EventosRecorrentesPage() {
           {filteredRules.length === 0 ? (
             <div style={{ textAlign:'center', padding:'60px', color:'var(--text-3)' }}>Nenhuma regra encontrada para essa busca.</div>
           ) : (
-        <div style={{ display:'flex', flexDirection:'column', gap:'10px' }}>
-          {filteredRules.map(r => (
-            <div className="list-row" key={r.id} style={{ display:'flex', justifyContent:'space-between', alignItems:'center', padding:'14px 18px', borderRadius:'var(--radius)', background:'var(--bg-card)', border:`1px solid ${r.is_active ? 'var(--border)' : 'rgba(255,255,255,0.04)'}`, opacity:r.is_active?1:0.55, gap:'12px', flexWrap:'wrap' }}>
-              <div style={{ flex:1, minWidth:0 }}>
-                <div style={{ display:'flex', alignItems:'center', gap:'8px', flexWrap:'wrap' }}>
-                  <span style={{ fontSize:'14px', fontWeight:'600', color:'var(--text-1)' }}>{r.name}</span>
-                  <span style={{ fontSize:'11px', padding:'2px 10px', borderRadius:'99px', background:'var(--brand-dim)', color:'var(--brand-light)', fontWeight:'600' }}>{FREQ_LABEL[r.frequency]}</span>
-                  {r.event_type_id && (
-                    <span style={{ fontSize:'11px', padding:'2px 10px', borderRadius:'99px', background:'var(--bg-3)', color:'var(--text-2)' }}>
-                      {eventTypes.find(et => et.id === r.event_type_id)?.name || 'Tipo removido'}
-                    </span>
-                  )}
-                  {!r.is_active && <span style={{ fontSize:'10px', padding:'2px 8px', borderRadius:'99px', background:'var(--bg-3)', color:'var(--text-3)' }}>Pausada</span>}
-                </div>
-                <div style={{ fontSize:'12px', color:'var(--text-3)', marginTop:'3px' }}>
-                  {ruleDescription(r)}{r.event_time && ` às ${r.event_time.slice(0,5)}`} · cria {r.lead_days} dia(s) antes
-                  {r.description && ' · ' + r.description}
-                </div>
-              </div>
-              {isAdmin && (
-                <div style={{ display:'flex', gap:'6px', flexShrink:0 }}>
-                  <button onClick={() => toggle(r)} style={{ padding:'5px 12px', borderRadius:'6px', background:'transparent', border:'1px solid var(--border)', color:r.is_active?'var(--low)':'var(--ok)', cursor:'pointer', fontSize:'11px' }}>{r.is_active ? 'Pausar' : 'Ativar'}</button>
-                  <button onClick={() => remove(r)} style={{ padding:'5px 12px', borderRadius:'6px', background:'transparent', border:'1px solid rgba(239,68,68,0.3)', color:'var(--empty)', cursor:'pointer', fontSize:'11px' }}>✕</button>
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
+        <DataTable
+          rows={filteredRules}
+          rowKey={r => r.id}
+          dimmed={r => !r.is_active}
+          columns={[
+            { header: 'Nome', kind: 'primary', sortValue: r => r.name, cell: r => <>{r.name}{r.description && <div style={{ fontSize: '11px', fontWeight: 400, color: 'var(--text-3)' }}>{r.description}</div>}</> },
+            { header: 'Frequência', sortValue: r => FREQ_LABEL[r.frequency], cell: r => <Badge tone="brand">{FREQ_LABEL[r.frequency]}</Badge> },
+            { header: 'Tipo', cell: r => r.event_type_id ? eventTypes.find(et => et.id === r.event_type_id)?.name || 'Tipo removido' : '—' },
+            { header: 'Quando', cell: r => <>{ruleDescription(r)}{r.event_time && ` às ${r.event_time.slice(0,5)}`} · cria {r.lead_days} dia(s) antes</> },
+            { header: 'Status', align: 'center', cell: r => <Badge tone={r.is_active ? 'ok' : 'muted'}>{r.is_active ? 'Ativa' : 'Pausada'}</Badge> },
+            ...(isAdmin ? [{ header: 'Ações', kind: 'actions' as const, cell: (r: (typeof filteredRules)[number]) => <>
+              <RowButton tone={r.is_active ? 'warn' : 'ok'} onClick={() => toggle(r)}>{r.is_active ? 'Pausar' : 'Ativar'}</RowButton>
+              <RowButton tone="danger" onClick={() => remove(r)} title="Excluir">✕</RowButton>
+            </> }] : []),
+          ]}
+        />
           )}
         </>
       )}

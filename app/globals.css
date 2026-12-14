@@ -188,3 +188,46 @@ select option { background: var(--bg-3); }
   .church-link-row { grid-template-columns: minmax(0, 1fr) auto !important; }
   .church-link-row > select:first-child { grid-column: 1 / -1; }
 }
+
+/* ── Tabela padrão (components/DataTable.tsx) ───────── */
+.dt-wrap { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); }
+.data-table { width: 100%; border-collapse: collapse; font-size: 13px; color: var(--text-2); }
+.data-table > thead > tr > th { padding: 10px 14px; background: var(--bg-3); font-size: 11px; font-weight: 600; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap; }
+.data-table > thead > tr > th:first-child { border-top-left-radius: var(--radius); }
+.data-table > thead > tr > th:last-child { border-top-right-radius: var(--radius); }
+.data-table th button { background: none; border: none; padding: 0; font: inherit; color: inherit; text-transform: inherit; letter-spacing: inherit; cursor: pointer; }
+.data-table > tbody > tr > td { padding: 10px 14px; border-top: 1px solid var(--border); vertical-align: middle; }
+.data-table > tbody > tr.dt-dim > td { opacity: 0.55; }
+.data-table > tbody > tr.dt-click { cursor: pointer; }
+.data-table > tbody > tr.dt-click:hover > td { background: var(--bg-3); }
+.data-table > tbody > tr > td.dt-primary { font-weight: 500; color: var(--text-1); }
+.data-table > tbody > tr > td.dt-avatar { width: 1%; padding-right: 0; }
+.data-table > tbody > tr > td.dt-actions { width: 1%; white-space: nowrap; }
+.data-table > tbody > tr.dt-expanded > td { background: var(--bg-2); padding: 14px; }
+.dt-buttons { display: flex; gap: 6px; justify-content: flex-end; }
+.dt-btn { padding: 4px 10px; background: transparent; border: 1px solid var(--border); border-radius: 6px; font-size: 12px; color: var(--text-2); cursor: pointer; white-space: nowrap; }
+.dt-btn-danger { color: var(--empty); }
+.dt-btn-ok { color: var(--ok); }
+.dt-btn-warn { color: var(--low); }
+.dt-btn-active { background: var(--brand-dim); border-color: var(--brand); color: var(--brand-light); }
+.dt-badge { display: inline-block; font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: 99px; background: var(--bg-3); color: var(--text-3); white-space: nowrap; }
+.dt-badge-ok { background: var(--ok-dim); color: var(--ok); }
+.dt-badge-brand { background: var(--brand-dim); color: var(--brand-light); }
+.dt-sort-mobile { display: none; }
+
+@media (max-width: 768px) {
+  .app-main div.dt-wrap:has(> table) { overflow: visible !important; }
+  .dt-sort-mobile { display: block; width: calc(100% - 16px); margin: 8px; }
+  .app-main table.data-table { min-width: 0; }
+  .data-table, .data-table > tbody { display: block; }
+  .data-table > thead { display: none; }
+  .data-table > tbody > tr { display: flex; flex-wrap: wrap; align-items: center; column-gap: 10px; row-gap: 4px; padding: 12px; border-top: 1px solid var(--border); }
+  .data-table > tbody > tr > td { display: block; width: 100% !important; padding: 0; border: none; text-align: left !important; overflow-wrap: anywhere; }
+  .data-table > tbody > tr > td:not(.dt-primary):not(.dt-avatar):not(.dt-actions)::before { content: attr(data-label) ': '; font-size: 11px; color: var(--text-3); }
+  .data-table > tbody > tr > td.dt-avatar { width: auto !important; flex: 0 0 auto; }
+  .data-table > tbody > tr > td.dt-primary { width: auto !important; flex: 1 1 60%; }
+  .data-table > tbody > tr > td.dt-actions { white-space: normal; margin-top: 4px; }
+  .data-table .dt-buttons { justify-content: flex-start; flex-wrap: wrap; }
+  .data-table > tbody > tr.dt-expanded { padding: 0; }
+  .data-table > tbody > tr.dt-expanded > td { padding: 12px; }
+}

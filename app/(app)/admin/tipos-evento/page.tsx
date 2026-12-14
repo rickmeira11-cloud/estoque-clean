@@ -1,4 +1,5 @@
 'use client'
+import DataTable, { RowButton, Badge, type Column } from '@/components/DataTable'
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useProfile } from '@/hooks/useProfile'
@@ -160,37 +161,22 @@ export default function TiposEventoPage() {
         onToggle={onToggle}
         getSearchText={et => et.name}
         searchPlaceholder="Buscar tipo de evento..."
-        renderItem={(et, actions, isAdmin) => (
-          <div style={{ display: 'flex', flexDirection: 'column', borderRadius: 'var(--radius)', background: 'var(--bg-card)', border: `1px solid ${et.is_active ? 'var(--border)' : 'rgba(255,255,255,0.04)'}`, opacity: et.is_active ? 1 : 0.6, overflow: 'hidden' }}>
-            <div className="list-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 18px', gap: '12px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span style={{ fontSize: '14px', fontWeight: '500', color: 'var(--text-1)' }}>{et.name}</span>
-                {!et.is_active && <span style={{ fontSize: '10px', padding: '2px 8px', borderRadius: '99px', background: 'var(--bg-3)', color: 'var(--text-3)' }}>Inativo</span>}
-                {(typeFields[et.id]?.length ?? 0) > 0 && (
-                  <span style={{ fontSize: '11px', padding: '1px 7px', borderRadius: '99px', background: 'var(--brand-dim)', color: 'var(--brand-light)' }}>
-                    {typeFields[et.id].length} campo{typeFields[et.id].length !== 1 ? 's' : ''}
-                  </span>
-                )}
-              </div>
-              <div style={{ display: 'flex', gap: '6px', flexShrink: 0 }}>
-                <button
-                  onClick={() => setSelected(selected?.id === et.id ? null : et)}
-                  style={{ padding: '5px 10px', borderRadius: '6px', background: selected?.id === et.id ? 'var(--brand-dim)' : 'transparent', border: `1px solid ${selected?.id === et.id ? 'var(--brand)' : 'var(--border)'}`, color: selected?.id === et.id ? 'var(--brand-light)' : 'var(--text-3)', cursor: 'pointer', fontSize: '11px' }}
-                >
-                  Campos personalizados
-                </button>
-                {isAdmin && (
-                  <>
-                    <button onClick={actions.onToggle} style={{ padding: '5px 10px', borderRadius: '6px', background: 'transparent', border: '1px solid var(--border)', color: 'var(--text-3)', cursor: 'pointer', fontSize: '11px' }}>{et.is_active ? 'Desativar' : 'Ativar'}</button>
-                    <button onClick={actions.onEdit}   style={{ padding: '5px 10px', borderRadius: '6px', background: 'transparent', border: '1px solid var(--border)', color: 'var(--text-3)', cursor: 'pointer', fontSize: '11px' }}>Editar</button>
-                    <button onClick={actions.onDelete} style={{ padding: '5px 10px', borderRadius: '6px', background: 'transparent', border: '1px solid rgba(239,68,68,0.3)', color: 'var(--empty)', cursor: 'pointer', fontSize: '11px' }}>✕</button>
-                  </>
-                )}
-              </div>
-            </div>
-
-            {selected?.id === et.id && (
-              <div style={{ borderTop: '1px solid var(--border)', padding: '14px 18px', background: 'var(--bg-2)' }}>
+        dimmed={et => !et.is_active}
+        columns={[
+          { header: 'Nome', kind: 'primary', sortValue: et => et.name, cell: et => et.name },
+          { header: 'Campos', align: 'center', sortValue: et => typeFields[et.id]?.length ?? 0, cell: et => typeFields[et.id]?.length ?? 0 },
+          { header: 'Status', align: 'center', cell: x => <Badge tone={x.is_active ? 'ok' : 'muted'}>{x.is_active ? 'Ativo' : 'Inativo'}</Badge> },
+        ]}
+        rowActions={(et, actions, isAdmin) => (<>
+          <RowButton tone={selected?.id === et.id ? 'active' : 'default'} onClick={() => setSelected(selected?.id === et.id ? null : et)}>Campos personalizados</RowButton>
+          {isAdmin && <>
+            <RowButton onClick={actions.onEdit}>Editar</RowButton>
+            <RowButton tone={et.is_active ? 'danger' : 'ok'} onClick={actions.onToggle}>{et.is_active ? 'Desativar' : 'Ativar'}</RowButton>
+            <RowButton tone="danger" onClick={actions.onDelete} title="Excluir">✕</RowButton>
+          </>}
+        </>)}
+        expanded={et => selected?.id === et.id && (
+          <div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
                   <span style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-2)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Campos personalizados</span>
                   {isAdmin && <button onClick={openNewField} style={{ padding: '4px 10px', borderRadius: '6px', background: 'var(--brand-dim)', border: '1px solid var(--brand)', color: 'var(--brand-light)', cursor: 'pointer', fontSize: '11px' }}>+ Novo campo</button>}
@@ -224,29 +210,24 @@ export default function TiposEventoPage() {
                 )}
 
                 {(typeFields[et.id]?.length ?? 0) > 0 ? (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                    {typeFields[et.id].map(f => (
-                      <div key={f.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 12px', borderRadius: '6px', background: 'var(--bg-card)', border: '1px solid var(--border)', opacity: f.is_active ? 1 : 0.5 }}>
-                        <div>
-                          <div style={{ fontSize: '13px', fontWeight: '500', color: 'var(--text-1)' }}>
-                            {f.label} {f.is_required && <span style={{ color: 'var(--empty)' }}>*</span>}
-                          </div>
-                          <div style={{ fontSize: '11px', color: 'var(--text-3)' }}>{FIELD_TYPE_LABEL[f.field_type]} · {f.field_key}{!f.is_active && ' · Inativo'}</div>
-                        </div>
-                        {isAdmin && (
-                          <div style={{ display: 'flex', gap: '6px' }}>
-                            <button onClick={() => toggleFieldActive(f)} style={{ padding: '4px 8px', borderRadius: '5px', background: 'transparent', border: '1px solid var(--border)', color: 'var(--text-3)', cursor: 'pointer', fontSize: '11px' }}>{f.is_active ? 'Desativar' : 'Ativar'}</button>
-                            <button onClick={() => openEditField(f)} style={{ padding: '4px 8px', borderRadius: '5px', background: 'transparent', border: '1px solid var(--border)', color: 'var(--text-3)', cursor: 'pointer', fontSize: '11px' }}>Editar</button>
-                          </div>
-                        )}
-                      </div>
-                    ))}
-                  </div>
+                  <DataTable<TypeField>
+                    rows={typeFields[et.id]}
+                    rowKey={f => f.id}
+                    dimmed={f => !f.is_active}
+                    columns={[
+                      { header: 'Campo', kind: 'primary', cell: f => <>{f.label} {f.is_required && <span style={{ color: 'var(--empty)' }}>*</span>}</> },
+                      { header: 'Tipo', cell: f => FIELD_TYPE_LABEL[f.field_type] },
+                      { header: 'Chave', cell: f => f.field_key },
+                      { header: 'Status', align: 'center', cell: f => <Badge tone={f.is_active ? 'ok' : 'muted'}>{f.is_active ? 'Ativo' : 'Inativo'}</Badge> },
+                      ...(isAdmin ? [{ header: 'Ações', kind: 'actions', cell: f => <>
+                        <RowButton onClick={() => openEditField(f)}>Editar</RowButton>
+                        <RowButton tone={f.is_active ? 'danger' : 'ok'} onClick={() => toggleFieldActive(f)}>{f.is_active ? 'Desativar' : 'Ativar'}</RowButton>
+                      </> } as Column<TypeField>] : []),
+                    ]}
+                  />
                 ) : (
                   !showFieldForm && <p style={{ fontSize: '13px', color: 'var(--text-3)', margin: 0 }}>Nenhum campo personalizado ainda.</p>
                 )}
-              </div>
-            )}
           </div>
         )}
       />

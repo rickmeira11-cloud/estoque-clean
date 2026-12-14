@@ -1,4 +1,5 @@
 'use client'
+import DataTable, { RowButton, Badge } from '@/components/DataTable'
 import { useEffect, useState, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useProfile } from '@/hooks/useProfile'
@@ -31,7 +32,6 @@ export default function EventosPage() {
   const [memberOptions, setMemberOptions] = useState<RegisteredMember[]>([])
 
   const [search,     setSearch]     = useState('')
-  const [sortBy, setSortBy] = useState<'data' | 'nome'>('data')
   const [filterType, setFilterType] = useState('')
   const [filterFrom, setFilterFrom] = useState(() => { const d = new Date(); d.setDate(1); return d.toISOString().split('T')[0] })
   const [filterTo,   setFilterTo]   = useState(() => { const d = new Date(); d.setMonth(d.getMonth() + 1, 0); return d.toISOString().split('T')[0] })
@@ -65,8 +65,6 @@ export default function EventosPage() {
     if (filterTo && (!ev.event_date || ev.event_date > filterTo)) return false
     return true
   })
-  // A consulta já vem por data; "nome" reordena em ordem alfabética
-  if (sortBy === 'nome') filteredEvents.sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'))
 
   async function loadTypes() {
     const { data } = await createClient()
@@ -322,10 +320,6 @@ export default function EventosPage() {
         </select>
         <input type="date" value={filterFrom} onChange={e => setFilterFrom(e.target.value)} style={INPUT_STYLE} title="De" />
         <input type="date" value={filterTo} onChange={e => setFilterTo(e.target.value)} style={INPUT_STYLE} title="Até" />
-        <select value={sortBy} onChange={e => setSortBy(e.target.value as 'data' | 'nome')} style={INPUT_STYLE} title="Ordenar">
-          <option value="data">Ordenar por data</option>
-          <option value="nome">Ordenar A–Z</option>
-        </select>
       </div>
 
       {showForm && (
@@ -468,30 +462,22 @@ export default function EventosPage() {
       ) : filteredEvents.length === 0 ? (
         <div style={{ textAlign: 'center', padding: '60px 0', color: 'var(--text-3)', fontSize: '14px' }}>Nenhum evento encontrado para esse filtro.</div>
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-          {filteredEvents.map(ev => (
-            <div className="list-row" key={ev.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '14px 18px', borderRadius: 'var(--radius)', background: 'var(--bg-card)', border: `1px solid ${ev.is_active ? 'var(--border)' : 'rgba(255,255,255,0.04)'}`, opacity: ev.is_active ? 1 : 0.6, gap: '12px', flexWrap: 'wrap' }}>
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span style={{ fontSize: '14px', fontWeight: '600', color: 'var(--text-1)' }}>{ev.name}</span>
-                  {!ev.is_active && <span style={{ fontSize: '10px', padding: '2px 8px', borderRadius: '99px', background: 'var(--bg-3)', color: 'var(--text-3)' }}>Inativo</span>}
-                </div>
-                <div style={{ fontSize: '12px', color: 'var(--text-3)', marginTop: '3px', display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
-                  {ev.event_date && <span>📅 {new Date(ev.event_date + 'T12:00:00').toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' })}{ev.event_time && ` às ${ev.event_time.slice(0,5)}`}</span>}
-                  {ev.event_type && <span style={{ padding: '1px 7px', borderRadius: '99px', background: 'var(--brand-dim)', color: 'var(--brand-light)', fontSize: '11px' }}>{ev.event_type.name}</span>}
-                  {ev.description && <span>· {ev.description}</span>}
-                </div>
-              </div>
-              {isAdmin && (
-                <div style={{ display: 'flex', gap: '6px', flexShrink: 0 }}>
-                  <button onClick={() => onToggle(ev)} style={{ padding: '5px 10px', borderRadius: '6px', background: 'transparent', border: '1px solid var(--border)', color: 'var(--text-3)', cursor: 'pointer', fontSize: '11px' }}>{ev.is_active ? 'Desativar' : 'Ativar'}</button>
-                  <button onClick={() => openEdit(ev)} style={{ padding: '5px 10px', borderRadius: '6px', background: 'transparent', border: '1px solid var(--border)', color: 'var(--text-3)', cursor: 'pointer', fontSize: '11px' }}>Editar</button>
-                  <button onClick={() => onDelete(ev)} style={{ padding: '5px 10px', borderRadius: '6px', background: 'transparent', border: '1px solid rgba(239,68,68,0.3)', color: 'var(--empty)', cursor: 'pointer', fontSize: '11px' }}>✕</button>
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
+        <DataTable
+          rows={filteredEvents}
+          rowKey={ev => ev.id}
+          dimmed={ev => !ev.is_active}
+          columns={[
+            { header: 'Nome', kind: 'primary', sortValue: ev => ev.name, cell: ev => <>{ev.name}{ev.description && <div style={{ fontSize: '11px', fontWeight: 400, color: 'var(--text-3)' }}>{ev.description}</div>}</> },
+            { header: 'Data', sortValue: ev => ev.event_date || '', cell: ev => ev.event_date ? new Date(ev.event_date + 'T12:00:00').toLocaleDateString('pt-BR') + (ev.event_time ? ` às ${ev.event_time.slice(0,5)}` : '') : '—' },
+            { header: 'Tipo', sortValue: ev => ev.event_type?.name || '', cell: ev => ev.event_type ? <Badge tone="brand">{ev.event_type.name}</Badge> : '—' },
+            { header: 'Status', align: 'center', cell: ev => <Badge tone={ev.is_active ? 'ok' : 'muted'}>{ev.is_active ? 'Ativo' : 'Inativo'}</Badge> },
+            ...(isAdmin ? [{ header: 'Ações', kind: 'actions' as const, cell: (ev: (typeof filteredEvents)[number]) => <>
+              <RowButton onClick={() => openEdit(ev)}>Editar</RowButton>
+              <RowButton tone={ev.is_active ? 'danger' : 'ok'} onClick={() => onToggle(ev)}>{ev.is_active ? 'Desativar' : 'Ativar'}</RowButton>
+              <RowButton tone="danger" onClick={() => onDelete(ev)} title="Excluir">✕</RowButton>
+            </> }] : []),
+          ]}
+        />
       )}
     </div>
   )

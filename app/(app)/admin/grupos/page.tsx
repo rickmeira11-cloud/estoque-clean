@@ -1,4 +1,5 @@
 'use client'
+import DataTable, { RowButton, Badge, type Column } from '@/components/DataTable'
 import { useEffect, useState, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useProfile } from '@/hooks/useProfile'
@@ -193,39 +194,24 @@ export default function GruposPage() {
         onToggle={onToggle}
         getSearchText={g => g.name + ' ' + (g.address || '')}
         searchPlaceholder="Buscar grupo..."
-        renderItem={(g, actions, isAdmin) => (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 0, borderRadius: 'var(--radius)', background: 'var(--bg-card)', border: `1px solid ${g.is_active ? 'var(--border)' : 'rgba(255,255,255,0.04)'}`, opacity: g.is_active ? 1 : 0.6, overflow: 'hidden' }}>
-            <div className="list-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '14px 18px', gap: '12px', flexWrap: 'wrap' }}>
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                  <span style={{ fontSize: '14px', fontWeight: '600', color: 'var(--text-1)' }}>{g.name}</span>
-                  {!g.is_active && <span style={{ fontSize: '10px', padding: '2px 8px', borderRadius: '99px', background: 'var(--bg-3)', color: 'var(--text-3)' }}>Inativo</span>}
-                  <span style={{ fontSize: '11px', padding: '1px 7px', borderRadius: '99px', background: 'var(--brand-dim)', color: 'var(--brand-light)' }}>
-                    {WEEKDAY_LABEL[g.weekday]} · {g.time.slice(0,5)}
-                  </span>
-                </div>
-                <div style={{ fontSize: '12px', color: 'var(--text-3)', marginTop: '3px', display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-                  {g.address && <span>📍 {g.address}</span>}
-                  <span>👥 {g.members?.length ?? 0} {g.members?.length === 1 ? 'membro' : 'membros'}</span>
-                </div>
-              </div>
-              <div style={{ display: 'flex', gap: '6px', flexShrink: 0, flexWrap: 'wrap' }}>
-                <button
-                  onClick={() => setSelected(selected?.id === g.id ? null : g)}
-                  style={{ padding: '5px 10px', borderRadius: '6px', background: selected?.id === g.id ? 'var(--brand-dim)' : 'transparent', border: `1px solid ${selected?.id === g.id ? 'var(--brand)' : 'var(--border)'}`, color: selected?.id === g.id ? 'var(--brand-light)' : 'var(--text-3)', cursor: 'pointer', fontSize: '11px' }}
-                >
-                  Membros
-                </button>
-                {isAdmin && <>
-                  <button onClick={actions.onToggle} style={{ padding: '5px 10px', borderRadius: '6px', background: 'transparent', border: '1px solid var(--border)', color: 'var(--text-3)', cursor: 'pointer', fontSize: '11px' }}>{g.is_active ? 'Desativar' : 'Ativar'}</button>
-                  <button onClick={actions.onEdit}   style={{ padding: '5px 10px', borderRadius: '6px', background: 'transparent', border: '1px solid var(--border)', color: 'var(--text-3)', cursor: 'pointer', fontSize: '11px' }}>Editar</button>
-                </>}
-              </div>
-            </div>
-
+        dimmed={g => !g.is_active}
+        columns={[
+          { header: 'Nome', kind: 'primary', sortValue: g => g.name, cell: g => g.name },
+          { header: 'Dia e hora', sortValue: g => `${g.weekday} ${g.time}`, cell: g => `${WEEKDAY_LABEL[g.weekday]} · ${g.time.slice(0,5)}` },
+          { header: 'Endereço', cell: g => g.address || '—' },
+          { header: 'Membros', align: 'center', sortValue: g => g.members?.length ?? 0, cell: g => g.members?.length ?? 0 },
+          { header: 'Status', align: 'center', cell: x => <Badge tone={x.is_active ? 'ok' : 'muted'}>{x.is_active ? 'Ativo' : 'Inativo'}</Badge> },
+        ]}
+        rowActions={(g, actions, isAdmin) => (<>
+          <RowButton tone={selected?.id === g.id ? 'active' : 'default'} onClick={() => setSelected(selected?.id === g.id ? null : g)}>Membros</RowButton>
+          {isAdmin && <>
+            <RowButton onClick={actions.onEdit}>Editar</RowButton>
+            <RowButton tone={g.is_active ? 'danger' : 'ok'} onClick={actions.onToggle}>{g.is_active ? 'Desativar' : 'Ativar'}</RowButton>
+          </>}
+        </>)}
+        expanded={g => selected?.id === g.id && (
+          <div>
             {/* Painel de membros inline */}
-            {selected?.id === g.id && (
-              <div style={{ borderTop: '1px solid var(--border)', padding: '14px 18px', background: 'var(--bg-2)' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
                   <span style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-2)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Membros do grupo</span>
                   {isAdmin && (
@@ -279,29 +265,18 @@ export default function GruposPage() {
 
                 {/* Lista de membros */}
                 {selectedUpdated?.members && selectedUpdated.members.length > 0 ? (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                    {selectedUpdated.members.map(mem => (
-                      <div key={mem.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 12px', borderRadius: '6px', background: 'var(--bg-card)', border: '1px solid var(--border)' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                          <div style={{ width: 28, height: 28, borderRadius: '50%', background: 'var(--brand-dim)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '12px', fontWeight: 600, color: 'var(--brand-light)', flexShrink: 0 }}>
-                            {mem.member_name.charAt(0).toUpperCase()}
-                          </div>
-                          <div>
-                            <div style={{ fontSize: '13px', fontWeight: '500', color: 'var(--text-1)' }}>{mem.member_name}</div>
-                            <div style={{ fontSize: '11px', color: 'var(--text-3)' }}>{ROLE_LABEL[mem.role]}</div>
-                          </div>
-                        </div>
-                        {isAdmin && (
-                          <button onClick={() => removeMem(mem.id)} style={{ padding: '4px 8px', borderRadius: '5px', background: 'transparent', border: '1px solid rgba(239,68,68,0.3)', color: 'var(--empty)', cursor: 'pointer', fontSize: '11px' }}>Remover</button>
-                        )}
-                      </div>
-                    ))}
-                  </div>
+                  <DataTable<GroupMember>
+                    rows={selectedUpdated.members}
+                    rowKey={m => m.id}
+                    columns={[
+                      { header: 'Membro', kind: 'primary', sortValue: m => m.member_name, cell: m => m.member_name },
+                      { header: 'Papel', cell: m => ROLE_LABEL[m.role] },
+                      ...(isAdmin ? [{ header: 'Ações', kind: 'actions', cell: m => <RowButton tone="danger" onClick={() => removeMem(m.id)}>Remover</RowButton> } as Column<GroupMember>] : []),
+                    ]}
+                  />
                 ) : (
                   !showMemForm && <p style={{ fontSize: '13px', color: 'var(--text-3)', margin: 0 }}>Nenhum membro vinculado ainda.</p>
                 )}
-              </div>
-            )}
           </div>
         )}
       />

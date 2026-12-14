@@ -1,5 +1,6 @@
 // @ts-nocheck
 'use client'
+import DataTable, { RowButton, Badge } from '@/components/DataTable'
 import { useEffect, useState, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useProfile } from '@/hooks/useProfile'
@@ -22,7 +23,7 @@ export default function UsuariosPage() {
   const [pendentes,    setPendentes]    = useState([])
   const [approvingId,  setApprovingId]  = useState(null)
   const [approveForm,  setApproveForm]  = useState({ church_id: '', role: 'operator' })
-  const [viewMode,     setViewMode]     = useState('cards')
+  const [viewMode,     setViewMode]     = useState('list')
   const [search,       setSearch]       = useState('')
   const formRef  = useRef(null)
   const firstRef = useRef(null)
@@ -294,45 +295,23 @@ export default function UsuariosPage() {
       ) : filteredUsers.length === 0 ? (
         <div style={{ textAlign:'center', padding:'40px', fontSize:'13px', color:'var(--text-3)', background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:'12px' }}>Nenhum usuario encontrado para essa busca.</div>
       ) : viewMode === 'list' ? (
-        <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: '12px', overflowX: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px', minWidth: '720px' }}>
-            <thead>
-              <tr style={{ borderBottom: '1px solid var(--border)' }}>
-                <th style={{ padding: '10px 14px', textAlign: 'left', fontSize: '11px', color: 'var(--text-3)', fontWeight: '500', width: '36px' }}></th>
-                <th style={{ padding: '10px 14px', textAlign: 'left', fontSize: '11px', color: 'var(--text-3)', fontWeight: '500' }}>Nome</th>
-                <th style={{ padding: '10px 14px', textAlign: 'left', fontSize: '11px', color: 'var(--text-3)', fontWeight: '500' }}>E-mail</th>
-                <th style={{ padding: '10px 14px', textAlign: 'left', fontSize: '11px', color: 'var(--text-3)', fontWeight: '500' }}>Igreja</th>
-                <th style={{ padding: '10px 14px', textAlign: 'center', fontSize: '11px', color: 'var(--text-3)', fontWeight: '500' }}>Papel</th>
-                <th style={{ padding: '10px 14px', textAlign: 'center', fontSize: '11px', color: 'var(--text-3)', fontWeight: '500' }}>Status</th>
-                <th style={{ padding: '10px 14px', textAlign: 'right', fontSize: '11px', color: 'var(--text-3)', fontWeight: '500' }}>Ações</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredUsers.map((u, idx) => (
-                <tr key={u.id} style={{ borderBottom: idx < filteredUsers.length - 1 ? '1px solid var(--border)' : 'none', opacity: u.is_active ? 1 : 0.5 }}>
-                  <td style={{ padding: '10px 14px' }}>
-                    <div style={{ width: '32px', height: '32px', borderRadius: '50%', background: 'var(--brand-dim)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '13px', fontWeight: '700', color: 'var(--brand-light)' }}>{(u.name||u.email||'?').charAt(0).toUpperCase()}</div>
-                  </td>
-                  <td style={{ padding: '10px 14px', fontWeight: '500', color: 'var(--text-1)' }}>{u.name||'(sem nome)'}</td>
-                  <td style={{ padding: '10px 14px', color: 'var(--text-3)', fontSize: '12px' }}>{u.email}</td>
-                  <td style={{ padding: '10px 14px', color: 'var(--text-3)' }}>{u.church?.name || '—'}</td>
-                  <td style={{ padding: '10px 14px', textAlign: 'center' }}>
-                    <span style={{ fontSize: '11px', padding: '2px 8px', borderRadius: '99px', background: 'var(--brand-dim)', color: 'var(--brand-light)', fontWeight: '500' }}>{ROLES[u.role]||u.role}</span>
-                  </td>
-                  <td style={{ padding: '10px 14px', textAlign: 'center' }}>
-                    <span style={{ fontSize: '11px', padding: '2px 8px', borderRadius: '99px', background: u.is_active ? 'var(--ok-dim)' : 'rgba(255,255,255,0.05)', color: u.is_active ? 'var(--ok)' : 'var(--text-3)' }}>{u.is_active ? 'Ativo' : 'Inativo'}</span>
-                  </td>
-                  <td style={{ padding: '10px 14px', textAlign: 'right' }}>
-                    <div style={{ display: 'flex', gap: '6px', justifyContent: 'flex-end' }}>
-                      <button onClick={() => openEdit(u)} style={{ padding: '4px 10px', background: 'transparent', border: '1px solid var(--border)', borderRadius: '6px', fontSize: '12px', color: 'var(--text-2)', cursor: 'pointer' }}>Editar</button>
-                      <button onClick={() => toggleActive(u)} style={{ padding: '4px 10px', background: 'transparent', border: '1px solid var(--border)', borderRadius: '6px', fontSize: '12px', color: u.is_active ? 'var(--empty)' : 'var(--ok)', cursor: 'pointer' }}>{u.is_active ? 'Desativar' : 'Ativar'}</button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <DataTable
+          rows={filteredUsers}
+          rowKey={u => u.id}
+          dimmed={u => !u.is_active}
+          columns={[
+            { header: 'Foto', kind: 'avatar', cell: u => <div style={{ width: '32px', height: '32px', borderRadius: '50%', background: 'var(--brand-dim)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '13px', fontWeight: '700', color: 'var(--brand-light)' }}>{(u.name||u.email||'?').charAt(0).toUpperCase()}</div> },
+            { header: 'Nome', kind: 'primary', sortValue: u => u.name || '', cell: u => u.name || '(sem nome)' },
+            { header: 'E-mail', sortValue: u => u.email || '', cell: u => u.email },
+            { header: 'Igreja', sortValue: u => u.church?.name || '', cell: u => u.church?.name || '—' },
+            { header: 'Papel', align: 'center', sortValue: u => ROLES[u.role] || u.role || '', cell: u => <Badge tone="brand">{ROLES[u.role]||u.role}</Badge> },
+            { header: 'Status', align: 'center', cell: u => <Badge tone={u.is_active ? 'ok' : 'muted'}>{u.is_active ? 'Ativo' : 'Inativo'}</Badge> },
+            { header: 'Ações', kind: 'actions', cell: u => <>
+              <RowButton onClick={() => openEdit(u)}>Editar</RowButton>
+              <RowButton tone={u.is_active ? 'danger' : 'ok'} onClick={() => toggleActive(u)}>{u.is_active ? 'Desativar' : 'Ativar'}</RowButton>
+            </> },
+          ]}
+        />
       ) : (
         <div style={{ display:'flex', flexDirection:'column', gap:'8px' }}>
           {filteredUsers.map(u => (

@@ -1,5 +1,6 @@
 'use client'
 import { useRef, useState, type ReactNode } from 'react'
+import DataTable, { type Column } from '@/components/DataTable'
 
 export type FieldDef =
   | { type: 'text' | 'date'; key: string; label: string; placeholder?: string; required?: boolean }
@@ -30,8 +31,11 @@ type AdminTableProps<T extends { id: string }> = {
   /** Returns a success message string, or null if the action was cancelled (e.g. user dismissed confirm). */
   onDelete?: (item: T) => Promise<string | null>
   onToggle?: (item: T) => Promise<void>
-  renderItem: (item: T, actions: Actions, isAdmin: boolean) => ReactNode
-  listContainerStyle?: React.CSSProperties
+  /** Colunas de dados; a coluna de ações vem de rowActions */
+  columns: Column<T>[]
+  rowActions?: (item: T, actions: Actions, isAdmin: boolean) => ReactNode
+  expanded?: (item: T) => ReactNode
+  dimmed?: (item: T) => boolean
   /** Quando informado, exibe uma busca por texto acima da lista, filtrando pelos campos retornados aqui. */
   getSearchText?: (item: T) => string
   searchPlaceholder?: string
@@ -51,7 +55,7 @@ export default function AdminTable<T extends { id: string }>({
   title, subtitle, emptyIcon, emptyText, newLabel = '+ Novo',
   isAdmin, loading, items,
   fields, initialForm, formTitle, onEditInit, onSave,
-  onDelete, onToggle, renderItem, listContainerStyle,
+  onDelete, onToggle, columns, rowActions, expanded, dimmed,
   getSearchText, searchPlaceholder = 'Buscar...',
 }: AdminTableProps<T>) {
   const [showForm, setShowForm] = useState(false)
@@ -182,21 +186,21 @@ export default function AdminTable<T extends { id: string }>({
       ) : filteredItems.length === 0 ? (
         <div style={{ textAlign: 'center', padding: '60px', color: 'var(--text-3)' }}>Nenhum item encontrado para essa busca.</div>
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', ...listContainerStyle }}>
-          {filteredItems.map(item => (
-            <div key={item.id}>
-              {renderItem(
-                item,
-                {
-                  onEdit:   () => openEdit(item),
-                  onDelete: onDelete ? () => handleDelete(item) : undefined,
-                  onToggle: onToggle ? () => onToggle(item) : undefined,
-                },
-                isAdmin,
-              )}
-            </div>
-          ))}
-        </div>
+        <DataTable<T>
+          rows={filteredItems}
+          rowKey={item => item.id}
+          dimmed={dimmed}
+          expanded={expanded}
+          columns={rowActions && (isAdmin || expanded) ? [...columns, {
+            header: 'Ações',
+            kind: 'actions',
+            cell: item => rowActions(item, {
+              onEdit:   () => openEdit(item),
+              onDelete: onDelete ? () => handleDelete(item) : undefined,
+              onToggle: onToggle ? () => onToggle(item) : undefined,
+            }, isAdmin),
+          }] : columns}
+        />
       )}
     </div>
   )

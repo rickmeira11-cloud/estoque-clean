@@ -1,4 +1,5 @@
 'use client'
+import DataTable, { RowButton, Badge } from '@/components/DataTable'
 import { useEffect, useState, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useProfile } from '@/hooks/useProfile'
@@ -42,7 +43,7 @@ export default function MinisteriosAdminPage() {
   const firstRef = useRef<HTMLInputElement>(null)
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
-  const [viewMode, setViewMode] = useState<'painel' | 'lista'>('painel')
+  const [viewMode, setViewMode] = useState<'lista' | 'painel' | 'membros'>('lista')
   const [search, setSearch] = useState('')
   const photoRef = useRef<HTMLInputElement>(null)
   const modalPhotoRef = useRef<HTMLInputElement>(null)
@@ -234,6 +235,41 @@ export default function MinisteriosAdminPage() {
     ? allMemberRows.filter(mb => mb.name.toLowerCase().includes(searchLower) || mb._ministry.toLowerCase().includes(searchLower))
     : allMemberRows
 
+  const activeMembers = (m: Ministry) => (m.members || []).filter(mb => mb.is_active)
+
+  // Membros de um ministério: usado na linha aberta da lista e no painel de cards
+  const renderMembers = (ministry: Ministry) => (
+    <div>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+        <div style={{ fontSize: '13px', fontWeight: '500', color: 'var(--text-1)' }}>Membros ({activeMembers(ministry).length})</div>
+        <button onClick={openNewMem} style={{ padding: '6px 14px', background: 'var(--brand)', color: '#fff', border: 'none', borderRadius: '7px', fontSize: '12px', fontWeight: '500', cursor: 'pointer' }}>+ Membro</button>
+      </div>
+      {activeMembers(ministry).length === 0 ? (
+        <div style={{ textAlign: 'center', padding: '30px', fontSize: '13px', color: 'var(--text-3)' }}>Nenhum membro cadastrado.</div>
+      ) : (
+        <DataTable<MinMember>
+          rows={activeMembers(ministry)}
+          rowKey={mb => mb.id}
+          columns={[
+            { header: 'Foto', kind: 'avatar', cell: mb => (
+              <div style={{ cursor: 'pointer' }} title="Clique para trocar foto" onClick={() => { setEditMemId(mb.id); photoRef.current?.click() }}>
+                <Avatar name={mb.name} photo={mb.photo_url} size={32}/>
+              </div>
+            ) },
+            { header: 'Membro', kind: 'primary', sortValue: mb => mb.name, cell: mb => mb.name },
+            { header: 'Papel', align: 'center', sortValue: mb => ROLE_LABEL[mb.role], cell: mb => <Badge tone={mb.role === 'lider' || mb.role === 'lider_assistente' ? 'brand' : 'muted'}>{ROLE_LABEL[mb.role]}</Badge> },
+            { header: 'Bio / função', cell: mb => mb.bio || '—' },
+            { header: 'Ações', kind: 'actions', cell: mb => <>
+              <RowButton onClick={() => openEditMem(mb)}>Editar</RowButton>
+              <RowButton tone="danger" onClick={() => removeMem(mb.id)} title="Remover">✕</RowButton>
+            </> },
+          ]}
+        />
+      )}
+      {uploading && <div style={{ marginTop: '10px', fontSize: '12px', color: 'var(--text-3)' }}>Enviando foto...</div>}
+    </div>
+  )
+
   if (!isAdmin) return (
     <div style={{ maxWidth: '600px' }}>
       <h1 style={{ fontSize: '22px', fontWeight: '600' }}>Ministérios</h1>
@@ -250,8 +286,9 @@ export default function MinisteriosAdminPage() {
         </div>
         <div style={{ display: 'flex', gap: '8px' }}>
           <div style={{ display: 'flex', border: '1px solid var(--border)', borderRadius: '8px', overflow: 'hidden' }}>
-            <button onClick={() => setViewMode('painel')} style={{ padding: '7px 12px', background: viewMode === 'painel' ? 'var(--bg-3)' : 'transparent', border: 'none', borderRight: '1px solid var(--border)', fontSize: '12px', color: viewMode === 'painel' ? 'var(--text-1)' : 'var(--text-3)', cursor: 'pointer' }}>Painel</button>
-            <button onClick={() => setViewMode('lista')} style={{ padding: '7px 12px', background: viewMode === 'lista' ? 'var(--bg-3)' : 'transparent', border: 'none', fontSize: '12px', color: viewMode === 'lista' ? 'var(--text-1)' : 'var(--text-3)', cursor: 'pointer' }}>Lista</button>
+            {([['lista', 'Lista'], ['painel', 'Cards'], ['membros', 'Todos os membros']] as const).map(([mode, label]) => (
+              <button key={mode} onClick={() => setViewMode(mode)} style={{ padding: '7px 12px', background: viewMode === mode ? 'var(--bg-3)' : 'transparent', border: 'none', borderRight: mode === 'membros' ? 'none' : '1px solid var(--border)', fontSize: '12px', color: viewMode === mode ? 'var(--text-1)' : 'var(--text-3)', cursor: 'pointer' }}>{label}</button>
+            ))}
           </div>
           <button onClick={openNewMin} style={{ padding: '9px 18px', background: 'var(--brand)', color: '#fff', border: 'none', borderRadius: '8px', fontSize: '13px', fontWeight: '500', cursor: 'pointer' }}>
             + Novo ministério
@@ -266,52 +303,56 @@ export default function MinisteriosAdminPage() {
       {success && <div className="fade-up" style={{ marginBottom: '14px', padding: '10px 14px', borderRadius: '8px', background: 'var(--ok-dim)', border: '1px solid rgba(34,197,94,0.2)', fontSize: '13px', color: 'var(--ok)' }}>{success}</div>}
       {error && <div style={{ marginBottom: '14px', padding: '10px 14px', borderRadius: '8px', background: 'var(--empty-dim)', fontSize: '13px', color: 'var(--empty)' }}>{error}<button onClick={() => setError(null)} style={{ marginLeft: '10px', background: 'none', border: 'none', color: 'var(--empty)', cursor: 'pointer' }}>✕</button></div>}
 
-      {viewMode === 'lista' && (
-        <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: '12px', overflow: 'hidden' }}>
-          {loading ? (
-            <div style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '8px' }}>{[1,2,3].map(i => <div key={i} className="skeleton" style={{ height: '36px', borderRadius: '6px' }}/>)}</div>
-          ) : filteredMemberRows.length === 0 ? (
-            <div style={{ padding: '40px', textAlign: 'center', fontSize: '13px', color: 'var(--text-3)' }}>{search.trim() ? 'Nenhum membro encontrado para essa busca.' : 'Nenhum membro cadastrado nos ministérios.'}</div>
-          ) : (
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
-              <thead>
-                <tr style={{ borderBottom: '1px solid var(--border)' }}>
-                  <th style={{ padding: '10px 14px', textAlign: 'left', fontSize: '11px', color: 'var(--text-3)', fontWeight: '500' }}>Ministério</th>
-                  <th style={{ padding: '10px 14px', textAlign: 'left', fontSize: '11px', color: 'var(--text-3)', fontWeight: '500' }}>Membro</th>
-                  <th style={{ padding: '10px 14px', textAlign: 'center', fontSize: '11px', color: 'var(--text-3)', fontWeight: '500' }}>Papel</th>
-                  <th style={{ padding: '10px 14px', textAlign: 'left', fontSize: '11px', color: 'var(--text-3)', fontWeight: '500' }}>Bio / função</th>
-                  <th style={{ padding: '10px 14px', textAlign: 'right', fontSize: '11px', color: 'var(--text-3)', fontWeight: '500' }}>Ações</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredMemberRows.map((mb, idx, arr) => (
-                  <tr key={mb.id} style={{ borderBottom: idx < arr.length - 1 ? '1px solid var(--border)' : 'none' }}>
-                    <td style={{ padding: '10px 14px', color: 'var(--text-2)', fontWeight: '500' }}>{mb._ministry}</td>
-                    <td style={{ padding: '10px 14px' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <Avatar name={mb.name} photo={mb.photo_url} size={28}/>
-                        <span style={{ color: 'var(--text-1)', fontWeight: '500' }}>{mb.name}</span>
-                      </div>
-                    </td>
-                    <td style={{ padding: '10px 14px', textAlign: 'center' }}>
-                      <span style={{ fontSize: '11px', padding: '2px 8px', borderRadius: '99px', color: mb.role === 'lider' ? 'var(--brand-light)' : mb.role === 'lider_assistente' ? '#a78bfa' : 'var(--text-3)', background: mb.role === 'lider' ? 'var(--brand-dim)' : mb.role === 'lider_assistente' ? 'rgba(167,139,250,0.1)' : 'var(--bg-3)' }}>{ROLE_LABEL[mb.role]}</span>
-                    </td>
-                    <td style={{ padding: '10px 14px', color: 'var(--text-3)', fontSize: '12px' }}>{mb.bio || '—'}</td>
-                    <td style={{ padding: '10px 14px', textAlign: 'right' }}>
-                      <div style={{ display: 'flex', gap: '6px', justifyContent: 'flex-end' }}>
-                        <button onClick={() => { setSelected(mb._ministryObj); openEditMem(mb) }} style={{ padding: '4px 10px', background: 'transparent', border: '1px solid var(--border)', borderRadius: '6px', fontSize: '12px', color: 'var(--text-2)', cursor: 'pointer' }}>Editar</button>
-                        <button onClick={() => removeMem(mb.id)} style={{ padding: '4px 10px', background: 'transparent', border: '1px solid rgba(239,68,68,0.3)', borderRadius: '6px', fontSize: '12px', color: 'var(--empty)', cursor: 'pointer' }}>✕</button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-        </div>
+      {viewMode === 'membros' && (
+        loading ? <div className="skeleton" style={{ height: '120px', borderRadius: '10px' }}/>
+        : filteredMemberRows.length === 0 ? (
+          <div style={{ padding: '40px', textAlign: 'center', fontSize: '13px', color: 'var(--text-3)' }}>{search.trim() ? 'Nenhum membro encontrado para essa busca.' : 'Nenhum membro cadastrado nos ministérios.'}</div>
+        ) : (
+          <DataTable
+            rows={filteredMemberRows}
+            rowKey={mb => mb.id}
+            columns={[
+              { header: 'Foto', kind: 'avatar', cell: mb => <Avatar name={mb.name} photo={mb.photo_url} size={28}/> },
+              { header: 'Membro', kind: 'primary', sortValue: mb => mb.name, cell: mb => mb.name },
+              { header: 'Ministério', sortValue: mb => mb._ministry, cell: mb => mb._ministry },
+              { header: 'Papel', align: 'center', sortValue: mb => ROLE_LABEL[mb.role], cell: mb => <Badge tone={mb.role === 'lider' || mb.role === 'lider_assistente' ? 'brand' : 'muted'}>{ROLE_LABEL[mb.role]}</Badge> },
+              { header: 'Bio / função', cell: mb => mb.bio || '—' },
+              { header: 'Ações', kind: 'actions', cell: mb => <>
+                <RowButton onClick={() => { setSelected(mb._ministryObj); openEditMem(mb) }}>Editar</RowButton>
+                <RowButton tone="danger" onClick={() => removeMem(mb.id)} title="Remover">✕</RowButton>
+              </> },
+            ]}
+          />
+        )
       )}
 
-      <div className="split-view" style={{ display: viewMode === 'lista' ? 'none' : 'grid', gridTemplateColumns: selected ? '280px 1fr' : '1fr', gap: '16px' }}>
+      {viewMode === 'lista' && (
+        loading ? <div className="skeleton" style={{ height: '120px', borderRadius: '10px' }}/>
+        : filteredMinistries.length === 0 ? (
+          <div style={{ padding: '40px', textAlign: 'center', fontSize: '13px', color: 'var(--text-3)' }}>{ministries.length === 0 ? 'Nenhum ministério cadastrado.' : 'Nenhum ministério encontrado para essa busca.'}</div>
+        ) : (
+          <DataTable<Ministry>
+            rows={filteredMinistries}
+            rowKey={m => m.id}
+            dimmed={m => !m.is_active}
+            columns={[
+              { header: 'Nome', kind: 'primary', sortValue: m => m.name, cell: m => m.name },
+              { header: 'Encontros', cell: m => m.meeting_schedule || '—' },
+              { header: 'Local', cell: m => m.location || '—' },
+              { header: 'Membros', align: 'center', sortValue: m => activeMembers(m).length, cell: m => activeMembers(m).length },
+              { header: 'Status', align: 'center', cell: m => <Badge tone={m.is_active ? 'ok' : 'muted'}>{m.is_active ? 'Ativo' : 'Inativo'}</Badge> },
+              { header: 'Ações', kind: 'actions', cell: m => <>
+                <RowButton tone={selected?.id === m.id ? 'active' : 'default'} onClick={() => setSelected(selected?.id === m.id ? null : m)}>Membros</RowButton>
+                <RowButton onClick={() => openEditMin(m)}>Editar</RowButton>
+                <RowButton tone={m.is_active ? 'danger' : 'ok'} onClick={() => toggleMinActive(m)}>{m.is_active ? 'Desativar' : 'Ativar'}</RowButton>
+              </> },
+            ]}
+            expanded={m => selected?.id === m.id && renderMembers(selected)}
+          />
+        )
+      )}
+
+      <div className="split-view" style={{ display: viewMode === 'painel' ? 'grid' : 'none', gridTemplateColumns: selected ? '280px 1fr' : '1fr', gap: '16px' }}>
         {/* Lista de ministérios */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
           {loading ? (
@@ -362,61 +403,19 @@ export default function MinisteriosAdminPage() {
               <button onClick={() => setSelected(null)} style={{ position: 'absolute', top: '10px', right: '10px', width: '26px', height: '26px', borderRadius: '50%', background: 'rgba(0,0,0,0.4)', border: '1px solid rgba(255,255,255,0.15)', color: '#fff', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '12px' }}>✕</button>
             </div>
 
-            <div style={{ padding: '16px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-                <div style={{ fontSize: '13px', fontWeight: '500', color: 'var(--text-1)' }}>
-                  Membros ({selected.members?.filter(m => m.is_active).length || 0})
-                </div>
-                <button onClick={openNewMem} style={{ padding: '6px 14px', background: 'var(--brand)', color: '#fff', border: 'none', borderRadius: '7px', fontSize: '12px', fontWeight: '500', cursor: 'pointer' }}>
-                  + Membro
-                </button>
-              </div>
-
-              {(selected.members || []).filter(m => m.is_active).length === 0 ? (
-                <div style={{ textAlign: 'center', padding: '30px', fontSize: '13px', color: 'var(--text-3)' }}>
-                  Nenhum membro cadastrado.
-                </div>
-              ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                  {(selected.members || []).filter(m => m.is_active).map(mem => (
-                    <div key={mem.id} style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '10px 12px', borderRadius: '8px', background: 'var(--bg-3)', border: '1px solid var(--border)' }}>
-                      <div style={{ position: 'relative', cursor: 'pointer' }} title="Clique para trocar foto" onClick={() => { setEditMemId(mem.id); photoRef.current?.click() }}>
-                        <Avatar name={mem.name} photo={mem.photo_url} size={40}/>
-                        <div style={{ position: 'absolute', inset: 0, borderRadius: '50%', background: 'rgba(0,0,0,0)', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'background 0.15s' }}
-                          onMouseEnter={e => (e.currentTarget.style.background = 'rgba(0,0,0,0.4)')}
-                          onMouseLeave={e => (e.currentTarget.style.background = 'rgba(0,0,0,0)')}>
-                        </div>
-                      </div>
-                      <div style={{ flex: 1, minWidth: 0 }}>
-                        <div style={{ fontSize: '13px', fontWeight: '500', color: 'var(--text-1)' }}>{mem.name}</div>
-                        <div style={{ fontSize: '11px', marginTop: '2px' }}>
-                          <span style={{ color: mem.role === 'lider' ? 'var(--brand-light)' : mem.role === 'lider_assistente' ? '#a78bfa' : 'var(--text-3)' }}>
-                            {ROLE_LABEL[mem.role]}
-                          </span>
-                          {mem.bio && <span style={{ color: 'var(--text-3)', marginLeft: '8px' }}>{mem.bio}</span>}
-                        </div>
-                      </div>
-                      <div style={{ display: 'flex', gap: '4px', flexShrink: 0 }}>
-                        <button onClick={() => openEditMem(mem)} style={{ padding: '4px 9px', background: 'transparent', border: '1px solid var(--border)', borderRadius: '6px', fontSize: '11px', color: 'var(--text-2)', cursor: 'pointer' }}>Editar</button>
-                        <button onClick={() => removeMem(mem.id)} style={{ padding: '4px 9px', background: 'transparent', border: '1px solid rgba(239,68,68,0.3)', borderRadius: '6px', fontSize: '11px', color: 'var(--empty)', cursor: 'pointer' }}>✕</button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              <input ref={photoRef} type="file" accept="image/*" style={{ display: 'none' }}
-                onChange={async e => {
-                  const file = e.target.files?.[0]
-                  if (file && editMemId) await uploadPhoto(editMemId, file)
-                  e.target.value = ''
-                }}
-              />
-              {uploading && <div style={{ marginTop: '10px', fontSize: '12px', color: 'var(--text-3)' }}>Enviando foto...</div>}
-            </div>
+            <div style={{ padding: '16px' }}>{renderMembers(selected)}</div>
           </div>
         )}
       </div>
+
+      {/* Fora dos painéis para a troca de foto funcionar nas duas visões */}
+      <input ref={photoRef} type="file" accept="image/*" style={{ display: 'none' }}
+        onChange={async e => {
+          const file = e.target.files?.[0]
+          if (file && editMemId) await uploadPhoto(editMemId, file)
+          e.target.value = ''
+        }}
+      />
 
       {/* Modal — Ministério */}
       {showMinForm && (

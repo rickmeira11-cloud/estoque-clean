@@ -1,4 +1,5 @@
 'use client'
+import { RowButton } from '@/components/DataTable'
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useProfile } from '@/hooks/useProfile'
@@ -87,21 +88,14 @@ export default function CategoriasPage() {
       getSearchText={c => c.name}
       searchPlaceholder="Buscar categoria..."
       onDelete={onDelete}
-      listContainerStyle={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '12px', flexDirection: undefined }}
-      renderItem={(cat, actions, isAdmin) => (
-        <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', padding: '16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
-            <div style={{ width: '12px', height: '12px', borderRadius: '50%', background: cat.color || '#6366f1', flexShrink: 0 }}/>
-            <span style={{ fontSize: '14px', fontWeight: '500', color: 'var(--text-1)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{cat.name}</span>
-          </div>
-          {isAdmin && (
-            <div style={{ display: 'flex', gap: '4px', flexShrink: 0 }}>
-              <button onClick={actions.onEdit}   style={{ padding: '4px 8px', borderRadius: '6px', background: 'transparent', border: '1px solid var(--border)', color: 'var(--text-3)', cursor: 'pointer', fontSize: '11px' }}>Editar</button>
-              <button onClick={actions.onDelete} style={{ padding: '4px 8px', borderRadius: '6px', background: 'transparent', border: '1px solid rgba(239,68,68,0.3)', color: 'var(--empty)', cursor: 'pointer', fontSize: '11px' }}>✕</button>
-            </div>
-          )}
-        </div>
-      )}
+      columns={[
+        { header: 'Cor', kind: 'avatar', cell: c => <div style={{ width: '12px', height: '12px', borderRadius: '50%', background: c.color || '#6366f1' }}/> },
+        { header: 'Nome', kind: 'primary', sortValue: c => c.name, cell: c => c.name },
+      ]}
+      rowActions={(cat, actions) => (<>
+        <RowButton onClick={actions.onEdit}>Editar</RowButton>
+        <RowButton tone="danger" onClick={actions.onDelete} title="Excluir">✕</RowButton>
+      </>)}
     />
   )
 }

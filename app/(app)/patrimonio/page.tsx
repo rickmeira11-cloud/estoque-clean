@@ -1,4 +1,5 @@
 'use client'
+import DataTable, { RowButton } from '@/components/DataTable'
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useProfile } from '@/hooks/useProfile'
@@ -99,8 +100,8 @@ export default function PatrimonioPage() {
   const [search,     setSearch]     = useState('')
   const [filterStatus, setFilterStatus] = useState('all')
   const [viewMode, setViewMode] = useState<'cards' | 'lista'>(() => {
-    if (typeof window === 'undefined') return 'cards'
-    try { return localStorage.getItem('patrimonio_view') === 'lista' ? 'lista' : 'cards' } catch { return 'cards' }
+    if (typeof window === 'undefined') return 'lista'
+    try { return localStorage.getItem('patrimonio_view') === 'cards' ? 'cards' : 'lista' } catch { return 'lista' }
   })
   const [detail,     setDetail]     = useState<Patrimonio | null>(null)
   const [returnToDetailId, setReturnToDetailId] = useState<string | null>(null)
@@ -749,34 +750,19 @@ export default function PatrimonioPage() {
           <div>{items.length === 0 ? 'Nenhum bem cadastrado ainda.' : 'Nenhum bem encontrado com os filtros.'}</div>
         </div>
       ) : viewMode === 'lista' ? (
-        <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', overflowX: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
-            <thead>
-              <tr style={{ background: 'var(--bg-3)' }}>
-                {['Nome', 'Categoria', 'Ministério', 'Status', 'Valor atual', ''].map((h, i) => (
-                  <th key={i} style={{ padding: '10px 14px', textAlign: i === 4 ? 'right' : 'left', fontSize: '10px', fontWeight: '600', color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.05em', whiteSpace: 'nowrap' }}>{h}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {filtered.map(p => {
-                const st = STATUS_CFG[p.status]
-                return (
-                  <tr key={p.id} onClick={() => setDetail(p)} style={{ borderTop: '1px solid var(--border)', cursor: 'pointer' }}
-                    onMouseEnter={e => (e.currentTarget.style.background = 'var(--bg-3)')}
-                    onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}>
-                    <td style={{ padding: '10px 14px', fontWeight: '500', color: 'var(--text-1)' }}>{p.name}{p.quantity > 1 && <span style={{ fontSize: '11px', color: 'var(--text-3)', fontWeight: '400' }}> ×{p.quantity}</span>}</td>
-                    <td style={{ padding: '10px 14px', color: 'var(--text-2)' }}>{p.category || '—'}</td>
-                    <td style={{ padding: '10px 14px', color: 'var(--text-2)' }}>{p.ministry?.name || '—'}</td>
-                    <td style={{ padding: '10px 14px' }}><span style={{ fontSize: '10px', padding: '2px 8px', borderRadius: '99px', background: st.bg, color: st.color, fontWeight: '600', whiteSpace: 'nowrap' }}>{st.label}</span></td>
-                    <td style={{ padding: '10px 14px', textAlign: 'right', color: 'var(--low)', fontWeight: '600', fontFamily: 'var(--font-mono)', whiteSpace: 'nowrap' }}>{p.acquisition_value ? fmtBRL(valorAtual(p)) : '—'}</td>
-                    <td style={{ padding: '10px 14px', textAlign: 'right', color: 'var(--text-3)' }}>›</td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
-        </div>
+        <DataTable
+          rows={filtered}
+          rowKey={p => p.id}
+          onRowClick={p => setDetail(p)}
+          columns={[
+            { header: 'Nome', kind: 'primary', sortValue: p => p.name, cell: p => <>{p.name}{p.quantity > 1 && <span style={{ fontSize: '11px', fontWeight: 400, color: 'var(--text-3)' }}> ×{p.quantity}</span>}</> },
+            { header: 'Categoria', sortValue: p => p.category || '', cell: p => p.category || '—' },
+            { header: 'Ministério', sortValue: p => p.ministry?.name || '', cell: p => p.ministry?.name || '—' },
+            { header: 'Status', cell: p => { const st = STATUS_CFG[p.status]; return <span className="dt-badge" style={{ background: st.bg, color: st.color }}>{st.label}</span> } },
+            { header: 'Valor atual', align: 'right', sortValue: p => p.acquisition_value ? valorAtual(p) : 0, cell: p => <span style={{ color: 'var(--low)', fontWeight: 600, fontFamily: 'var(--font-mono)' }}>{p.acquisition_value ? fmtBRL(valorAtual(p)) : '—'}</span> },
+            { header: 'Ações', kind: 'actions', cell: p => <RowButton onClick={() => setDetail(p)}>Ver</RowButton> },
+          ]}
+        />
       ) : (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '12px' }}>
           {filtered.map(p => {

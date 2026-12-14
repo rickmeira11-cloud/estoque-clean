@@ -1,4 +1,5 @@
 'use client'
+import DataTable, { Badge, RowButton } from '@/components/DataTable'
 import { useEffect, useState, useMemo } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useProfile } from '@/hooks/useProfile'
@@ -457,42 +458,21 @@ export default function MembrosPage() {
           {search ? `Nenhum resultado para "${search}".` : 'Nenhum membro cadastrado. Clique em "Sincronizar agora" para importar.'}
         </div>
       ) : (
-        <div style={{ border: '1px solid var(--border)', borderRadius: 'var(--radius)', overflow: 'hidden' }}>
-          {/* Header da tabela */}
-          <div className="member-head" style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr 1.5fr 90px', gap: '0', background: 'var(--bg-3)', borderBottom: '1px solid var(--border)', padding: '8px 14px', fontSize: '11px', fontWeight: '600', color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-            <span>Nome</span>
-            <span>Bairro</span>
-            <span>Telefone</span>
-            <span>Ministério</span>
-            <span style={{ textAlign: 'center' }}>Status</span>
-          </div>
-
-          {filtered.map((m, idx) => (
-            <div className="member-row"
-              key={m.id}
-              onClick={() => { setSelected(m); setEditing(false); setSaveErr(null) }}
-              style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr 1.5fr 90px', gap: '0', padding: '10px 14px', borderBottom: idx < filtered.length - 1 ? '1px solid var(--border)' : 'none', cursor: 'pointer', background: 'var(--bg-card)', alignItems: 'center', opacity: m.is_active ? 1 : 0.55, transition: 'background 0.1s' }}
-              onMouseEnter={e => e.currentTarget.style.background = 'var(--bg-3)'}
-              onMouseLeave={e => e.currentTarget.style.background = 'var(--bg-card)'}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
-                <Avatar name={m.full_name} size={32} inactive={!m.is_active}/>
-                <div style={{ minWidth: 0 }}>
-                  <div style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-1)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{m.full_name}</div>
-                  {m.email && <div style={{ fontSize: '11px', color: 'var(--text-3)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{m.email}</div>}
-                </div>
-              </div>
-              <span style={{ fontSize: '12px', color: 'var(--text-2)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{m.neighborhood || '—'}</span>
-              <span style={{ fontSize: '12px', color: 'var(--text-2)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{m.phone || '—'}</span>
-              <span style={{ fontSize: '12px', color: 'var(--text-2)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{m.serves_in_ministry ? m.serves_in_ministry.split(',')[0].trim() : '—'}</span>
-              <div style={{ display: 'flex', justifyContent: 'center' }}>
-                <span style={{ fontSize: '11px', padding: '2px 8px', borderRadius: '99px', background: m.is_active ? 'var(--ok-dim)' : 'var(--bg-3)', color: m.is_active ? 'var(--ok)' : 'var(--text-3)', fontWeight: '500' }}>
-                  {m.is_active ? 'Ativo' : 'Inativo'}
-                </span>
-              </div>
-            </div>
-          ))}
-        </div>
+        <DataTable
+          rows={filtered}
+          rowKey={m => m.id}
+          dimmed={m => !m.is_active}
+          onRowClick={m => { setSelected(m); setEditing(false); setSaveErr(null) }}
+          columns={[
+            { header: 'Foto', kind: 'avatar', cell: m => <Avatar name={m.full_name} size={32} inactive={!m.is_active}/> },
+            { header: 'Nome', kind: 'primary', sortValue: m => m.full_name, cell: m => <>{m.full_name}{m.email && <div style={{ fontSize: '11px', fontWeight: 400, color: 'var(--text-3)' }}>{m.email}</div>}</> },
+            { header: 'Bairro', sortValue: m => m.neighborhood || '', cell: m => m.neighborhood || '—' },
+            { header: 'Telefone', cell: m => m.phone || '—' },
+            { header: 'Ministério', sortValue: m => m.serves_in_ministry || '', cell: m => m.serves_in_ministry ? m.serves_in_ministry.split(',')[0].trim() : '—' },
+            { header: 'Status', align: 'center', cell: m => <Badge tone={m.is_active ? 'ok' : 'muted'}>{m.is_active ? 'Ativo' : 'Inativo'}</Badge> },
+            { header: 'Ações', kind: 'actions', cell: m => <RowButton onClick={() => { setSelected(m); setEditing(false); setSaveErr(null) }}>Ver</RowButton> },
+          ]}
+        />
       )}
 
       {/* Modal de detalhe / edição */}

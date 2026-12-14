@@ -1,4 +1,5 @@
 'use client'
+import DataTable, { RowButton, Badge } from '@/components/DataTable'
 import { useEffect, useState, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
@@ -347,28 +348,18 @@ export default function InventarioFisicoPage() {
               {isAdmin && <div style={{ fontSize: '12px', marginTop: '6px' }}>Clique em "+ Novo inventário" para começar.</div>}
             </div>
           ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              {inventories.map(inv => (
-                <div key={inv.id} onClick={() => selectInventory(inv)}
-                  style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '14px 18px', borderRadius: 'var(--radius)', background: 'var(--bg-card)', border: `1px solid ${inv.status === 'open' ? 'var(--brand)' : 'var(--border)'}`, cursor: 'pointer', transition: 'transform 0.1s' }}
-                  onMouseEnter={e => (e.currentTarget.style.transform = 'translateY(-1px)')}
-                  onMouseLeave={e => (e.currentTarget.style.transform = 'translateY(0)')}>
-                  <div>
-                    <div style={{ fontSize: '14px', fontWeight: '600', color: 'var(--text-1)' }}>{inv.name}</div>
-                    <div style={{ fontSize: '11px', color: 'var(--text-3)', marginTop: '3px' }}>
-                      Aberto em {new Date(inv.opened_at).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
-                      {inv.closed_at && ` · Fechado em ${new Date(inv.closed_at).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' })}`}
-                    </div>
-                    {inv.notes && <div style={{ fontSize: '11px', color: 'var(--text-3)', marginTop: '2px' }}>{inv.notes}</div>}
-                  </div>
-                  <span style={{ padding: '3px 10px', borderRadius: '99px', fontSize: '11px', fontWeight: '600',
-                    background: inv.status === 'open' ? 'var(--brand-dim)' : 'var(--bg-3)',
-                    color: inv.status === 'open' ? 'var(--brand-light)' : 'var(--text-3)' }}>
-                    {inv.status === 'open' ? 'Em andamento' : 'Fechado'}
-                  </span>
-                </div>
-              ))}
-            </div>
+            <DataTable
+              rows={inventories}
+              rowKey={inv => inv.id}
+              onRowClick={inv => selectInventory(inv)}
+              columns={[
+                { header: 'Nome', kind: 'primary', sortValue: inv => inv.name, cell: inv => <>{inv.name}{inv.notes && <div style={{ fontSize: '11px', fontWeight: 400, color: 'var(--text-3)' }}>{inv.notes}</div>}</> },
+                { header: 'Aberto em', sortValue: inv => inv.opened_at, cell: inv => new Date(inv.opened_at).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) },
+                { header: 'Fechado em', cell: inv => inv.closed_at ? new Date(inv.closed_at).toLocaleDateString('pt-BR') : '—' },
+                { header: 'Status', align: 'center', cell: inv => <Badge tone={inv.status === 'open' ? 'brand' : 'muted'}>{inv.status === 'open' ? 'Em andamento' : 'Fechado'}</Badge> },
+                { header: 'Ações', kind: 'actions', cell: inv => <RowButton onClick={() => selectInventory(inv)}>Abrir</RowButton> },
+              ]}
+            />
           )}
         </div>
       )}

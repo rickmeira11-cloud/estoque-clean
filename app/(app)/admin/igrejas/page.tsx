@@ -1,5 +1,6 @@
 ﻿// @ts-nocheck
 'use client'
+import DataTable, { RowButton, Badge } from '@/components/DataTable'
 import { useEffect, useState, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import Image from 'next/image'
@@ -22,7 +23,7 @@ export default function IgrejasPage() {
   const [showWizard,   setShowWizard]   = useState(false)
   const [newChurchId,  setNewChurchId]  = useState(null)
   const [newChurchName,setNewChurchName]= useState('')
-  const [viewMode,     setViewMode]     = useState('cards')
+  const [viewMode,     setViewMode]     = useState('list')
   const formRef  = useRef(null)
   const firstRef = useRef(null)
   const fileRef = useRef(null)
@@ -230,45 +231,27 @@ export default function IgrejasPage() {
           Nenhuma igreja cadastrada.
         </div>
       ) : viewMode === 'list' ? (
-        <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: '12px', overflow: 'hidden' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
-            <thead>
-              <tr style={{ borderBottom: '1px solid var(--border)' }}>
-                <th style={{ padding: '10px 14px', textAlign: 'left', fontSize: '11px', color: 'var(--text-3)', fontWeight: '500', width: '40px' }}></th>
-                <th style={{ padding: '10px 14px', textAlign: 'left', fontSize: '11px', color: 'var(--text-3)', fontWeight: '500' }}>Nome</th>
-                <th style={{ padding: '10px 14px', textAlign: 'left', fontSize: '11px', color: 'var(--text-3)', fontWeight: '500' }}>Cidade / UF</th>
-                <th style={{ padding: '10px 14px', textAlign: 'left', fontSize: '11px', color: 'var(--text-3)', fontWeight: '500', fontFamily: 'monospace' }}>Slug</th>
-                <th style={{ padding: '10px 14px', textAlign: 'center', fontSize: '11px', color: 'var(--text-3)', fontWeight: '500' }}>Usuários</th>
-                <th style={{ padding: '10px 14px', textAlign: 'center', fontSize: '11px', color: 'var(--text-3)', fontWeight: '500' }}>Status</th>
-                <th style={{ padding: '10px 14px', textAlign: 'right', fontSize: '11px', color: 'var(--text-3)', fontWeight: '500' }}>Ações</th>
-              </tr>
-            </thead>
-            <tbody>
-              {churches.map((c, idx) => (
-                <tr key={c.id} style={{ borderBottom: idx < churches.length - 1 ? '1px solid var(--border)' : 'none', opacity: c.is_active ? 1 : 0.5 }}>
-                  <td style={{ padding: '10px 14px' }}>
-                    <div style={{ width: '32px', height: '32px', borderRadius: '8px', background: 'var(--brand-dim)', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', flexShrink: 0 }}>
-                      {c.logo_url ? <img src={c.logo_url} alt={c.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }}/> : <span style={{ fontSize: '14px', fontWeight: '700', color: 'var(--brand-light)' }}>{c.name.charAt(0).toUpperCase()}</span>}
-                    </div>
-                  </td>
-                  <td style={{ padding: '10px 14px', fontWeight: '500', color: 'var(--text-1)' }}>{c.name}</td>
-                  <td style={{ padding: '10px 14px', color: 'var(--text-3)' }}>{[c.city, c.state].filter(Boolean).join(', ') || '—'}</td>
-                  <td style={{ padding: '10px 14px', color: 'var(--text-3)', fontFamily: 'monospace', fontSize: '12px' }}>{c.slug}</td>
-                  <td style={{ padding: '10px 14px', textAlign: 'center', color: 'var(--text-2)' }}>{c._users}</td>
-                  <td style={{ padding: '10px 14px', textAlign: 'center' }}>
-                    <span style={{ fontSize: '11px', padding: '2px 8px', borderRadius: '99px', background: c.is_active ? 'var(--ok-dim)' : 'rgba(255,255,255,0.05)', color: c.is_active ? 'var(--ok)' : 'var(--text-3)' }}>{c.is_active ? 'Ativa' : 'Inativa'}</span>
-                  </td>
-                  <td style={{ padding: '10px 14px', textAlign: 'right' }}>
-                    <div style={{ display: 'flex', gap: '6px', justifyContent: 'flex-end' }}>
-                      <button onClick={() => openEdit(c)} style={{ padding: '4px 10px', background: 'transparent', border: '1px solid var(--border)', borderRadius: '6px', fontSize: '12px', color: 'var(--text-2)', cursor: 'pointer' }}>Editar</button>
-                      <button onClick={() => toggleActive(c)} style={{ padding: '4px 10px', background: 'transparent', border: '1px solid var(--border)', borderRadius: '6px', fontSize: '12px', color: c.is_active ? 'var(--empty)' : 'var(--ok)', cursor: 'pointer' }}>{c.is_active ? 'Desativar' : 'Ativar'}</button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <DataTable
+          rows={churches}
+          rowKey={c => c.id}
+          dimmed={c => !c.is_active}
+          columns={[
+            { header: 'Logo', kind: 'avatar', cell: c => (
+              <div style={{ width: '32px', height: '32px', borderRadius: '8px', background: 'var(--brand-dim)', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+                {c.logo_url ? <img src={c.logo_url} alt={c.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }}/> : <span style={{ fontSize: '14px', fontWeight: '700', color: 'var(--brand-light)' }}>{c.name.charAt(0).toUpperCase()}</span>}
+              </div>
+            ) },
+            { header: 'Nome', kind: 'primary', sortValue: c => c.name, cell: c => c.name },
+            { header: 'Cidade / UF', sortValue: c => c.city || '', cell: c => [c.city, c.state].filter(Boolean).join(', ') || '—' },
+            { header: 'Slug', cell: c => <span style={{ fontFamily: 'monospace', fontSize: '12px' }}>{c.slug}</span> },
+            { header: 'Usuários', align: 'center', sortValue: c => c._users ?? 0, cell: c => c._users },
+            { header: 'Status', align: 'center', cell: c => <Badge tone={c.is_active ? 'ok' : 'muted'}>{c.is_active ? 'Ativa' : 'Inativa'}</Badge> },
+            { header: 'Ações', kind: 'actions', cell: c => <>
+              <RowButton onClick={() => openEdit(c)}>Editar</RowButton>
+              <RowButton tone={c.is_active ? 'danger' : 'ok'} onClick={() => toggleActive(c)}>{c.is_active ? 'Desativar' : 'Ativar'}</RowButton>
+            </> },
+          ]}
+        />
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
           {churches.map(c => (
