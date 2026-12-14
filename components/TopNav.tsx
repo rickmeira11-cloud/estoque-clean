@@ -15,7 +15,7 @@ export function TopNav() {
   const pathname = usePathname()
   const { profile, theme, setTheme } = useProfile()
   const { alerts, expiryAlerts, count, hasAlerts } = useStockAlerts()
-  const { permission, subscribed, requestPermission } = usePushNotifications()
+  const { subscribed, requestPermission } = usePushNotifications()
   const [menuOpen,     setMenuOpen]     = useState(false)
   const [userOpen,     setUserOpen]     = useState(false)
   const [alertOpen,    setAlertOpen]    = useState(false)
@@ -154,7 +154,7 @@ export function TopNav() {
                   Selecionar Igreja
                 </button>
               )}
-              {permission !== 'granted' && !subscribed && (
+              {!subscribed && (
           <button onClick={requestPermission} style={{width:'100%',padding:'10px 16px',background:'transparent',border:'none',borderBottom:'1px solid var(--border)',cursor:'pointer',textAlign:'left',display:'flex',alignItems:'center',gap:'12px',color:'var(--brand-light)',transition:'background 0.1s'}}
             onMouseEnter={e=>e.currentTarget.style.background='var(--bg-3)'}
             onMouseLeave={e=>e.currentTarget.style.background='transparent'}>
@@ -256,6 +256,12 @@ export function TopNav() {
             onMouseLeave={e=>e.currentTarget.style.background='transparent'}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
             <span style={{fontSize:'14px'}}>Selecionar Igreja</span>
+          </button>
+        )}
+        {!subscribed && (
+          <button onClick={() => { setMenuOpen(false); requestPermission() }} style={{width:'100%',padding:'10px 16px',background:'transparent',border:'none',cursor:'pointer',textAlign:'left',display:'flex',alignItems:'center',gap:'12px',color:'var(--brand-light)'}}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/></svg>
+            <span style={{fontSize:'14px'}}>Ativar notificações</span>
           </button>
         )}
         <button onClick={logout} style={{width:'100%',padding:'10px 16px',background:'transparent',border:'none',cursor:'pointer',textAlign:'left',display:'flex',alignItems:'center',gap:'12px',color:'var(--empty)',transition:'background 0.1s'}}

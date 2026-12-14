@@ -22,3 +22,19 @@ export async function requireAdmin(request: Request, { allowCron = false } = {})
   }
   return { userId: user.id }
 }
+
+// Libera qualquer usuário autenticado, ativo e vinculado à igreja (sem restrição de papel).
+export async function requireMember(churchId: string): Promise<Result> {
+  const sb = await createClient()
+  const { data: { user } } = await sb.auth.getUser()
+  if (!user) return { error: NextResponse.json({ ok: false, error: 'unauthorized' }, { status: 401 }) }
+
+  const [{ data: profile }, { data: link }] = await Promise.all([
+    sb.from('profiles').select('role, is_active').eq('id', user.id).single(),
+    sb.from('user_churches').select('church_id').eq('user_id', user.id).eq('church_id', churchId).eq('is_active', true).maybeSingle(),
+  ])
+  if (!profile?.is_active || (!link && profile.role !== 'super_admin')) {
+    return { error: NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 }) }
+  }
+  return { userId: user.id }
+}

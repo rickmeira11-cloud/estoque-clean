@@ -7,6 +7,10 @@
     {
       "path": "/api/events/sync",
       "schedule": "15 7 * * *"
+    },
+    {
+      "path": "/api/whatsapp",
+      "schedule": "30 7 * * *"
     }
   ]
 }

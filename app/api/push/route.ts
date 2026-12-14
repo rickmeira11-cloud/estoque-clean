@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 
-import { requireAdmin } from '@/lib/api-auth'
+import { requireAdmin, requireMember } from '@/lib/api-auth'
 
 const CHURCH_ID = '8db14705-9da8-4844-8b01-a73845297831'
 
@@ -38,13 +38,15 @@ export async function POST(req: NextRequest) {
 }
 
 export async function PUT(req: NextRequest) {
-  const { error, userId } = await requireAdmin(req)
+  const { error, userId } = await requireMember(CHURCH_ID)
   if (error) return error
 
   try {
     const { subscription } = await req.json()
+    if (!subscription?.endpoint) return NextResponse.json({ ok: false, error: 'Inscrição inválida' }, { status: 400 })
     const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!)
-    await sb.from('push_subscriptions').upsert({ church_id: CHURCH_ID, user_id: userId, subscription, updated_at: new Date().toISOString() }, { onConflict: 'user_id' })
+    const { error: saveErr } = await sb.from('push_subscriptions').upsert({ church_id: CHURCH_ID, user_id: userId, subscription, updated_at: new Date().toISOString() }, { onConflict: 'user_id' })
+    if (saveErr) return NextResponse.json({ ok: false, error: saveErr.message }, { status: 500 })
     return NextResponse.json({ ok: true })
   } catch (err: any) {
     return NextResponse.json({ ok: false, error: err.message }, { status: 500 })

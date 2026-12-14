@@ -3,7 +3,9 @@ import { createClient } from '@supabase/supabase-js'
 
 const CHURCH_ID = '8db14705-9da8-4844-8b01-a73845297831'
 
-export async function GET() {
+// Vercel Cron chama com GET e Authorization: Bearer CRON_SECRET; o POST valida o secret.
+export async function GET(request: Request) {
+  if (request.headers.get('Authorization')) return POST(request)
   return Response.json({ ok: true, message: 'API de WhatsApp da Gestão Poiema Bnu ativa. Use POST para enviar alertas.' })
 }
 
