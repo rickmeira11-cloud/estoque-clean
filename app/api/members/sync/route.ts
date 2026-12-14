@@ -16,6 +16,7 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   const auth = request.headers.get('Authorization')
   const secret = process.env.CRON_SECRET
+  let userId: string | null = null // fica null quando é o cron
 
   // Caminho 1: CRON_SECRET no header Authorization (cron Vercel)
   if (auth) {
@@ -37,6 +38,7 @@ export async function POST(request: Request) {
     if (!profile || !['admin', 'super_admin'].includes(profile.role)) {
       return NextResponse.json({ error: 'forbidden' }, { status: 403 })
     }
+    userId = user.id
   }
 
   if (!CSV_URL) {
@@ -61,8 +63,20 @@ export async function POST(request: Request) {
     const parsed = Papa.parse(text, { header: true, skipEmptyLines: true })
     const rawRows = (parsed.data as any[]) || []
 
-    if (rawRows.length === 0) {
-      return NextResponse.json({ ok: true, inserted: 0, updated: 0, skipped: 0, total: 0 })
+    // E-mails que já existiam antes desta execução: é o que separa "novo" de "atualizado"
+    const existingEmails = new Set<string>()
+    for (let from = 0; ; from += 1000) {
+      const { data, error } = await sb
+        .from('members')
+        .select('email')
+        .eq('church_id', CHURCH_ID)
+        .order('id')
+        .range(from, from + 999)
+      if (error) {
+        return NextResponse.json({ ok: false, error: 'Falha ao ler membros: ' + error.message }, { status: 500 })
+      }
+      for (const r of data || []) if (r.email) existingEmails.add(r.email.toLowerCase().trim())
+      if (!data || data.length < 1000) break
     }
 
     let inserted = 0
@@ -115,14 +129,12 @@ export async function POST(request: Request) {
       }
 
       // onConflict aponta para a constraint nomeada members_email_church
-      const { data: row, error } = await sb
+      const { error } = await sb
         .from('members')
         .upsert(payload, {
           onConflict: 'church_id,email',
           ignoreDuplicates: false,
         })
-        .select('id, created_at, updated_at')
-        .single()
 
       if (error) {
         skipped_error++
@@ -130,11 +142,11 @@ export async function POST(request: Request) {
         continue
       }
 
-      // created_at === updated_at → inserção nova; caso contrário → atualização
-      if (row && row.created_at === row.updated_at) {
-        inserted++
-      } else {
+      if (existingEmails.has(emailNorm)) {
         updated++
+      } else {
+        inserted++
+        existingEmails.add(emailNorm) // e-mail repetido na planilha conta como novo uma vez só
       }
     }
 
@@ -145,6 +157,20 @@ export async function POST(request: Request) {
 
     const total = count || 0
     const skipped = skipped_no_email + skipped_error
+
+    // Registro da execução: é dele que a tela de Membros tira o "Último sync".
+    // Se todas as gravações falharam, o sync não aconteceu de fato.
+    if (inserted + updated > 0 || skipped_error === 0) {
+      const { error: logError } = await sb.from('audit_log').insert({
+        church_id: CHURCH_ID,
+        user_id: userId,
+        action: 'members_synced',
+        entity: 'members',
+        description: `Sincronização de membros${userId ? '' : ' (automática)'}: ${inserted} novo(s), ${updated} atualizado(s), ${skipped} pulado(s)`,
+        new_data: { inserted, updated, skipped_no_email, skipped_error, total },
+      })
+      if (logError) console.error('[members/sync] falha ao registrar execução:', logError.message)
+    }
 
     return NextResponse.json({
       ok: true,

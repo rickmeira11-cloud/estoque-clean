@@ -130,6 +130,7 @@ export default function MembrosPage() {
   const [form,     setForm]     = useState<EditForm | null>(null)
   const [saving,   setSaving]   = useState(false)
   const [saveErr,  setSaveErr]  = useState<string | null>(null)
+  const [lastSync, setLastSync] = useState<string | null>(null)
   const [syncing,  setSyncing]  = useState(false)
   const [syncMsg,  setSyncMsg]  = useState<string | null>(null)
   const [showCreate, setShowCreate] = useState(false)
@@ -169,6 +170,14 @@ export default function MembrosPage() {
       setLoadErr(error.message)
     }
     setMembers(data || [])
+    const { data: runs } = await sb
+      .from('audit_log')
+      .select('created_at')
+      .eq('church_id', profile!.church_id)
+      .eq('action', 'members_synced')
+      .order('created_at', { ascending: false })
+      .limit(1)
+    setLastSync(runs?.[0]?.created_at ?? null)
     setLoading(false)
   }
 
@@ -367,11 +376,6 @@ export default function MembrosPage() {
     }
   }
 
-  const lastSync = useMemo(() => {
-    if (!members.length) return null
-    return members.reduce((best, m) => m.updated_at > best ? m.updated_at : best, members[0].updated_at)
-  }, [members])
-
   const filtered = useMemo(() => {
     const q = search.toLowerCase().trim()
     return members.filter(m =>
@@ -388,7 +392,7 @@ export default function MembrosPage() {
     <div className="ui-page ui-page-wide">
 
       {/* Cabeçalho */}
-      <PageHeader title="Membros" description={lastSync ? `Último sync ${timeAgo(lastSync)}` : undefined}
+      <PageHeader title="Membros" description={loading ? undefined : lastSync ? `Último sync ${timeAgo(lastSync)}` : 'Último sync: ainda sem registro'}
         action={isAdmin && <div className="ui-head-actions">
           <Button icon="add" onClick={openCreate}>Novo membro</Button>
           <Button variant="primary" icon="sync" className={syncing ? 'ui-spin' : ''} onClick={handleSync} disabled={syncing}>{syncing ? 'Sincronizando...' : 'Sincronizar agora'}</Button>
