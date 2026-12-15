@@ -3,9 +3,14 @@ import { createClient } from '@supabase/supabase-js'
 import { requireAdmin } from '@/lib/api-auth'
 import { mapRowMembro, type LinhaMembro } from '@/lib/members-planilha'
 import { latestByEmail, mergeMember, toSnapshot } from '@/lib/members-sync'
+import { credentialsFromEnv, readSheetRows, SheetsError } from '@/lib/google-sheets'
 
 const CHURCH_ID = '8db14705-9da8-4844-8b01-a73845297831'
 
+// Fonte preferida: Google Sheets API com conta de serviço (planilha privada).
+// Fallback temporário: link CSV publicado (MEMBERS_SHEET_CSV_URL), usado só enquanto a API não estiver configurada.
+const SHEET_ID = process.env.MEMBERS_SHEET_ID?.trim() || ''
+const SHEET_TAB = process.env.MEMBERS_SHEET_TAB?.trim() || undefined
 const CSV_URL = process.env.MEMBERS_SHEET_CSV_URL || ''
 
 // Vercel Cron chama com GET e Authorization: Bearer CRON_SECRET; o POST valida o secret.
@@ -20,8 +25,10 @@ export async function POST(request: Request) {
   if (auth.error) return auth.error
   const userId = auth.userId // fica null quando é o cron
 
-  if (!CSV_URL) {
-    return NextResponse.json({ ok: false, error: 'MEMBERS_SHEET_CSV_URL não configurada' }, { status: 500 })
+  const creds = credentialsFromEnv()
+  const useApi = !!(creds && SHEET_ID)
+  if (!useApi && !CSV_URL) {
+    return NextResponse.json({ ok: false, error: 'Planilha de membros não configurada (MEMBERS_SHEET_ID + conta de serviço, ou MEMBERS_SHEET_CSV_URL)' }, { status: 500 })
   }
 
   try {
@@ -30,17 +37,27 @@ export async function POST(request: Request) {
       process.env.SUPABASE_SERVICE_ROLE_KEY!
     )
 
-    // 1. Baixar CSV
-    const res = await fetch(CSV_URL, { cache: 'no-store' })
-    if (!res.ok) {
-      return NextResponse.json({ ok: false, error: 'Falha ao baixar CSV: ' + res.status }, { status: 502 })
-    }
-    let text = await res.text()
-    text = text.replace(/^﻿/, '') // remover BOM
+    // 1. Ler a planilha: pela API (privada) ou, enquanto não houver credenciais, pelo CSV publicado
+    let rawRows: any[]
+    if (useApi) {
+      try {
+        rawRows = await readSheetRows(SHEET_ID, creds!, SHEET_TAB)
+      } catch (e) {
+        const status = e instanceof SheetsError ? e.status : 502
+        return NextResponse.json({ ok: false, error: e instanceof SheetsError ? e.message : 'Falha ao ler a planilha pela Google Sheets API' }, { status })
+      }
+    } else {
+      const res = await fetch(CSV_URL, { cache: 'no-store' })
+      if (!res.ok) {
+        return NextResponse.json({ ok: false, error: 'Falha ao baixar CSV: ' + res.status }, { status: 502 })
+      }
+      let text = await res.text()
+      text = text.replace(/^﻿/, '') // remover BOM
 
-    const Papa: any = (await import('papaparse')).default
-    const parsed = Papa.parse(text, { header: true, skipEmptyLines: true })
-    const rawRows = (parsed.data as any[]) || []
+      const Papa: any = (await import('papaparse')).default
+      const parsed = Papa.parse(text, { header: true, skipEmptyLines: true })
+      rawRows = (parsed.data as any[]) || []
+    }
 
     // E-mails que já existiam antes desta execução: é o que separa "novo" de "atualizado"
     const existingEmails = new Set<string>()
