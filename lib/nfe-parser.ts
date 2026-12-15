@@ -5,6 +5,8 @@ export type NFeItem = {
   vUnCom: number
   uCom: string
   cProd: string
+  /** posição do item na nota (1, 2, 3…), usada para impedir importar o mesmo item duas vezes */
+  nItem: number
   matched?: { id: string; name: string } | null
   selectedProductId?: string
   /** true quando o produto foi escolhido à mão na conferência */
@@ -16,6 +18,8 @@ export type NFeData = {
   cnpj: string
   nNF: string
   dhEmi: string
+  /** chave de acesso (44 dígitos) */
+  chave: string
   items: NFeItem[]
 }
 
@@ -57,6 +61,9 @@ export function parseNFe(xmlText: string): NFeData {
   if (!supplier) throw new NFeError('Campo obrigatório ausente: nome do emitente (<emit><xNome>).')
   if (!nNF) throw new NFeError('Campo obrigatório ausente: número da nota (<ide><nNF>).')
 
+  const chave = (inf.getAttribute('Id') || '').replace(/\D/g, '')
+  if (chave.length !== 44) throw new NFeError('Não foi possível ler a chave de acesso da nota (atributo Id de <infNFe>). Sem ela não dá para impedir a importação em duplicidade.')
+
   const dets = Array.from(inf.getElementsByTagName('det'))
   if (dets.length === 0) throw new NFeError('A nota não tem nenhum item (bloco <det> ausente).')
 
@@ -75,7 +82,7 @@ export function parseNFe(xmlText: string): NFeData {
       if (!(vUnCom >= 0)) problems.push(`${label}: valor unitário (<vUnCom>) ausente ou inválido`)
     }
 
-    return { cEAN: text(prod, 'cEAN'), xProd, qCom, vUnCom, uCom: text(prod, 'uCom'), cProd: text(prod, 'cProd') }
+    return { cEAN: text(prod, 'cEAN'), xProd, qCom, vUnCom, uCom: text(prod, 'uCom'), cProd: text(prod, 'cProd'), nItem: i + 1 }
   })
 
   if (problems.length > 0) {
@@ -88,6 +95,7 @@ export function parseNFe(xmlText: string): NFeData {
     cnpj: text(emit, 'CNPJ') || text(emit, 'CPF'),
     nNF,
     dhEmi: text(tag(inf, 'ide'), 'dhEmi'),
+    chave,
     items,
   }
 }

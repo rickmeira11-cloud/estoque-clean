@@ -120,6 +120,16 @@ export default function NfePage() {
 
     setImporting(true); setError('')
     const sb = createClient()
+
+    // mesma nota não entra duas vezes
+    const { data: jaImportada, error: errDup } = await sb.from('stock_movements')
+      .select('id').eq('church_id', profile!.church_id).eq('nfe_key', nfe.chave).limit(1)
+    if (errDup) { setError('Não foi possível conferir se a nota já foi importada: ' + errDup.message); setImporting(false); return }
+    if (jaImportada && jaImportada.length > 0) {
+      setError(`A NF-e ${nfe.nNF} (chave ${nfe.chave}) já foi importada antes. Nada foi gravado para não duplicar o estoque.`)
+      setImporting(false); return
+    }
+
     const movements = toImport.map(item => ({
       church_id:   profile!.church_id,
       product_id:  item.selectedProductId!,
@@ -128,11 +138,19 @@ export default function NfePage() {
       location_id: locationId,
       unit_cost:   item.vUnCom || null,
       supplier:    nfe.supplier || null,
+      supplier_cnpj: nfe.cnpj.replace(/\D/g, '') || null,
+      nfe_key:       nfe.chave,
+      nfe_number:    nfe.nNF,
+      nfe_issued_at: nfe.dhEmi || null,
+      nfe_item:      item.nItem,
       note:        `NF-e ${nfe.nNF} — ${item.xProd}`,
     }))
 
     const { error: err } = await sb.from('stock_movements').insert(movements)
-    if (err) { setError(err.message); setImporting(false); return }
+    if (err) {
+      setError(err.code === '23505' ? `A NF-e ${nfe.nNF} já foi importada antes. Nada foi gravado para não duplicar o estoque.` : err.message)
+      setImporting(false); return
+    }
 
     setSuccess(`${toImport.length} item(s) importados com sucesso da NF-e ${nfe.nNF}!`)
     setNfe(null); setChave('')

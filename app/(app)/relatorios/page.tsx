@@ -9,16 +9,18 @@ import Card from '@/components/ui/Card'
 import Button from '@/components/ui/Button'
 import StatusBadge, { type StatusTone } from '@/components/ui/StatusBadge'
 import Icon, { type IconName } from '@/components/ui/Icon'
+import { agruparPorFornecedor, formatarCnpj } from '@/lib/fornecedores'
 import { valorAtual, valorAquisicaoTotal } from '@/lib/patrimonio-calc'
 import { exportBlocksToExcel, exportBlocksToPDF, todayStamp, type ReportBlock } from '@/lib/report-export'
 import dynamic from 'next/dynamic'
 const RelatoriosLineChart    = dynamic(() => import('@/components/charts/RelatoriosLineChart'),    { ssr: false })
 const RelatoriosBarChart     = dynamic(() => import('@/components/charts/RelatoriosBarChart'),     { ssr: false })
+const FornecedoresBarChart = dynamic(() => import('@/components/charts/FornecedoresBarChart'), { ssr: false })
 const RelatoriosDepositsChart = dynamic(() => import('@/components/charts/RelatoriosDepositsChart'), { ssr: false })
 const IgrejaReports = dynamic(() => import('@/components/relatorios/IgrejaReports'), { ssr: false })
 const SistemaReports = dynamic(() => import('@/components/relatorios/SistemaReports'), { ssr: false })
 
-type ReportTab = 'inventario' | 'movimentacoes' | 'criticos' | 'consumo' | 'depositos' | 'auditoria' | 'ministerios' | 'precos' | 'eventos' | 'patrimonio'
+type ReportTab = 'inventario' | 'movimentacoes' | 'criticos' | 'consumo' | 'depositos' | 'auditoria' | 'ministerios' | 'precos' | 'fornecedores' | 'eventos' | 'patrimonio'
 
 const TABS: { id: ReportTab; label: string; icon: IconName }[] = [
   { id:'inventario',    label:'Inventário',    icon:'box' },
@@ -29,6 +31,7 @@ const TABS: { id: ReportTab; label: string; icon: IconName }[] = [
   { id:'ministerios',   label:'Ministérios',   icon:'church' },
   { id:'eventos',       label:'Eventos',       icon:'calendar' },
   { id:'precos',        label:'Preços',        icon:'money' },
+  { id:'fornecedores',  label:'Fornecedores',  icon:'cart' },
   { id:'auditoria',     label:'Auditoria',     icon:'shield' },
   { id:'patrimonio',    label:'Patrimônio',    icon:'building' },
 ]
@@ -81,6 +84,9 @@ function RelatoriosPage() {
   const [eventosLoading,setEventosLoading] = useState(false)
   const [eventosPeriod,setEventosPeriod] = useState('30')
   const [precosLoading,setPrecosLoading] = useState(false)
+  const [fornRows,     setFornRows]     = useState<any[]>([])
+  const [fornLoading,  setFornLoading]  = useState(false)
+  const [fornErro,     setFornErro]     = useState('')
   const [precosProd,   setPrecosProd]   = useState('all')
   const [minLoading,   setMinLoading]   = useState(false)
   const [minPeriod,    setMinPeriod]    = useState('30')
@@ -120,6 +126,7 @@ function RelatoriosPage() {
   useEffect(() => { if (profile?.church_id && tab === 'ministerios') loadMinisterios() }, [profile?.church_id, tab, minPeriod])
   useEffect(() => { if (profile?.church_id && tab === 'precos') loadPrecos() }, [profile?.church_id, tab, precosProd])
   useEffect(() => { if (profile?.church_id && tab === 'eventos') loadEventos() }, [profile?.church_id, tab, eventosPeriod])
+  useEffect(() => { if (profile?.church_id && tab === 'fornecedores') loadFornecedores() }, [profile?.church_id, tab, dateFrom, dateTo])
   useEffect(() => { if (profile?.church_id && tab === 'patrimonio') loadPatrimonio() }, [profile?.church_id, tab])
   useEffect(() => { if (profile?.church_id && tab === 'patrimonio') loadPatrManut() }, [profile?.church_id, tab, patrManutPeriod])
   useEffect(() => { if (profile?.church_id && tab === 'patrimonio') loadPatrManutRanking() }, [profile?.church_id, tab])
@@ -191,6 +198,29 @@ function RelatoriosPage() {
       setEventosRows(Object.values(map).sort((a,b) => b.total - a.total))
     }
     setEventosLoading(false)
+  }
+
+  // Entradas com fornecedor no período. Data da compra: emissão da NF-e quando existe, senão a data do lançamento.
+  async function loadFornecedores() {
+    setFornLoading(true); setFornErro('')
+    const sb = createClient()
+    const de = dateFrom + 'T00:00:00', ate = dateTo + 'T23:59:59'
+    const out: any[] = []
+    for (let from = 0; ; from += 1000) {
+      const { data, error } = await sb.from('stock_movements')
+        .select('id,supplier,supplier_cnpj,nfe_key,quantity,unit_cost')
+        .eq('church_id', profile!.church_id)
+        .eq('type', 'in')
+        .not('supplier', 'is', null)
+        .or(`and(nfe_issued_at.gte.${de},nfe_issued_at.lte.${ate}),and(nfe_issued_at.is.null,created_at.gte.${de},created_at.lte.${ate})`)
+        .order('id')
+        .range(from, from + 999)
+      if (error) { setFornErro('Não foi possível carregar os fornecedores: ' + error.message); setFornRows([]); setFornLoading(false); return }
+      out.push(...(data || []))
+      if (!data || data.length < 1000) break
+    }
+    setFornRows(out)
+    setFornLoading(false)
   }
 
   async function loadPrecos() {
@@ -578,6 +608,16 @@ function RelatoriosPage() {
         'Valor unitário': 'R$ ' + Number(r.unit_cost).toFixed(2),
         'Total': 'R$ ' + (r.quantity * Number(r.unit_cost)).toFixed(2),
       }))
+    } else if (tab === 'fornecedores') {
+      sheet = 'Fornecedores'
+      rows = fornGrupos.map(g => ({
+        'Fornecedor': g.nome,
+        'CNPJ/CPF': g.cnpj ? formatarCnpj(g.cnpj) : '—',
+        'Identificação': g.comCnpj ? 'Com CNPJ (NF-e)' : 'Só nome (histórico manual)',
+        'Notas': g.notas,
+        'Lançamentos': g.lancamentos,
+        'Total gasto': 'R$ ' + g.total.toFixed(2),
+      }))
     } else if (tab === 'auditoria') {
       sheet = 'Auditoria'
       rows = auditRows.map((a: any) => ({
@@ -649,6 +689,9 @@ function RelatoriosPage() {
         new Date(r.created_at).toLocaleDateString('pt-BR'), r.product?.name || '—', r.supplier || '—',
         r.quantity, 'R$ ' + Number(r.unit_cost).toFixed(2), 'R$ ' + (r.quantity * Number(r.unit_cost)).toFixed(2),
       ])
+    } else if (tab === 'fornecedores') {
+      head = [['Fornecedor','CNPJ/CPF','Identificação','Notas','Lançamentos','Total gasto']]
+      body = fornGrupos.map(g => [g.nome, g.cnpj ? formatarCnpj(g.cnpj) : '—', g.comCnpj ? 'Com CNPJ (NF-e)' : 'Só nome (manual)', g.notas, g.lancamentos, 'R$ ' + g.total.toFixed(2)])
     } else if (tab === 'auditoria') {
       head = [['Data','Ação','Entidade','Descrição']]
       body = auditRows.map((a: any) => [
@@ -805,7 +848,12 @@ function RelatoriosPage() {
     } finally { setExportingAll(false) }
   }
 
-  const count = tab==='patrimonio'?patrItems.length:tab==='inventario'?filteredProds.length:tab==='criticos'?critical.length:tab==='depositos'?Object.keys(locMap).length:filteredMovs.length
+  const fornGrupos = useMemo(() => agruparPorFornecedor(fornRows), [fornRows])
+  const fornComCnpj = fornGrupos.filter(g => g.comCnpj)
+  const fornSemCnpj = fornGrupos.filter(g => !g.comCnpj)
+  const fornTotal = fornGrupos.reduce((a, g) => a + g.total, 0)
+  const fornQtd = (g: { notas: number; lancamentos: number }) => [g.notas ? `${g.notas} nota${g.notas > 1 ? 's' : ''}` : '', g.lancamentos ? `${g.lancamentos} lançamento${g.lancamentos > 1 ? 's' : ''}` : ''].filter(Boolean).join(' + ') || '—'
+  const count = tab==='fornecedores'?fornGrupos.length:tab==='patrimonio'?patrItems.length:tab==='inventario'?filteredProds.length:tab==='criticos'?critical.length:tab==='depositos'?Object.keys(locMap).length:filteredMovs.length
 
 
 
@@ -849,15 +897,16 @@ function RelatoriosPage() {
       </div>
 
       {/* Filtros — só aparece nas abas que têm filtros externos */}
-      {(tab==='inventario'||tab==='movimentacoes'||tab==='criticos'||tab==='consumo'||tab==='depositos') && (
+      {(tab==='inventario'||tab==='movimentacoes'||tab==='criticos'||tab==='consumo'||tab==='depositos'||tab==='fornecedores') && (
         <Card className="ui-mb">
           <div className="ui-filters report-filters" style={{ alignItems:'flex-end', marginBottom:0 }}>
-            {(tab==='movimentacoes'||tab==='consumo'||tab==='depositos') && (
+            {(tab==='movimentacoes'||tab==='consumo'||tab==='depositos'||tab==='fornecedores') && (
               <>
                 <div><label className="ui-label">De</label><input type="date" value={dateFrom} onChange={e=>setDateFrom(e.target.value)}/></div>
                 <div><label className="ui-label">Até</label><input type="date" value={dateTo} onChange={e=>setDateTo(e.target.value)}/></div>
               </>
             )}
+            {tab !== 'fornecedores' && <>
             <div><label className="ui-label">Categoria</label>
               <select value={filterCat} onChange={e=>setFilterCat(e.target.value)}>
                 <option value="all">Todas as categorias</option>
@@ -874,6 +923,7 @@ function RelatoriosPage() {
               <label className="ui-label">&nbsp;</label>
               <div className="ui-hint" style={{ padding:'10px 0', margin:0 }}>{count} registro(s)</div>
             </div>
+            </>}
           </div>
         </Card>
       )}
@@ -1319,6 +1369,101 @@ function RelatoriosPage() {
                     </tfoot>
                   </table>
                 </Card>
+              )}
+            </div>
+          )}
+
+          {tab === 'fornecedores' && (
+            <div>
+              {fornErro ? (
+                <div className="ui-alert ui-alert-danger">{fornErro}</div>
+              ) : fornLoading ? (
+                <div className="ui-empty">Carregando...</div>
+              ) : fornGrupos.length === 0 ? (
+                <div className="ui-empty">
+                  <div style={{ marginBottom:'12px' }}><Icon name="cart" size={32}/></div>
+                  <div>Nenhuma compra com fornecedor no período.</div>
+                  <div style={{ fontSize:'12px', color:'var(--text-3)', marginTop:'6px' }}>Entradas de estoque com fornecedor (manuais ou importadas por NF-e) aparecem aqui.</div>
+                </div>
+              ) : (
+                <>
+                  <div className="ui-filters ui-mb">
+                    <Card><div className="ui-stat-label">Total gasto no período</div><div className="ui-stat-value" style={{ color:'var(--brand)' }}>{fmtBRL(fornTotal)}</div></Card>
+                    <Card><div className="ui-stat-label">Fornecedores</div><div className="ui-stat-value">{fornGrupos.length}</div></Card>
+                    <Card><div className="ui-stat-label">Com CNPJ (NF-e)</div><div className="ui-stat-value" style={{ color:'var(--ok)' }}>{fornComCnpj.length}</div></Card>
+                    <Card><div className="ui-stat-label">Só nome (manual)</div><div className="ui-stat-value" style={{ color:'var(--text-2)' }}>{fornSemCnpj.length}</div></Card>
+                  </div>
+
+                  <Card className="ui-mb">
+                    <div className="ui-panel-title ui-mb">Top {Math.min(10, fornGrupos.length)} fornecedores por valor gasto</div>
+                    <FornecedoresBarChart
+                      height={Math.max(120, Math.min(10, fornGrupos.length) * 34 + 24)}
+                      data={fornGrupos.slice(0, 10).map(g => ({ name: g.nome, value: g.total, fill: g.comCnpj ? 'var(--brand)' : 'var(--text-3)' }))} />
+                    <div className="ui-hint" style={{ marginTop:'8px' }}>Azul: identificado por CNPJ (NF-e). Cinza: só pelo nome (histórico manual).</div>
+                  </Card>
+
+              <Card className="ui-panel ui-mb">
+                <div className="ui-panel-head">
+                  <span className="ui-panel-title">Com CNPJ ({fornComCnpj.length})</span>
+                  <StatusBadge tone="success">Dado de NF-e</StatusBadge>
+                </div>
+                
+                {fornComCnpj.length === 0 ? (
+                  <div className="ui-empty">Nenhum fornecedor neste grupo no período.</div>
+                ) : (
+                  <div style={{ overflowX:'auto' }}>
+                    <table className="ui-plain-table">
+                      <thead><tr>
+                        <th>Fornecedor</th><th>CNPJ/CPF</th><th style={{ textAlign:'right' }}>Notas / lançamentos</th><th style={{ textAlign:'right' }}>Total gasto</th>
+                      </tr></thead>
+                      <tbody>
+                        {fornComCnpj.map(g => (
+                          <tr key={g.chave}>
+                            <td style={{ fontWeight:'500', color:'var(--text-1)' }}>{g.nome}</td>
+                            <td style={{ fontFamily:'var(--font-mono)', color:'var(--text-2)' }}>{formatarCnpj(g.cnpj || '')}</td>
+                            <td style={{ textAlign:'right', color:'var(--text-2)' }}>{fornQtd(g)}</td>
+                            <td style={{ textAlign:'right', fontWeight:'700', fontFamily:'var(--font-mono)', color:'var(--brand-light)' }}>
+                              {fmtBRL(g.total)}{g.semCusto > 0 && <span className="ui-hint" title="Lançamentos sem valor unitário não entram no total"> *</span>}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </Card>
+
+              <Card className="ui-panel ui-mb">
+                <div className="ui-panel-head">
+                  <span className="ui-panel-title">Sem CNPJ ({fornSemCnpj.length})</span>
+                  <StatusBadge tone="neutral">Histórico manual</StatusBadge>
+                </div>
+                <div className="ui-hint" style={{ padding:'var(--space-3) var(--space-5)', margin:0 }}>Lançamentos manuais: agrupados pelo nome (sem diferenciar maiúsculas, acentos ou espaços). Nomes parecidos, como “Top” e “Rede Top”, continuam separados.</div>
+                {fornSemCnpj.length === 0 ? (
+                  <div className="ui-empty">Nenhum fornecedor neste grupo no período.</div>
+                ) : (
+                  <div style={{ overflowX:'auto' }}>
+                    <table className="ui-plain-table">
+                      <thead><tr>
+                        <th>Fornecedor</th><th style={{ textAlign:'right' }}>Notas / lançamentos</th><th style={{ textAlign:'right' }}>Total gasto</th>
+                      </tr></thead>
+                      <tbody>
+                        {fornSemCnpj.map(g => (
+                          <tr key={g.chave}>
+                            <td style={{ fontWeight:'500', color:'var(--text-1)' }}>{g.nome}</td>
+                            <td style={{ textAlign:'right', color:'var(--text-2)' }}>{fornQtd(g)}</td>
+                            <td style={{ textAlign:'right', fontWeight:'700', fontFamily:'var(--font-mono)', color:'var(--brand-light)' }}>
+                              {fmtBRL(g.total)}{g.semCusto > 0 && <span className="ui-hint" title="Lançamentos sem valor unitário não entram no total"> *</span>}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </Card>
+                  <div className="ui-hint">{fornGrupos.some(g => g.semCusto > 0) && '* há lançamentos sem valor unitário, que contam na quantidade mas não somam no total. '}O período usa a data de emissão da NF-e; sem NF-e, a data do lançamento.</div>
+                </>
               )}
             </div>
           )}
