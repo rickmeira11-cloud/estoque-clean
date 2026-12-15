@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
-import { createClient as createServerClient } from '@/lib/supabase/server'
+import { requireAdmin } from '@/lib/api-auth'
 import { mapRowMembro, type LinhaMembro } from '@/lib/members-planilha'
 import { latestByEmail, mergeMember, toSnapshot } from '@/lib/members-sync'
 
@@ -15,32 +15,10 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const auth = request.headers.get('Authorization')
-  const secret = process.env.CRON_SECRET
-  let userId: string | null = null // fica null quando é o cron
-
-  // Caminho 1: CRON_SECRET no header Authorization (cron Vercel)
-  if (auth) {
-    if (!secret || auth !== 'Bearer ' + secret) {
-      return NextResponse.json({ error: 'unauthorized' }, { status: 401 })
-    }
-  } else {
-    // Caminho 2: sessão Supabase de usuário admin/super_admin (botão da UI)
-    const sb = await createServerClient()
-    const { data: { user } } = await sb.auth.getUser()
-    if (!user) {
-      return NextResponse.json({ error: 'unauthorized' }, { status: 401 })
-    }
-    const { data: profile } = await sb
-      .from('profiles')
-      .select('role')
-      .eq('id', user.id)
-      .single()
-    if (!profile || !['admin', 'super_admin'].includes(profile.role)) {
-      return NextResponse.json({ error: 'forbidden' }, { status: 403 })
-    }
-    userId = user.id
-  }
+  // Cron (CRON_SECRET) ou admin/super_admin ativo com vínculo à igreja
+  const auth = await requireAdmin(request, { allowCron: true, churchId: CHURCH_ID })
+  if (auth.error) return auth.error
+  const userId = auth.userId // fica null quando é o cron
 
   if (!CSV_URL) {
     return NextResponse.json({ ok: false, error: 'MEMBERS_SHEET_CSV_URL não configurada' }, { status: 500 })
@@ -86,13 +64,14 @@ export async function POST(request: Request) {
     let conflicts = 0
     let skipped_no_email = 0
     let skipped_error    = 0
-    const skipped_reasons: { row: number; name: string; email?: string; reason: string }[] = []
+    // Sem nome nem e-mail: a resposta não pode expor dados pessoais de membros
+    const skipped_reasons: { row: number; reason: string }[] = []
     const valid: (LinhaMembro & { row: number })[] = []
 
     for (let i = 0; i < rawRows.length; i++) {
       const m = mapRowMembro(rawRows[i])
       if (!m) {
-        skipped_reasons.push({ row: i + 1, name: '(linha vazia ou sem nome)', reason: 'full_name ausente' })
+        skipped_reasons.push({ row: i + 1, reason: 'nome ausente' })
         skipped_no_email++
         continue
       }
@@ -102,7 +81,7 @@ export async function POST(request: Request) {
       const email = m.email?.toLowerCase().trim()
       if (!email) {
         skipped_no_email++
-        skipped_reasons.push({ row: i + 1, name: m.full_name, reason: 'email ausente' })
+        skipped_reasons.push({ row: i + 1, reason: 'email ausente' })
         continue
       }
       valid.push({ ...m, email, row: i + 1 })
@@ -127,7 +106,8 @@ export async function POST(request: Request) {
     for (const m of latestByEmail(valid)) {
       const fail = (reason: string) => {
         skipped_error++
-        skipped_reasons.push({ row: m.row, name: m.full_name, email: m.email!, reason })
+        console.error('[members/sync] linha', m.row, reason) // o detalhe fica só no log do servidor
+        skipped_reasons.push({ row: m.row, reason: 'erro ao gravar' })
       }
       const snapshot = toSnapshot(m)
       const current = existing.get(m.email!)

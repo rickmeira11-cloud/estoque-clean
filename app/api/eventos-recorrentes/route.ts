@@ -38,7 +38,7 @@ function shouldCreate(rule: any, target: Date): boolean {
 }
 
 export async function POST(request: Request) {
-  const auth = await requireAdmin(request, { allowCron: true })
+  const auth = await requireAdmin(request, { allowCron: true, churchId: CHURCH_ID })
   if (auth.error) return auth.error
 
   try {

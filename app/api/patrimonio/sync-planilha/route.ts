@@ -5,7 +5,7 @@ import { mapRowPlanilha, normalizeMinisterio, resolveMinistryId } from '@/lib/pa
 import { requireAdmin } from '@/lib/api-auth'
 
 const CHURCH_ID = '8db14705-9da8-4844-8b01-a73845297831'
-const CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSIVLMBw4H-EDIBNUqjLppbAIFZxrFfDoIbxfpULz2kKd46Z6JUx4ew-nxUjn---R21kR-l9k42OBIs/pub?gid=0&single=true&output=csv'
+const CSV_URL = process.env.PATRIMONIO_SHEET_CSV_URL || ''
 
 // Campos comparados entre planilha e Gestoque (NÃO inclui physical_location/location_id).
 const COMPARE_FIELDS = [
@@ -34,8 +34,12 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  const auth = await requireAdmin(request)
+  const auth = await requireAdmin(request, { churchId: CHURCH_ID })
   if (auth.error) return auth.error
+
+  if (!CSV_URL) {
+    return NextResponse.json({ ok: false, error: 'PATRIMONIO_SHEET_CSV_URL não configurada' }, { status: 500 })
+  }
 
   try {
     const sb = createClient(

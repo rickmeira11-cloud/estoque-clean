@@ -25,3 +25,16 @@ export function denyDeactivate(caller: Caller, target: { role: string; church_id
   const linked = [target.church_id, ...target.churchIds].some(c => !!c && caller.churchIds.includes(c))
   return linked ? null : 'Sem permissão sobre este usuário'
 }
+
+// Motivo da recusa de uma rota de admin, ou null. linked: vínculo ativo do usuário com a igreja exigida.
+export function denyAdminAccess(profile: { role: string; is_active: boolean } | null, linked: boolean, churchRequired: boolean): string | null {
+  if (!profile?.is_active || !['admin', 'super_admin'].includes(profile.role)) return 'forbidden'
+  if (churchRequired && profile.role !== 'super_admin' && !linked) return 'forbidden'
+  return null
+}
+
+// Link de notificação: só caminho do próprio app. Qualquer outra coisa vira o painel.
+export function safeNotificationPath(url: unknown): string {
+  if (typeof url !== 'string' || url.length > 200) return '/dashboard'
+  return /^\/(?![/\\])[A-Za-z0-9\-._~\/?=&%#]*$/.test(url) ? url : '/dashboard'
+}

@@ -2,15 +2,21 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 
 import { requireAdmin, requireMember } from '@/lib/api-auth'
+import { safeNotificationPath } from '@/lib/user-permissions'
 
 const CHURCH_ID = '8db14705-9da8-4844-8b01-a73845297831'
 
 export async function POST(req: NextRequest) {
-  const { error } = await requireAdmin(req, { allowCron: true })
+  const { error } = await requireAdmin(req, { allowCron: true, churchId: CHURCH_ID })
   if (error) return error
 
   try {
-    const { title, body, url, tag, userId } = await req.json()
+    const input = await req.json()
+    const title = typeof input.title === 'string' ? input.title.trim().slice(0, 100) : ''
+    const body = typeof input.body === 'string' ? input.body.slice(0, 300) : ''
+    const tag = typeof input.tag === 'string' ? input.tag.slice(0, 50) : undefined
+    const userId = typeof input.userId === 'string' ? input.userId : undefined
+    if (!title) return NextResponse.json({ ok: false, error: 'Título obrigatório' }, { status: 400 })
     const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!)
     let query = sb.from('push_subscriptions').select('id, subscription').eq('church_id', CHURCH_ID)
     if (userId) query = query.eq('user_id', userId)
@@ -18,7 +24,7 @@ export async function POST(req: NextRequest) {
     if (!subs || subs.length === 0) return NextResponse.json({ ok: true, sent: 0 })
     const webpush = await import('web-push')
     webpush.default.setVapidDetails(process.env.VAPID_EMAIL!, process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!, process.env.VAPID_PRIVATE_KEY!)
-    const payload = JSON.stringify({ title, body, url: url || '/dashboard', tag })
+    const payload = JSON.stringify({ title, body, url: safeNotificationPath(input.url), tag })
     let sent = 0; let failed = 0
     await Promise.all(subs.map(async (s: any) => {
       try { await webpush.default.sendNotification(s.subscription, payload); sent++ }

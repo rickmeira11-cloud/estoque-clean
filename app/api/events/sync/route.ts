@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
-import { createClient as createServerClient } from '@/lib/supabase/server'
+import { requireAdmin } from '@/lib/api-auth'
 import { mapMuralToEventTypeName, muralCategoriesToFetch, muralEventDate, parseMuralHour, type MuralEvent } from '@/lib/events-mural-sync'
 
 const CHURCH_ID = '8db14705-9da8-4844-8b01-a73845297831'
@@ -15,28 +15,8 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const auth = request.headers.get('Authorization')
-  const secret = process.env.CRON_SECRET
-
-  if (auth) {
-    if (!secret || auth !== 'Bearer ' + secret) {
-      return NextResponse.json({ error: 'unauthorized' }, { status: 401 })
-    }
-  } else {
-    const sb = await createServerClient()
-    const { data: { user } } = await sb.auth.getUser()
-    if (!user) {
-      return NextResponse.json({ error: 'unauthorized' }, { status: 401 })
-    }
-    const { data: profile } = await sb
-      .from('profiles')
-      .select('role')
-      .eq('id', user.id)
-      .single()
-    if (!profile || !['admin', 'super_admin'].includes(profile.role)) {
-      return NextResponse.json({ error: 'forbidden' }, { status: 403 })
-    }
-  }
+  const auth = await requireAdmin(request, { allowCron: true, churchId: CHURCH_ID })
+  if (auth.error) return auth.error
 
   if (!CALENDAR_URL || !CALENDAR_KEY) {
     return NextResponse.json({ ok: false, error: 'CALENDAR_SUPABASE_URL / CALENDAR_SUPABASE_SERVICE_ROLE_KEY não configuradas' }, { status: 500 })

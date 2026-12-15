@@ -1,10 +1,12 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
+import { denyAdminAccess } from '@/lib/user-permissions'
 
 type Result = { error: NextResponse; userId?: never } | { error?: never; userId: string | null }
 
-// Libera admin/super_admin com sessão; com allowCron, também Authorization: Bearer CRON_SECRET (userId null).
-export async function requireAdmin(request: Request, { allowCron = false } = {}): Promise<Result> {
+// Libera admin/super_admin ativo com sessão; com allowCron, também Authorization: Bearer CRON_SECRET (userId null).
+// Com churchId, o admin precisa ter vínculo ativo com a igreja (super_admin dispensa).
+export async function requireAdmin(request: Request, { allowCron = false, churchId }: { allowCron?: boolean; churchId?: string } = {}): Promise<Result> {
   const auth = request.headers.get('Authorization')
   if (allowCron && auth) {
     const secret = process.env.CRON_SECRET
@@ -17,7 +19,12 @@ export async function requireAdmin(request: Request, { allowCron = false } = {})
   if (!user) return { error: NextResponse.json({ ok: false, error: 'unauthorized' }, { status: 401 }) }
 
   const { data: profile } = await sb.from('profiles').select('role, is_active').eq('id', user.id).single()
-  if (!profile?.is_active || !['admin', 'super_admin'].includes(profile.role)) {
+  let linked = false
+  if (churchId && profile?.role === 'admin') {
+    const { data: link } = await sb.from('user_churches').select('church_id').eq('user_id', user.id).eq('church_id', churchId).eq('is_active', true).maybeSingle()
+    linked = !!link
+  }
+  if (denyAdminAccess(profile, linked, !!churchId)) {
     return { error: NextResponse.json({ ok: false, error: 'forbidden' }, { status: 403 }) }
   }
   return { userId: user.id }
