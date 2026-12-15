@@ -9,6 +9,7 @@ import Card from '@/components/ui/Card'
 import Button from '@/components/ui/Button'
 import StatusBadge, { type StatusTone } from '@/components/ui/StatusBadge'
 import Icon, { type IconName } from '@/components/ui/Icon'
+import { saldoDoProduto, filtrarMovimentacoes, filtrarProdutos } from '@/lib/estoque-filtros'
 import { agruparPorFornecedor, formatarCnpj } from '@/lib/fornecedores'
 import { valorAtual, valorAquisicaoTotal } from '@/lib/patrimonio-calc'
 import { exportBlocksToExcel, exportBlocksToPDF, todayStamp, type ReportBlock } from '@/lib/report-export'
@@ -334,23 +335,12 @@ function RelatoriosPage() {
 
   // Helper — retorna saldo correto conforme filtro de deposito
   function getQty(productId: string): number {
-    if (filterLoc === 'all') {
-      return products.find(p => p.id === productId)?.quantity || 0
-    }
-    const row = locBalanceView.find((r: any) => r.product_id === productId && r.location_name === filterLoc)
-    return row?.location_quantity || 0
+    return saldoDoProduto(productId, filterLoc, products, locBalanceView)
   }
 
   // ── filtros aplicados ──────────────────────────────────────────
-  const filteredMovs = movements.filter(m => {
-    const locOk  = filterLoc === 'all' || m.location?.name === filterLoc || m.location === null
-    const catOk  = filterCat === 'all' || m.product?.category === filterCat
-    return locOk && catOk
-  })
-  const filteredProds = products.filter(p =>
-    (filterCat === 'all' || p.category === filterCat) &&
-    (filterLoc === 'all' || productsByLoc[filterLoc]?.has(p.id))
-  )
+  const filteredMovs = filtrarMovimentacoes(movements, filterLoc, filterCat)
+  const filteredProds = filtrarProdutos(products, filterCat, filterLoc, productsByLoc)
   // categorias carregadas da tabela product_categories
   const critical   = filteredProds.filter(p => getQty(p.id) <= p.min_stock).sort((a:any,b:any) => getQty(a.id) - getQty(b.id))
 

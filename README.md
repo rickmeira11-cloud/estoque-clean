@@ -1,36 +1,44 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Gestão Poiema — estoque, igreja e patrimônio
 
-## Getting Started
+Next.js 16 + Supabase. Publicado na Vercel a cada push em `main`.
 
-First, run the development server:
+## Rodar o app
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Precisa de `.env.local` com as chaves do Supabase (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`). Nunca commite esse arquivo.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Testes
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm test            # roda todos uma vez (rápido, ~3 s, sem banco nem internet)
+npm run test:watch  # roda de novo a cada alteração
+npx vitest run tests/datas.test.ts   # um arquivo só
+```
 
-## Learn More
+Os testes ficam em `tests/` e cobrem as regras que já deram problema de verdade:
+permissões por igreja, datas e fuso de São Paulo, leitura de NF-e, estimativa de
+crianças por família, filtros de estoque por depósito, sincronização de membros e leitura
+das planilhas (Google Sheets / Apps Script). A lógica vive em `lib/`; ao mexer em uma
+regra, escreva o teste ali.
 
-To learn more about Next.js, take a look at the following resources:
+### RLS (banco)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+O isolamento por igreja no banco é testado por SQL, em `supabase/tests/rls_user_churches.sql`.
+Rode no SQL Editor do Supabase: o script termina com um erro proposital
+(`RESULTADO …`), o que desfaz tudo. O cabeçalho do arquivo diz o resultado esperado.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Verificação automática (GitHub Actions)
 
-## Deploy on Vercel
+`.github/workflows/ci.yml` roda `npm test` e `npm run build` em todo push e pull request para
+`main`. Falha aparece como ❌ no commit.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+**Para realmente bloquear o deploy**, ligue duas coisas no GitHub/Vercel (uma vez):
+1. GitHub → Settings → Branches → regra para `main` → *Require status checks to pass* → `testes-e-build`
+   (só vale para pull requests; push direto em `main` não é barrado).
+2. Vercel → Project → Settings → Git → *Deployment Checks* / "Ignored Build Step", exigindo o check do GitHub.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Sem isso o CI avisa, mas a Vercel publica em paralelo.
