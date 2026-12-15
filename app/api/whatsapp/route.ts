@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
+import { APP_URL_PADRAO, enviarPush } from '@/lib/push-alert'
 
 const CHURCH_ID = '8db14705-9da8-4844-8b01-a73845297831'
 
@@ -89,47 +90,37 @@ export async function POST(request: Request) {
     const text = await res.text()
 
     // Disparar push notifications
-    try {
-      const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://gestoquepoiema.vercel.app'
-      
-      if (baixo.length > 0) {
-        const zerados = baixo.filter(p => p.quantity === 0)
-        const baixos  = baixo.filter(p => p.quantity > 0)
-        
-        if (zerados.length > 0) {
-          await fetch(baseUrl + '/api/push', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', Authorization: auth },
-            body: JSON.stringify({
-              title: '🔴 Estoque zerado!',
-              body: zerados.map(p => p.name).join(', '),
-              url: '/estoque',
-              tag: 'stock-empty'
-            })
-          })
-        }
-        
-        if (baixos.length > 0) {
-          await fetch(baseUrl + '/api/push', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', Authorization: auth },
-            body: JSON.stringify({
-              title: '🟡 Estoque baixo',
-              body: baixos.map(p => p.name + ' (' + p.quantity + ')').join(', '),
-              url: '/estoque',
-              tag: 'stock-low'
-            })
-          })
-        }
-      }
-    } catch (pushErr) {
-      console.error('Push error:', pushErr)
+    const baseUrl = process.env.NEXT_PUBLIC_APP_URL || APP_URL_PADRAO
+    const pushErros: string[] = []
+    const zerados = baixo.filter(p => p.quantity === 0)
+    const baixos  = baixo.filter(p => p.quantity > 0)
+
+    if (zerados.length > 0) {
+      const erro = await enviarPush(baseUrl, auth, {
+        title: '🔴 Estoque zerado!',
+        body: zerados.map(p => p.name).join(', '),
+        url: '/estoque',
+        tag: 'stock-empty',
+      })
+      if (erro) pushErros.push('zerado: ' + erro)
     }
+
+    if (baixos.length > 0) {
+      const erro = await enviarPush(baseUrl, auth, {
+        title: '🟡 Estoque baixo',
+        body: baixos.map(p => p.name + ' (' + p.quantity + ')').join(', '),
+        url: '/estoque',
+        tag: 'stock-low',
+      })
+      if (erro) pushErros.push('baixo: ' + erro)
+    }
+    if (pushErros.length > 0) console.error('Push error:', pushErros.join('; '))
 
     return NextResponse.json({
       ok: true,
       callmebot: text,
       alertas: { baixo: baixo.length, vencendo: vencendo.length },
+      push: pushErros.length === 0 ? 'ok' : pushErros,
     })
 
   } catch (err: any) {
