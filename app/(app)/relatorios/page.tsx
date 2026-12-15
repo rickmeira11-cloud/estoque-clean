@@ -201,8 +201,7 @@ function RelatoriosPage() {
   }
 
   // Entradas com fornecedor no período. Data da compra: emissão da NF-e quando existe, senão a data do lançamento.
-  async function loadFornecedores() {
-    setFornLoading(true); setFornErro('')
+  async function fetchFornecedorRows(): Promise<{ rows: any[]; error: string }> {
     const sb = createClient()
     const de = dateFrom + 'T00:00:00', ate = dateTo + 'T23:59:59'
     const out: any[] = []
@@ -215,11 +214,18 @@ function RelatoriosPage() {
         .or(`and(nfe_issued_at.gte.${de},nfe_issued_at.lte.${ate}),and(nfe_issued_at.is.null,created_at.gte.${de},created_at.lte.${ate})`)
         .order('id')
         .range(from, from + 999)
-      if (error) { setFornErro('Não foi possível carregar os fornecedores: ' + error.message); setFornRows([]); setFornLoading(false); return }
+      if (error) return { rows: [], error: error.message }
       out.push(...(data || []))
       if (!data || data.length < 1000) break
     }
-    setFornRows(out)
+    return { rows: out, error: '' }
+  }
+
+  async function loadFornecedores() {
+    setFornLoading(true); setFornErro('')
+    const { rows, error } = await fetchFornecedorRows()
+    if (error) setFornErro('Não foi possível carregar os fornecedores: ' + error)
+    setFornRows(rows)
     setFornLoading(false)
   }
 
@@ -763,6 +769,11 @@ function RelatoriosPage() {
       return acc
     }, {} as Record<string, any>))
 
+    // Fornecedores no período De/Até da tela; falha de leitura interrompe a exportação em vez de sair incompleta
+    const forn = await fetchFornecedorRows()
+    if (forn.error) throw new Error('Fornecedores: ' + forn.error)
+    const fornGruposExport = agruparPorFornecedor(forn.rows)
+
     const blocks: ReportBlock[] = [
       {
         title: 'Inventário',
@@ -807,6 +818,12 @@ function RelatoriosPage() {
         rows: (precosData || []).map((r: any) => ({ date: new Date(r.created_at).toLocaleDateString('pt-BR'), name: r.product?.name || '—', supplier: r.supplier || '—', qty: r.quantity, unit: 'R$ ' + Number(r.unit_cost).toFixed(2) })),
       },
       {
+        title: 'Fornecedores',
+        columns: [{ key: 'name', label: 'Fornecedor' }, { key: 'cnpj', label: 'CNPJ/CPF' }, { key: 'origem', label: 'Identificação' }, { key: 'notas', label: 'Notas' }, { key: 'lanc', label: 'Lançamentos' }, { key: 'total', label: 'Total gasto' }],
+        rows: fornGruposExport.map(g => ({ name: g.nome, cnpj: g.cnpj ? formatarCnpj(g.cnpj) : '—', origem: g.comCnpj ? 'Com CNPJ (NF-e)' : 'Só nome (manual)', notas: g.notas, lanc: g.lancamentos, total: 'R$ ' + g.total.toFixed(2) })),
+        summary: [{ name: 'Total', total: 'R$ ' + fornGruposExport.reduce((a, g) => a + g.total, 0).toFixed(2) }],
+      },
+      {
         title: 'Auditoria',
         columns: [{ key: 'date', label: 'Data' }, { key: 'action', label: 'Ação' }, { key: 'entity', label: 'Entidade' }, { key: 'desc', label: 'Descrição' }],
         rows: (auditData || []).map((a: any) => ({ date: new Date(a.created_at).toLocaleString('pt-BR'), action: a.action, entity: a.entity, desc: a.description || '—' })),
@@ -838,14 +855,14 @@ function RelatoriosPage() {
     try {
       const blocks = await buildEstoqueBlocks()
       await exportBlocksToExcel(blocks, `relatorio-estoque-completo-${todayStamp()}.xlsx`)
-    } finally { setExportingAll(false) }
+    } catch (e: any) { alert(e?.message || 'Falha ao gerar o relatório completo.') } finally { setExportingAll(false) }
   }
   async function exportEstoqueCompletoPDF() {
     setExportingAll(true)
     try {
       const blocks = await buildEstoqueBlocks()
       await exportBlocksToPDF(blocks, { filename: `relatorio-estoque-completo-${todayStamp()}.pdf`, reportTitle: 'Relatório completo — Estoque', churchName: profile?.church?.name || 'Poiema', period: `${dateFrom} a ${dateTo}` })
-    } finally { setExportingAll(false) }
+    } catch (e: any) { alert(e?.message || 'Falha ao gerar o relatório completo.') } finally { setExportingAll(false) }
   }
 
   const fornGrupos = useMemo(() => agruparPorFornecedor(fornRows), [fornRows])
