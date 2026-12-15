@@ -3,12 +3,13 @@ import { createClient } from '@supabase/supabase-js'
 import { requireAdmin } from '@/lib/api-auth'
 import { mapRowMembro, type LinhaMembro } from '@/lib/members-planilha'
 import { latestByEmail, mergeMember, toSnapshot } from '@/lib/members-sync'
+import { appsScriptConfigFromEnv, fetchAppsScriptCsv, AppsScriptError } from '@/lib/apps-script-sheet'
 import { credentialsFromEnv, readSheetRows, SheetsError } from '@/lib/google-sheets'
 
 const CHURCH_ID = '8db14705-9da8-4844-8b01-a73845297831'
 
-// Fonte preferida: Google Sheets API com conta de serviço (planilha privada).
-// Fallback temporário: link CSV publicado (MEMBERS_SHEET_CSV_URL), usado só enquanto a API não estiver configurada.
+// Ordem de prioridade da fonte: 1) Apps Script com token (planilha privada), 2) Google Sheets API com conta de serviço,
+// 3) link CSV publicado (MEMBERS_SHEET_CSV_URL), fallback temporário. A primeira configurada é a usada; se ela falhar, o erro é devolvido (sem cair na próxima).
 const SHEET_ID = process.env.MEMBERS_SHEET_ID?.trim() || ''
 const SHEET_TAB = process.env.MEMBERS_SHEET_TAB?.trim() || undefined
 const CSV_URL = process.env.MEMBERS_SHEET_CSV_URL || ''
@@ -25,10 +26,11 @@ export async function POST(request: Request) {
   if (auth.error) return auth.error
   const userId = auth.userId // fica null quando é o cron
 
+  const appsScript = appsScriptConfigFromEnv()
   const creds = credentialsFromEnv()
-  const useApi = !!(creds && SHEET_ID)
-  if (!useApi && !CSV_URL) {
-    return NextResponse.json({ ok: false, error: 'Planilha de membros não configurada (MEMBERS_SHEET_ID + conta de serviço, ou MEMBERS_SHEET_CSV_URL)' }, { status: 500 })
+  const useApi = !appsScript && !!(creds && SHEET_ID)
+  if (!appsScript && !useApi && !CSV_URL) {
+    return NextResponse.json({ ok: false, error: 'Planilha de membros não configurada (Apps Script, MEMBERS_SHEET_ID + conta de serviço, ou MEMBERS_SHEET_CSV_URL)' }, { status: 500 })
   }
 
   try {
@@ -37,9 +39,18 @@ export async function POST(request: Request) {
       process.env.SUPABASE_SERVICE_ROLE_KEY!
     )
 
-    // 1. Ler a planilha: pela API (privada) ou, enquanto não houver credenciais, pelo CSV publicado
+    // 1. Ler a planilha: Apps Script (privada), Sheets API (privada) ou, sem nenhum dos dois, o CSV publicado
     let rawRows: any[]
-    if (useApi) {
+    if (appsScript) {
+      try {
+        const text = await fetchAppsScriptCsv(appsScript)
+        const Papa: any = (await import('papaparse')).default
+        rawRows = (Papa.parse(text, { header: true, skipEmptyLines: true }).data as any[]) || []
+      } catch (e) {
+        const status = e instanceof AppsScriptError ? e.status : 502
+        return NextResponse.json({ ok: false, error: e instanceof AppsScriptError ? e.message : 'Falha ao ler a planilha pelo Apps Script' }, { status })
+      }
+    } else if (useApi) {
       try {
         rawRows = await readSheetRows(SHEET_ID, creds!, SHEET_TAB)
       } catch (e) {
