@@ -4,17 +4,20 @@ import { createClient } from '@/lib/supabase/client'
 import { useProfile } from '@/hooks/useProfile'
 import dynamic from 'next/dynamic'
 import { BlockExport } from './BlockExport'
+import Card from '@/components/ui/Card'
+import Button from '@/components/ui/Button'
+import Icon, { type IconName } from '@/components/ui/Icon'
 import { exportBlocksToExcel, exportBlocksToPDF, todayStamp, type ReportBlock } from '@/lib/report-export'
 const RelatoriosBarChart = dynamic(() => import('@/components/charts/RelatoriosBarChart'), { ssr: false })
 const IgrejaTrendLineChart = dynamic(() => import('@/components/charts/IgrejaTrendLineChart'), { ssr: false })
 import { estimateChildrenCount } from '@/lib/criancas'
 
 type Tab = 'membros' | 'ministerios' | 'grupos' | 'eventos'
-const TABS: { id: Tab; label: string }[] = [
-  { id: 'membros',     label: 'Membros' },
-  { id: 'ministerios', label: 'Ministérios' },
-  { id: 'grupos',      label: '2ou+' },
-  { id: 'eventos',     label: 'Eventos' },
+const TABS: { id: Tab; label: string; icon: IconName }[] = [
+  { id: 'membros',     label: 'Membros',     icon: 'members' },
+  { id: 'ministerios', label: 'Ministérios', icon: 'church' },
+  { id: 'grupos',      label: '2ou+',        icon: 'groups' },
+  { id: 'eventos',     label: 'Eventos',     icon: 'calendar' },
 ]
 
 type Member = {
@@ -33,15 +36,13 @@ type Attachment = { id: string; event_id: string; file_url: string; file_name: s
 
 const MONTHS = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro']
 
-const panelStyle: React.CSSProperties = { background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', padding: '20px' }
-const panelTitle: React.CSSProperties = { fontSize: '13px', fontWeight: '600', color: 'var(--text-1)', marginBottom: '14px' }
 const miniTable: React.CSSProperties = { width: '100%', borderCollapse: 'collapse' }
 const nameFoneTable: React.CSSProperties = { ...miniTable, tableLayout: 'fixed' }
-const thStyle: React.CSSProperties = { padding: '8px 12px', textAlign: 'left', fontSize: '11px', color: 'var(--text-3)', fontWeight: '500', textTransform: 'uppercase', letterSpacing: '0.04em', borderBottom: '1px solid var(--border)' }
-const tdStyle: React.CSSProperties = { padding: '8px 12px', fontSize: '13px', color: 'var(--text-1)', borderBottom: '1px solid var(--border)' }
+const thStyle: React.CSSProperties = { padding: 'var(--space-2) var(--space-3)', textAlign: 'left', fontSize: 'var(--fs-caption)', color: 'var(--text-3)', fontWeight: 'var(--fw-bold)', textTransform: 'uppercase', letterSpacing: '0.05em', borderBottom: '1px solid var(--border)' }
+const tdStyle: React.CSSProperties = { padding: 'var(--space-2) var(--space-3)', fontSize: 'var(--fs-body)', color: 'var(--text-1)', borderBottom: '1px solid var(--border)' }
 
 function Notice({ children }: { children: React.ReactNode }) {
-  return <div style={{ padding: '10px 14px', borderRadius: '8px', background: 'var(--bg-3)', border: '1px solid var(--border)', color: 'var(--text-3)', fontSize: '13px' }}>{children}</div>
+  return <div className="ui-alert ui-alert-info" style={{ marginBottom: 0 }}>{children}</div>
 }
 
 function NameListTable({ header, names }: { header: string; names: string[] }) {
@@ -73,9 +74,9 @@ function PanelHead({ title, count, getBlock, churchName, period, extra }: {
   extra?: React.ReactNode
 }) {
   return (
-    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', flexWrap: 'wrap', gap: '8px' }}>
-      <span style={{ ...panelTitle, marginBottom: 0 }}>{title}{count !== undefined ? ` (${count})` : ''}</span>
-      <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+    <div className="ui-panel-head">
+      <span className="ui-panel-title">{title}{count !== undefined ? ` (${count})` : ''}</span>
+      <div className="ui-toolbar">
         {extra}
         <BlockExport getBlock={getBlock} churchName={churchName} period={period}/>
       </div>
@@ -89,9 +90,9 @@ function ExportAllButton({ label, getBlocks, filename, churchName, period }: {
   async function onExcel() { await exportBlocksToExcel(getBlocks(), `${filename}-${todayStamp()}.xlsx`) }
   async function onPDF() { await exportBlocksToPDF(getBlocks(), { filename: `${filename}-${todayStamp()}.pdf`, reportTitle: label, churchName, period }) }
   return (
-    <div style={{ display: 'flex', gap: '8px' }}>
-      <button onClick={onExcel} style={{ padding: '7px 14px', borderRadius: '6px', background: 'var(--bg-3)', border: '1px solid var(--border)', color: 'var(--text-2)', fontSize: '12px', cursor: 'pointer' }}>Exportar Excel</button>
-      <button onClick={onPDF} style={{ padding: '7px 14px', borderRadius: '6px', background: 'var(--bg-3)', border: '1px solid var(--border)', color: 'var(--text-2)', fontSize: '12px', cursor: 'pointer' }}>Exportar PDF</button>
+    <div className="ui-toolbar">
+      <Button size="sm" icon="excel" onClick={onExcel}>Exportar Excel</Button>
+      <Button size="sm" icon="pdf" onClick={onPDF}>Exportar PDF</Button>
     </div>
   )
 }
@@ -336,34 +337,30 @@ export default function IgrejaReports() {
 
   return (
     <div>
-      <div style={{ display: 'flex', gap: '6px', marginBottom: '20px', flexWrap: 'wrap' }}>
+      <div className="ui-tabs report-tabs" role="tablist">
         {TABS.map(t => (
-          <button key={t.id} onClick={() => setTab(t.id)} style={{
-            padding: '8px 14px', borderRadius: 'var(--radius-sm)', cursor: 'pointer',
-            background: tab === t.id ? 'var(--brand)' : 'var(--bg-card)',
-            color: tab === t.id ? '#fff' : 'var(--text-2)',
-            border: tab === t.id ? '1px solid var(--brand)' : '1px solid var(--border)',
-            fontSize: '13px', fontWeight: tab === t.id ? '500' : '400',
-          }}>{t.label}</button>
+          <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} className="ui-tab" onClick={() => setTab(t.id)}>
+            <Icon name={t.icon} size={14} />{t.label}
+          </button>
         ))}
       </div>
 
       {tab === 'membros' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
           <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
-            <div style={{ ...panelStyle, flex: 1, minWidth: '160px' }}>
-              <div style={{ fontSize: '12px', color: 'var(--text-3)' }}>Membros ativos</div>
-              <div style={{ fontSize: '28px', fontWeight: '700', color: 'var(--ok)' }}>{activeMembers.length}</div>
-            </div>
-            <div style={{ ...panelStyle, flex: 1, minWidth: '160px' }}>
-              <div style={{ fontSize: '12px', color: 'var(--text-3)' }}>Membros inativos</div>
-              <div style={{ fontSize: '28px', fontWeight: '700', color: 'var(--text-3)' }}>{inactiveCount}</div>
-            </div>
+            <Card style={{ flex: 1, minWidth: '160px' }}>
+              <div className="ui-stat-label">Membros ativos</div>
+              <div className="ui-stat-value" style={{ color: 'var(--ok)' }}>{activeMembers.length}</div>
+            </Card>
+            <Card style={{ flex: 1, minWidth: '160px' }}>
+              <div className="ui-stat-label">Membros inativos</div>
+              <div className="ui-stat-value" style={{ color: 'var(--text-3)' }}>{inactiveCount}</div>
+            </Card>
           </div>
 
           <Notice>Lista completa de membros disponível em <a href="/membros" style={{ color: 'var(--brand-light)' }}>Membros</a>.</Notice>
 
-          <div style={panelStyle}>
+          <Card>
             <PanelHead
               title={`Aniversariantes de ${MONTHS[birthMonth - 1]}`}
               churchName={churchName}
@@ -384,9 +381,9 @@ export default function IgrejaReports() {
                 <tbody>{birthdays.map(m => <tr key={m.id}><td style={tdStyle}>{m.day}</td><td style={tdStyle}>{m.full_name}</td><td style={tdStyle}>{m.phone || '—'}</td></tr>)}</tbody>
               </table>
             )}
-          </div>
+          </Card>
 
-          <div style={panelStyle}>
+          <Card>
             <PanelHead
               title="Distribuição por bairro"
               count={bairroDist.length}
@@ -411,33 +408,33 @@ export default function IgrejaReports() {
                 </tbody>
               </table>
             )}
-          </div>
+          </Card>
 
-          <div style={panelStyle}>
+          <Card>
             <PanelHead title="Membros sem ministério" count={membersWithoutMinistry.length} churchName={churchName}
               getBlock={() => namesToBlock('Membros sem ministério', 'Nome', membersWithoutMinistry.map(m => m.full_name))} />
             {membersWithoutMinistry.length === 0 ? <Notice>Todos os membros ativos estão em algum ministério.</Notice> : (
               <NameListTable header="Nome" names={membersWithoutMinistry.map(m => m.full_name)} />
             )}
-          </div>
+          </Card>
 
-          <div style={panelStyle}>
+          <Card>
             <PanelHead title="Membros sem 2ou+" count={membersWithoutGroup.length} churchName={churchName}
               getBlock={() => namesToBlock('Membros sem 2ou+', 'Nome', membersWithoutGroup.map(m => m.full_name))} />
             {membersWithoutGroup.length === 0 ? <Notice>Todos os membros ativos estão em algum grupo.</Notice> : (
               <NameListTable header="Nome" names={membersWithoutGroup.map(m => m.full_name)} />
             )}
-          </div>
+          </Card>
 
-          <div style={panelStyle}>
+          <Card>
             <PanelHead title="Dupla ausência — sem ministério e sem 2ou+" count={duplaAusencia.length} churchName={churchName}
               getBlock={() => namesToBlock('Dupla ausência', 'Nome', duplaAusencia.map(m => m.full_name))} />
             {duplaAusencia.length === 0 ? <Notice>Nenhum membro ativo está ausente das duas frentes ao mesmo tempo.</Notice> : (
               <NameListTable header="Nome" names={duplaAusencia.map(m => m.full_name)} />
             )}
-          </div>
+          </Card>
 
-          <div style={panelStyle}>
+          <Card>
             <PanelHead
               title="Crescimento — novos membros por período"
               churchName={churchName}
@@ -461,9 +458,9 @@ export default function IgrejaReports() {
                 <RelatoriosBarChart data={growthData} layout="horizontal" barSize={24}/>
               </div>
             )}
-          </div>
+          </Card>
 
-          <div style={panelStyle}>
+          <Card>
             <PanelHead
               title={`Distribuição por faixa etária${faixaEtaria.semData > 0 ? ` (${faixaEtaria.semData} sem data de nascimento informada)` : ''}`}
               churchName={churchName}
@@ -478,9 +475,9 @@ export default function IgrejaReports() {
             <div ref={faixaChartRef} style={{ height: 220 }}>
               <RelatoriosBarChart data={faixaEtaria.data} layout="horizontal" barSize={28}/>
             </div>
-          </div>
+          </Card>
 
-          <div style={panelStyle}>
+          <Card>
             <PanelHead
               title="Aceita comunicação"
               churchName={churchName}
@@ -510,9 +507,9 @@ export default function IgrejaReports() {
                 </div>
               )}
             </div>
-          </div>
+          </Card>
 
-          <div style={panelStyle}>
+          <Card>
             <PanelHead
               title="Casais cadastrados (correspondência aproximada por nome)"
               count={casaisPares.length}
@@ -532,9 +529,9 @@ export default function IgrejaReports() {
               </table>
             )}
             {casaisSoUmLado > 0 && <div style={{ fontSize: '12px', color: 'var(--text-3)', marginTop: '8px' }}>{casaisSoUmLado} membro(s) informaram cônjuge, mas o cônjuge não foi encontrado como membro cadastrado.</div>}
-          </div>
+          </Card>
 
-          <div style={panelStyle}>
+          <Card>
             <PanelHead
               title="Crianças por família (estimativa a partir de texto livre)"
               count={criancasPorFamilia.rows.length}
@@ -554,7 +551,7 @@ export default function IgrejaReports() {
               </table>
             )}
             <div style={{ fontSize: '12px', color: 'var(--text-3)', marginTop: '8px' }}>Total estimado: <strong style={{ color: 'var(--text-1)' }}>{criancasPorFamilia.total}</strong></div>
-          </div>
+          </Card>
 
           <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
             <ExportAllButton
@@ -581,16 +578,16 @@ export default function IgrejaReports() {
       {tab === 'ministerios' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
           <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
-            <div style={{ ...panelStyle, flex: 1, minWidth: '160px' }}>
-              <div style={{ fontSize: '12px', color: 'var(--text-3)' }}>Ministérios ativos</div>
-              <div style={{ fontSize: '28px', fontWeight: '700', color: 'var(--brand-light)' }}>{ministries.filter(m => m.is_active).length}</div>
-            </div>
-            <div style={{ ...panelStyle, flex: 1, minWidth: '160px' }}>
-              <div style={{ fontSize: '12px', color: 'var(--text-3)' }}>Com membros vinculados</div>
-              <div style={{ fontSize: '28px', fontWeight: '700', color: 'var(--ok)' }}>{ministryCounts.length}</div>
-            </div>
+            <Card style={{ flex: 1, minWidth: '160px' }}>
+              <div className="ui-stat-label">Ministérios ativos</div>
+              <div className="ui-stat-value" style={{ color: 'var(--brand-light)' }}>{ministries.filter(m => m.is_active).length}</div>
+            </Card>
+            <Card style={{ flex: 1, minWidth: '160px' }}>
+              <div className="ui-stat-label">Com membros vinculados</div>
+              <div className="ui-stat-value" style={{ color: 'var(--ok)' }}>{ministryCounts.length}</div>
+            </Card>
           </div>
-          <div style={panelStyle}>
+          <Card>
             <PanelHead
               title="Membros por ministério"
               churchName={churchName}
@@ -619,22 +616,22 @@ export default function IgrejaReports() {
                 ))}
               </div>
             )}
-          </div>
-          <div style={panelStyle}>
+          </Card>
+          <Card>
             <PanelHead title="Ministérios ativos sem líder" count={ministriesSemLider.length} churchName={churchName}
               getBlock={() => namesToBlock('Ministérios ativos sem líder', 'Ministério', ministriesSemLider.map(m => m.name))} />
             {ministriesSemLider.length === 0 ? <Notice>Todos os ministérios ativos têm ao menos um líder.</Notice> : (
               <NameListTable header="Ministério" names={ministriesSemLider.map(m => m.name)} />
             )}
-          </div>
-          <div style={panelStyle}>
+          </Card>
+          <Card>
             <PanelHead title="Ministérios sem nenhum membro vinculado" count={ministriesEmpty.length} churchName={churchName}
               getBlock={() => namesToBlock('Ministérios sem membro vinculado', 'Ministério', ministriesEmpty.map(m => m.name))} />
             {ministriesEmpty.length === 0 ? <Notice>Todos os ministérios têm ao menos um membro.</Notice> : (
               <NameListTable header="Ministério" names={ministriesEmpty.map(m => m.name)} />
             )}
-          </div>
-          <div style={panelStyle}>
+          </Card>
+          <Card>
             <PanelHead
               title="Membros que não servem em nenhum ministério"
               count={membersWithoutMinistry.length}
@@ -659,7 +656,7 @@ export default function IgrejaReports() {
                 </tbody>
               </table>
             )}
-          </div>
+          </Card>
           <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
             <ExportAllButton
               label="Relatório Igreja — Ministérios"
@@ -678,11 +675,11 @@ export default function IgrejaReports() {
 
       {tab === 'grupos' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-          <div style={{ ...panelStyle, maxWidth: '220px' }}>
-            <div style={{ fontSize: '12px', color: 'var(--text-3)' }}>Grupos ativos</div>
-            <div style={{ fontSize: '28px', fontWeight: '700', color: 'var(--brand-light)' }}>{activeGroups.length}</div>
-          </div>
-          <div style={panelStyle}>
+          <Card style={{ maxWidth: '220px' }}>
+            <div className="ui-stat-label">Grupos ativos</div>
+            <div className="ui-stat-value" style={{ color: 'var(--brand-light)' }}>{activeGroups.length}</div>
+          </Card>
+          <Card>
             <PanelHead
               title="Membros por grupo"
               churchName={churchName}
@@ -713,31 +710,31 @@ export default function IgrejaReports() {
                 ))}
               </div>
             )}
-          </div>
-          <div style={panelStyle}>
+          </Card>
+          <Card>
             <PanelHead title="Grupos ativos sem líder" count={groupsSemLider.length} churchName={churchName}
               getBlock={() => namesToBlock('Grupos ativos sem líder', 'Grupo', groupsSemLider.map(g => g.name))} />
             {groupsSemLider.length === 0 ? <Notice>Todos os grupos ativos têm ao menos um líder.</Notice> : (
               <NameListTable header="Grupo" names={groupsSemLider.map(g => g.name)} />
             )}
-          </div>
-          <div style={panelStyle}>
+          </Card>
+          <Card>
             <PanelHead title="Membros sem 2ou+" count={membersWithoutGroup.length} churchName={churchName}
               getBlock={() => namesToBlock('Membros sem 2ou+', 'Nome', membersWithoutGroup.map(m => m.full_name))} />
             {membersWithoutGroup.length === 0 ? <Notice>Todos os membros ativos estão em algum grupo.</Notice> : (
               <NameListTable header="Nome" names={membersWithoutGroup.map(m => m.full_name)} />
             )}
-          </div>
+          </Card>
 
-          <div style={panelStyle}>
+          <Card>
             <PanelHead title="Potencial de liderança — quer anfitriar 2ou+ e ainda não lidera nenhum" count={potencialLideranca.length} churchName={churchName}
               getBlock={() => namesToBlock('Potencial de liderança', 'Nome', potencialLideranca.map(m => m.full_name))} />
             {potencialLideranca.length === 0 ? <Notice>Nenhum membro nessa condição.</Notice> : (
               <NameListTable header="Nome" names={potencialLideranca.map(m => m.full_name)} />
             )}
-          </div>
+          </Card>
 
-          <div style={panelStyle}>
+          <Card>
             <PanelHead
               title="Densidade por bairro x cobertura de 2ou+ (comparação aproximada por texto)"
               churchName={churchName}
@@ -760,7 +757,7 @@ export default function IgrejaReports() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </Card>
 
           <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
             <ExportAllButton
@@ -927,7 +924,7 @@ function EventosReport({ eventTypes, churchName }: { eventTypes: EventType[]; ch
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-      <div style={{ ...panelStyle, display: 'flex', gap: '12px', alignItems: 'flex-end', flexWrap: 'wrap' }}>
+      <Card style={{ display: 'flex', gap: 'var(--space-3)', alignItems: 'flex-end', flexWrap: 'wrap' }}>
         <div>
           <div style={{ fontSize: '11px', color: 'var(--text-3)', marginBottom: '5px' }}>Período</div>
           <select value={periodOpt} onChange={e => setPeriodOpt(e.target.value as PeriodOpt)}>
@@ -943,13 +940,13 @@ function EventosReport({ eventTypes, churchName }: { eventTypes: EventType[]; ch
             <div><div style={{ fontSize: '11px', color: 'var(--text-3)', marginBottom: '5px' }}>Até</div><input type="date" value={customTo} onChange={e => setCustomTo(e.target.value)} /></div>
           </>
         )}
-      </div>
+      </Card>
 
       {loading ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>{[1,2].map(i => <div key={i} className="skeleton" style={{ height: '48px', borderRadius: '8px' }}/>)}</div>
       ) : (
         <>
-          <div style={panelStyle}>
+          <Card>
             <PanelHead
               title="Eventos por tipo"
               count={events.length}
@@ -975,9 +972,9 @@ function EventosReport({ eventTypes, churchName }: { eventTypes: EventType[]; ch
                 </tbody>
               </table>
             )}
-          </div>
+          </Card>
 
-          <div style={panelStyle}>
+          <Card>
             <PanelHead
               title="Cultos — Adultos x Crianças"
               churchName={churchName}
@@ -1027,9 +1024,9 @@ function EventosReport({ eventTypes, churchName }: { eventTypes: EventType[]; ch
                   </div>
                 </>
               )}
-          </div>
+          </Card>
 
-          <div style={panelStyle}>
+          <Card>
             <PanelHead
               title="Batismos"
               churchName={churchName}
@@ -1053,9 +1050,9 @@ function EventosReport({ eventTypes, churchName }: { eventTypes: EventType[]; ch
                   )}
               </div>
             )}
-          </div>
+          </Card>
 
-          <div style={panelStyle}>
+          <Card>
             <PanelHead
               title="Atas de reunião"
               churchName={churchName}
@@ -1084,7 +1081,7 @@ function EventosReport({ eventTypes, churchName }: { eventTypes: EventType[]; ch
                   ))}
                 </div>
               )}
-          </div>
+          </Card>
 
           <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
             <ExportAllButton

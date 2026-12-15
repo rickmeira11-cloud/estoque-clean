@@ -4,24 +4,24 @@ import { createClient } from '@/lib/supabase/client'
 import { useProfile } from '@/hooks/useProfile'
 import { exportBlocksToExcel, exportBlocksToPDF, todayStamp, type ReportBlock } from '@/lib/report-export'
 import { BlockExport } from './BlockExport'
+import Card from '@/components/ui/Card'
+import Button from '@/components/ui/Button'
 
 type AuditRow = { id: string; user_id: string | null; entity: string; action: string; created_at: string; user: { name: string; email: string } | null }
 
-const panelStyle: React.CSSProperties = { background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', padding: '20px' }
-const panelTitle: React.CSSProperties = { fontSize: '13px', fontWeight: '600', color: 'var(--text-1)', marginBottom: '14px' }
 const miniTable: React.CSSProperties = { width: '100%', borderCollapse: 'collapse' }
-const thStyle: React.CSSProperties = { padding: '8px 12px', textAlign: 'left', fontSize: '11px', color: 'var(--text-3)', fontWeight: '500', textTransform: 'uppercase', letterSpacing: '0.04em', borderBottom: '1px solid var(--border)' }
-const tdStyle: React.CSSProperties = { padding: '8px 12px', fontSize: '13px', color: 'var(--text-1)', borderBottom: '1px solid var(--border)' }
+const thStyle: React.CSSProperties = { padding: 'var(--space-2) var(--space-3)', textAlign: 'left', fontSize: 'var(--fs-caption)', color: 'var(--text-3)', fontWeight: 'var(--fw-bold)', textTransform: 'uppercase', letterSpacing: '0.05em', borderBottom: '1px solid var(--border)' }
+const tdStyle: React.CSSProperties = { padding: 'var(--space-2) var(--space-3)', fontSize: 'var(--fs-body)', color: 'var(--text-1)', borderBottom: '1px solid var(--border)' }
 
 function Notice({ children }: { children: React.ReactNode }) {
-  return <div style={{ padding: '10px 14px', borderRadius: '8px', background: 'var(--bg-3)', border: '1px solid var(--border)', color: 'var(--text-3)', fontSize: '13px' }}>{children}</div>
+  return <div className="ui-alert ui-alert-info" style={{ marginBottom: 0 }}>{children}</div>
 }
 
 function PanelHead({ title, churchName, period, getBlock, extra }: { title: string; churchName: string; period?: string; getBlock: () => ReportBlock; extra?: React.ReactNode }) {
   return (
-    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', flexWrap: 'wrap', gap: '8px' }}>
-      <span style={{ ...panelTitle, marginBottom: 0 }}>{title}</span>
-      <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+    <div className="ui-panel-head">
+      <span className="ui-panel-title">{title}</span>
+      <div className="ui-toolbar">
         {extra}
         <BlockExport getBlock={getBlock} churchName={churchName} period={period} />
       </div>
@@ -98,14 +98,14 @@ export default function SistemaReports() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-      <div style={{ ...panelStyle, display: 'flex', gap: '8px', alignItems: 'center' }}>
-        <span style={{ fontSize: '12px', color: 'var(--text-3)' }}>Período</span>
+      <Card style={{ display: 'flex', gap: 'var(--space-2)', alignItems: 'center' }}>
+        <span className="ui-hint" style={{ margin: 0 }}>Período</span>
         {PERIOD_OPTS.map(o => (
-          <button key={o.v} onClick={() => setPeriod(o.v)} style={{ padding: '5px 12px', borderRadius: '99px', border: '1px solid', fontSize: '12px', cursor: 'pointer', background: period === o.v ? 'var(--brand)' : 'transparent', color: period === o.v ? '#fff' : 'var(--text-3)', borderColor: period === o.v ? 'var(--brand)' : 'var(--border)' }}>{o.l}</button>
+          <button key={o.v} type="button" className="ui-pill" aria-pressed={period === o.v} onClick={() => setPeriod(o.v)}>{o.l}</button>
         ))}
-      </div>
+      </Card>
 
-      <div style={panelStyle}>
+      <Card>
         <PanelHead
           title="Atividade por usuário"
           churchName={churchName}
@@ -122,9 +122,9 @@ export default function SistemaReports() {
             <tbody>{byUser.map(u => <tr key={u.name}><td style={tdStyle}>{u.name}</td><td style={tdStyle}>{u.count}</td></tr>)}</tbody>
           </table>
         )}
-      </div>
+      </Card>
 
-      <div style={panelStyle}>
+      <Card>
         <PanelHead
           title="Atividade por usuário e mês"
           churchName={churchName}
@@ -151,9 +151,9 @@ export default function SistemaReports() {
             </table>
           </div>
         )}
-      </div>
+      </Card>
 
-      <div style={panelStyle}>
+      <Card>
         <PanelHead
           title="Atividade por usuário e entidade/tabela"
           churchName={churchName}
@@ -179,19 +179,19 @@ export default function SistemaReports() {
             </table>
           </div>
         )}
-      </div>
+      </Card>
 
-      <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-        <button onClick={async () => { await exportBlocksToExcel([
+      <div className="ui-toolbar" style={{ justifyContent: 'flex-end' }}>
+        <Button size="sm" icon="excel" onClick={async () => { await exportBlocksToExcel([
           { title: 'Atividade por usuário', columns: [{ key: 'name', label: 'Usuário' }, { key: 'count', label: 'Ações' }], rows: byUser },
           { title: 'Atividade por usuário e mês', columns: [{ key: 'name', label: 'Usuário' }, ...byUserMonth.monthList.map(m => ({ key: m, label: m })), { key: 'total', label: 'Total' }], rows: byUserMonth.rows.map(r => ({ name: r.name, ...r.byMonth, total: r.total })) },
           { title: 'Atividade por usuário e entidade', columns: [{ key: 'name', label: 'Usuário' }, ...byUserEntity.entityList.map(e => ({ key: e, label: e }))], rows: byUserEntity.rows.map(r => ({ name: r.name, ...r.byEntity })) },
-        ], `sistema-atividade-${todayStamp()}.xlsx`) }} style={{ padding: '7px 14px', borderRadius: '6px', background: 'var(--bg-3)', border: '1px solid var(--border)', color: 'var(--text-2)', fontSize: '12px', cursor: 'pointer', marginRight: '8px' }}>Exportar Excel</button>
-        <button onClick={async () => { await exportBlocksToPDF([
+        ], `sistema-atividade-${todayStamp()}.xlsx`) }}>Exportar Excel</Button>
+        <Button size="sm" icon="pdf" onClick={async () => { await exportBlocksToPDF([
           { title: 'Atividade por usuário', columns: [{ key: 'name', label: 'Usuário' }, { key: 'count', label: 'Ações' }], rows: byUser },
           { title: 'Atividade por usuário e mês', columns: [{ key: 'name', label: 'Usuário' }, ...byUserMonth.monthList.map(m => ({ key: m, label: m })), { key: 'total', label: 'Total' }], rows: byUserMonth.rows.map(r => ({ name: r.name, ...r.byMonth, total: r.total })) },
           { title: 'Atividade por usuário e entidade', columns: [{ key: 'name', label: 'Usuário' }, ...byUserEntity.entityList.map(e => ({ key: e, label: e }))], rows: byUserEntity.rows.map(r => ({ name: r.name, ...r.byEntity })) },
-        ], { filename: `sistema-atividade-${todayStamp()}.pdf`, reportTitle: 'Relatório Sistema — Atividade de uso', churchName, period: periodLabel }) }} style={{ padding: '7px 14px', borderRadius: '6px', background: 'var(--bg-3)', border: '1px solid var(--border)', color: 'var(--text-2)', fontSize: '12px', cursor: 'pointer' }}>Exportar PDF</button>
+        ], { filename: `sistema-atividade-${todayStamp()}.pdf`, reportTitle: 'Relatório Sistema — Atividade de uso', churchName, period: periodLabel }) }}>Exportar PDF</Button>
       </div>
     </div>
   )

@@ -4,6 +4,11 @@ import { useSearchParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { useProfile } from '@/hooks/useProfile'
 import { useSyncTheme } from '@/hooks/useSyncTheme'
+import PageHeader from '@/components/ui/PageHeader'
+import Card from '@/components/ui/Card'
+import Button from '@/components/ui/Button'
+import StatusBadge, { type StatusTone } from '@/components/ui/StatusBadge'
+import Icon, { type IconName } from '@/components/ui/Icon'
 import { valorAtual, valorAquisicaoTotal } from '@/lib/patrimonio-calc'
 import { exportBlocksToExcel, exportBlocksToPDF, todayStamp, type ReportBlock } from '@/lib/report-export'
 import dynamic from 'next/dynamic'
@@ -15,24 +20,25 @@ const SistemaReports = dynamic(() => import('@/components/relatorios/SistemaRepo
 
 type ReportTab = 'inventario' | 'movimentacoes' | 'criticos' | 'consumo' | 'depositos' | 'auditoria' | 'ministerios' | 'precos' | 'eventos' | 'patrimonio'
 
-const TABS: { id: ReportTab; label: string; icon: string }[] = [
-  { id:'inventario',    label:'Inventário',    icon:'M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4' },
-  { id:'movimentacoes', label:'Movimentações', icon:'M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4' },
-  { id:'criticos',      label:'Críticos',      icon:'M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z' },
-  { id:'consumo',       label:'Consumo',       icon:'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z' },
-  { id:'depositos',     label:'Depósitos',     icon:'M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z' },
-  { id:'ministerios',   label:'Ministérios',   icon:'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z' },
-  { id:'eventos',       label:'Eventos',       icon:'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z' },
-  { id:'precos',        label:'Preços',        icon:'M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 10v1m0 0c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z' },
-  { id:'auditoria',     label:'Auditoria',     icon:'M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z' },
-  { id:'patrimonio',    label:'Patrimônio',    icon:'M3 21h18M5 21V10m14 11V10M4 10l8-6 8 6M9 21v-6h6v6' },
+const TABS: { id: ReportTab; label: string; icon: IconName }[] = [
+  { id:'inventario',    label:'Inventário',    icon:'box' },
+  { id:'movimentacoes', label:'Movimentações', icon:'transfer' },
+  { id:'criticos',      label:'Críticos',      icon:'warning' },
+  { id:'consumo',       label:'Consumo',       icon:'chart' },
+  { id:'depositos',     label:'Depósitos',     icon:'deposit' },
+  { id:'ministerios',   label:'Ministérios',   icon:'church' },
+  { id:'eventos',       label:'Eventos',       icon:'calendar' },
+  { id:'precos',        label:'Preços',        icon:'money' },
+  { id:'auditoria',     label:'Auditoria',     icon:'shield' },
+  { id:'patrimonio',    label:'Patrimônio',    icon:'building' },
 ]
 
 const COLOR_VARS = ['--brand','--ok','--low','--empty','--brand-light','--ok','--low','--info']
 
 
-function Icon({ d, size=15 }: { d:string; size?:number }) {
-  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><path d={d}/></svg>
+// Cor de status (token) → tom do StatusBadge
+function toneOf(c: string): StatusTone {
+  return c.includes('--ok') ? 'success' : c.includes('--low') ? 'warning' : c.includes('--empty') ? 'danger' : c.includes('--info') ? 'info' : 'neutral'
 }
 
 // ── Patrimônio: helpers replicados de app/(app)/patrimonio/page.tsx (não exportáveis lá) ──
@@ -799,13 +805,8 @@ function RelatoriosPage() {
     } finally { setExportingAll(false) }
   }
 
-  const L = { display:'block' as const, fontSize:'11px', color:'var(--text-3)', marginBottom:'5px' }
   const count = tab==='patrimonio'?patrItems.length:tab==='inventario'?filteredProds.length:tab==='criticos'?critical.length:tab==='depositos'?Object.keys(locMap).length:filteredMovs.length
 
-  // Padrão visual Dashboard
-  const panelStyle: React.CSSProperties = { background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:'var(--radius)', padding:'20px', display:'flex', flexDirection:'column' }
-  const panelHeader: React.CSSProperties = { display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'14px' }
-  const panelTitle: React.CSSProperties = { fontSize:'13px', fontWeight:'600', color:'var(--text-1)' }
 
 
   function SortTh({ label, col, style = {} }: { label: string; col: string; style?: any }) {
@@ -818,29 +819,19 @@ function RelatoriosPage() {
   }
 
   return (
-    <div style={{ maxWidth:'1100px' }}>
-      {/* Header */}
-      <div style={{ marginBottom:'24px', display:'flex', justifyContent:'space-between', alignItems:'flex-start', flexWrap:'wrap', gap:'12px' }}>
-        <div>
-          <h1 style={{ fontSize:'22px', fontWeight:'600' }}>Relatórios</h1>
-          <p style={{ fontSize:'13px', color:'var(--text-3)', marginTop:'4px' }}>{view === 'estoque' ? 'Analise e exporte dados do estoque' : view === 'igreja' ? 'Relatórios da igreja: membros, ministérios, grupos e eventos' : 'Uso do próprio sistema — visível apenas para super_admin'}</p>
-        </div>
-        <div style={{ display:'flex', gap:'10px', alignItems:'center', flexWrap:'wrap' }}>
-          {view === 'estoque' && (
-            <div style={{ display:'flex', gap:'8px' }}>
-              <button onClick={exportEstoqueCompletoExcel} disabled={exportingAll} style={{ padding:'8px 16px', borderRadius:'var(--radius-sm)', background:'var(--bg-card)', border:'1px solid var(--border)', color:'var(--text-2)', fontSize:'13px', cursor: exportingAll ? 'not-allowed' : 'pointer', opacity: exportingAll ? 0.6 : 1 }}>
-                {exportingAll ? 'Gerando...' : 'Exportar relatório completo (Excel)'}
-              </button>
-              <button onClick={exportEstoqueCompletoPDF} disabled={exportingAll} style={{ padding:'8px 16px', borderRadius:'var(--radius-sm)', background:'var(--bg-card)', border:'1px solid var(--border)', color:'var(--text-2)', fontSize:'13px', cursor: exportingAll ? 'not-allowed' : 'pointer', opacity: exportingAll ? 0.6 : 1 }}>
-                {exportingAll ? 'Gerando...' : 'Exportar relatório completo (PDF)'}
-              </button>
-            </div>
-          )}
-        </div>
-      </div>
+    <div className="ui-page ui-page-wide">
+      <PageHeader
+        title="Relatórios"
+        description={view === 'estoque' ? 'Analise e exporte dados do estoque' : view === 'igreja' ? 'Relatórios da igreja: membros, ministérios, grupos e eventos' : 'Uso do próprio sistema — visível apenas para super_admin'}
+        action={view === 'estoque' && (
+          <div className="ui-head-actions">
+            <Button icon="excel" onClick={exportEstoqueCompletoExcel} disabled={exportingAll}>{exportingAll ? 'Gerando...' : 'Exportar relatório completo (Excel)'}</Button>
+            <Button icon="pdf" onClick={exportEstoqueCompletoPDF} disabled={exportingAll}>{exportingAll ? 'Gerando...' : 'Exportar relatório completo (PDF)'}</Button>
+          </div>
+        )} />
 
       {!profile && (area === 'igreja' || area === 'sistema') ? (
-        <div style={{ textAlign:'center', padding:'40px', color:'var(--text-3)' }}>Carregando...</div>
+        <div className="ui-empty">Carregando...</div>
       ) : view === 'sistema' && isSuperAdmin ? (
         <SistemaReports />
       ) : view === 'igreja' && isAdmin ? (
@@ -848,17 +839,10 @@ function RelatoriosPage() {
       ) : (
       <>
       {/* Tabs */}
-      <div className='report-tabs' style={{ display:'flex', gap:'6px', marginBottom:'20px', flexWrap:'wrap' }}>
+      <div className="ui-tabs report-tabs" role="tablist">
         {TABS.map(t => (
-          <button key={t.id} onClick={() => setTab(t.id)} style={{
-            display:'flex', alignItems:'center', gap:'6px',
-            padding:'8px 14px', borderRadius:'var(--radius-sm)', cursor:'pointer',
-            background: tab===t.id ? 'var(--brand)' : 'var(--bg-card)',
-            color: tab===t.id ? '#fff' : 'var(--text-2)',
-            border: tab===t.id ? '1px solid var(--brand)' : '1px solid var(--border)',
-            fontSize:'13px', fontWeight: tab===t.id ? '500' : '400', transition:'all 0.15s',
-          }}>
-            <Icon d={t.icon} size={13}/>
+          <button key={t.id} type="button" role="tab" aria-selected={tab===t.id} className="ui-tab" onClick={() => setTab(t.id)}>
+            <Icon name={t.icon} size={14}/>
             {t.label}
           </button>
         ))}
@@ -866,48 +850,38 @@ function RelatoriosPage() {
 
       {/* Filtros — só aparece nas abas que têm filtros externos */}
       {(tab==='inventario'||tab==='movimentacoes'||tab==='criticos'||tab==='consumo'||tab==='depositos') && (
-        <div style={{ background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:'var(--radius)', padding:'16px', marginBottom:'16px' }}>
-          <div className='report-filters' style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(160px, 1fr))', gap:'10px', alignItems:'flex-end' }}>
+        <Card className="ui-mb">
+          <div className="ui-filters report-filters" style={{ alignItems:'flex-end', marginBottom:0 }}>
             {(tab==='movimentacoes'||tab==='consumo'||tab==='depositos') && (
               <>
-                <div><label style={L}>De</label><input type="date" value={dateFrom} onChange={e=>setDateFrom(e.target.value)}/></div>
-                <div><label style={L}>Até</label><input type="date" value={dateTo} onChange={e=>setDateTo(e.target.value)}/></div>
+                <div><label className="ui-label">De</label><input type="date" value={dateFrom} onChange={e=>setDateFrom(e.target.value)}/></div>
+                <div><label className="ui-label">Até</label><input type="date" value={dateTo} onChange={e=>setDateTo(e.target.value)}/></div>
               </>
             )}
-            <div><label style={L}>Categoria</label>
+            <div><label className="ui-label">Categoria</label>
               <select value={filterCat} onChange={e=>setFilterCat(e.target.value)}>
                 <option value="all">Todas as categorias</option>
                 {categories.map(c=><option key={c} value={c}>{c}</option>)}
               </select>
             </div>
-            <div><label style={L}>Depósito</label>
+            <div><label className="ui-label">Depósito</label>
               <select value={filterLoc} onChange={e=>setFilterLoc(e.target.value)}>
                 <option value="all">Todos os depósitos</option>
                 {locations.map(l=><option key={l.id} value={l.name}>{l.name}</option>)}
               </select>
             </div>
             <div style={{ display:'flex', flexDirection:'column', justifyContent:'flex-end' }}>
-              <label style={L}>&nbsp;</label>
-              <div style={{ fontSize:'12px', color:'var(--text-3)', padding:'10px 0' }}>{count} registro(s)</div>
+              <label className="ui-label">&nbsp;</label>
+              <div className="ui-hint" style={{ padding:'10px 0', margin:0 }}>{count} registro(s)</div>
             </div>
           </div>
-        </div>
+        </Card>
       )}
 
       {/* Botões exportar */}
-      <div style={{ display:'flex', gap:'10px', marginBottom:'20px' }}>
-        <button onClick={exportExcel} disabled={count===0} style={{ display:'flex', alignItems:'center', gap:'8px', padding:'9px 18px', background:'#1a6e3c', color:'#fff', border:'none', borderRadius:'var(--radius-sm)', fontSize:'13px', fontWeight:'500', cursor:count===0?'not-allowed':'pointer', opacity:count===0?0.5:1, transition:'all 0.15s' }}
-          onMouseEnter={e=>count>0&&(e.currentTarget.style.background='#1d7d44')}
-          onMouseLeave={e=>(e.currentTarget.style.background='#1a6e3c')}>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-          Exportar Excel
-        </button>
-        <button onClick={exportPDF} disabled={count===0} style={{ display:'flex', alignItems:'center', gap:'8px', padding:'9px 18px', background:'#b91c1c', color:'#fff', border:'none', borderRadius:'var(--radius-sm)', fontSize:'13px', fontWeight:'500', cursor:count===0?'not-allowed':'pointer', opacity:count===0?0.5:1, transition:'all 0.15s' }}
-          onMouseEnter={e=>count>0&&(e.currentTarget.style.background='#c41e1e')}
-          onMouseLeave={e=>(e.currentTarget.style.background='#b91c1c')}>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-          Exportar PDF
-        </button>
+      <div className="ui-head-actions ui-mb">
+        <Button icon="excel" onClick={exportExcel} disabled={count===0}>Exportar Excel</Button>
+        <Button icon="pdf" onClick={exportPDF} disabled={count===0}>Exportar PDF</Button>
       </div>
 
       {loading ? (
@@ -918,12 +892,12 @@ function RelatoriosPage() {
         <>
           {/* ── TAB: INVENTÁRIO ── */}
           {tab==='inventario' && (
-            <div style={{ ...panelStyle, padding:0, overflow:'hidden' }}>
-              <div style={{ ...panelHeader, padding:'16px 20px', borderBottom:'1px solid var(--border)', marginBottom:0 }}>
-                <span style={panelTitle}>Inventário completo — {filteredProds.length} produto(s)</span>
+            <Card className="ui-panel">
+              <div className="ui-panel-head">
+                <span className="ui-panel-title">Inventário completo — {filteredProds.length} produto(s)</span>
               </div>
               <div style={{ overflowX:'auto' }}>
-                <table style={{ width:'100%', borderCollapse:'collapse' }}>
+                <table className="ui-plain-table">
                   <thead>
                     <tr style={{ borderBottom:'1px solid var(--border)' }}>
                       {([{l:'Produto',c:'name'},{l:'Categoria',c:'category'},{l:'Qtd',c:'quantity'},{l:'Mínimo',c:'min_stock'},{l:'Status',c:''},{l:'Unidade',c:'unit'},{l:'Tipo',c:'type'},{l:'Último preço',c:'last_purchase_value'},{l:'Valor total',c:''}]).map(({l,c:col})=>(
@@ -943,7 +917,7 @@ function RelatoriosPage() {
                           <td style={{ padding:'10px 14px', fontSize:'12px', color:'var(--text-2)' }}>{p.category||'—'}</td>
                           <td style={{ padding:'10px 14px', fontSize:'15px', fontWeight:'700', color:sc.c, fontFamily:'var(--font-mono)' }}>{getQty(p.id)}</td>
                           <td style={{ padding:'10px 14px', fontSize:'12px', color:'var(--text-3)' }}>{p.min_stock}</td>
-                          <td style={{ padding:'10px 14px' }}><span style={{ fontSize:'11px', fontWeight:'500', padding:'3px 10px', borderRadius:'99px', background:sc.b, color:sc.c }}>{sc.l}</span></td>
+                          <td style={{ padding:'10px 14px' }}><StatusBadge tone={toneOf(sc.c)}>{sc.l}</StatusBadge></td>
                           <td style={{ padding:'10px 14px', fontSize:'12px', color:'var(--text-3)' }}>{p.unit||'un'}</td>
                           <td style={{ padding:'10px 14px', fontSize:'12px', color:'var(--text-3)' }}>{p.type==='perishable'?'Perecível':'Não perecível'}</td>
                           <td style={{ padding:'10px 14px', fontSize:'12px', color:'var(--text-2)', fontFamily:'var(--font-mono)' }}>{p.last_purchase_value?`R$ ${Number(p.last_purchase_value).toFixed(2)}`:'—'}</td>
@@ -954,25 +928,25 @@ function RelatoriosPage() {
                   </tbody>
                 </table>
               </div>
-            </div>
+            </Card>
           )}
 
           {/* ── TAB: MOVIMENTAÇÕES ── */}
           {tab==='movimentacoes' && (
-            <div style={{ ...panelStyle, padding:0, overflow:'hidden' }}>
-              <div style={{ ...panelHeader, padding:'16px 20px', borderBottom:'1px solid var(--border)', marginBottom:0 }}>
-                <span style={panelTitle}>Movimentações — {filteredMovs.length} registro(s)</span>
+            <Card className="ui-panel">
+              <div className="ui-panel-head">
+                <span className="ui-panel-title">Movimentações — {filteredMovs.length} registro(s)</span>
                 <div style={{ display:'flex', gap:'16px', fontSize:'12px' }}>
                   <span style={{ color:'var(--ok)' }}>↑ {filteredMovs.filter(m=>m.type==='in').reduce((a:number,m:any)=>a+m.quantity,0)} entradas</span>
                   <span style={{ color:'var(--empty)' }}>↓ {filteredMovs.filter(m=>m.type==='out').reduce((a:number,m:any)=>a+m.quantity,0)} saídas</span>
                 </div>
               </div>
               <div style={{ overflowX:'auto' }}>
-                <table style={{ width:'100%', borderCollapse:'collapse' }}>
+                <table className="ui-plain-table">
                   <thead>
                     <tr style={{ borderBottom:'1px solid var(--border)' }}>
                       {['Data','Produto','Categoria','Tipo','Qtd','Depósito','Observação'].map(h=>(
-                        <th key={h} style={{ padding:'10px 14px', textAlign:'left', fontSize:'11px', color:'var(--text-3)', fontWeight:'500', textTransform:'uppercase', letterSpacing:'0.04em', whiteSpace:'nowrap' }}>{h}</th>
+                        <th key={h}>{h}</th>
                       ))}
                     </tr>
                   </thead>
@@ -986,7 +960,7 @@ function RelatoriosPage() {
                           <td style={{ padding:'10px 14px', fontSize:'12px', color:'var(--text-3)', fontFamily:'var(--font-mono)', whiteSpace:'nowrap' }}>{new Date(m.created_at).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'})}</td>
                           <td style={{ padding:'10px 14px', fontSize:'13px', fontWeight:'500', color:'var(--text-1)' }}>{m.product?.name||'—'}</td>
                           <td style={{ padding:'10px 14px', fontSize:'12px', color:'var(--text-2)' }}>{m.product?.category||'—'}</td>
-                          <td style={{ padding:'10px 14px' }}><span style={{ fontSize:'11px', fontWeight:'500', padding:'3px 10px', borderRadius:'99px', background:tc.b, color:tc.c }}>{tc.l}</span></td>
+                          <td style={{ padding:'10px 14px' }}><StatusBadge tone={toneOf(tc.c)}>{tc.l}</StatusBadge></td>
                           <td style={{ padding:'10px 14px', fontSize:'14px', fontWeight:'700', color:tc.c, fontFamily:'var(--font-mono)' }}>{m.type==='in'?'+':m.type==='out'?'-':''}{m.quantity}</td>
                           <td style={{ padding:'10px 14px', fontSize:'12px', color:'var(--text-2)' }}>{m.location?.name||'—'}</td>
                           <td style={{ padding:'10px 14px', fontSize:'12px', color:'var(--text-3)', maxWidth:'180px', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{m.note||'—'}</td>
@@ -996,19 +970,19 @@ function RelatoriosPage() {
                   </tbody>
                 </table>
               </div>
-            </div>
+            </Card>
           )}
 
           {/* 8. Variação de movimentação ano a ano */}
           {tab==='movimentacoes' && (
-            <div style={{ ...panelStyle, padding:0, overflow:'hidden' }}>
-              <div style={{ ...panelHeader, padding:'16px 20px', borderBottom:'1px solid var(--border)', marginBottom:0 }}>
-                <span style={panelTitle}>Variação ano a ano — mesmo período ({dateFrom} a {dateTo}) vs ano anterior</span>
+            <Card className="ui-panel">
+              <div className="ui-panel-head">
+                <span className="ui-panel-title">Variação ano a ano — mesmo período ({dateFrom} a {dateTo}) vs ano anterior</span>
               </div>
               <div style={{ overflowX:'auto' }}>
-                <table style={{ width:'100%', borderCollapse:'collapse' }}>
+                <table className="ui-plain-table">
                   <thead><tr style={{ background:'var(--bg-3)' }}>
-                    {['Tipo','Período atual','Mesmo período ano anterior','Variação'].map((h,i) => <th key={h} style={{ padding:'10px 14px', textAlign:i>=1?'right':'left', fontSize:'11px', color:'var(--text-3)', fontWeight:'500', textTransform:'uppercase', letterSpacing:'0.04em' }}>{h}</th>)}
+                    {['Tipo','Período atual','Mesmo período ano anterior','Variação'].map((h,i) => <th key={h} style={{ textAlign:i>=1?'right':'left' }}>{h}</th>)}
                   </tr></thead>
                   <tbody>
                     <tr style={{ borderTop:'1px solid var(--border)' }}>
@@ -1030,25 +1004,25 @@ function RelatoriosPage() {
                   </tbody>
                 </table>
               </div>
-            </div>
+            </Card>
           )}
 
           {/* ── TAB: CRÍTICOS ── */}
           {tab==='criticos' && (
-            <div style={{ ...panelStyle, padding:0, overflow:'hidden' }}>
-              <div style={{ ...panelHeader, padding:'16px 20px', borderBottom:'1px solid var(--border)', marginBottom:0 }}>
-                <span style={panelTitle}>Itens críticos — {critical.length} produto(s)</span>
+            <Card className="ui-panel">
+              <div className="ui-panel-head">
+                <span className="ui-panel-title">Itens críticos — {critical.length} produto(s)</span>
                 <span style={{ fontSize:'12px', color:'var(--empty)' }}>{critical.filter((p:any)=>getQty(p.id)===0).length} zerado(s)</span>
               </div>
               {critical.length === 0 ? (
-                <div style={{ padding:'40px', textAlign:'center', fontSize:'13px', color:'var(--text-3)' }}>Nenhum item crítico — estoque em ordem ✓</div>
+                <div className="ui-empty">Nenhum item crítico — estoque em ordem</div>
               ) : (
                 <div style={{ overflowX:'auto' }}>
-                  <table style={{ width:'100%', borderCollapse:'collapse' }}>
+                  <table className="ui-plain-table">
                     <thead>
                       <tr style={{ borderBottom:'1px solid var(--border)' }}>
                         {['Produto','Categoria','Qtd atual','Mínimo','Diferença','Status'].map(h=>(
-                          <th key={h} style={{ padding:'10px 14px', textAlign:'left', fontSize:'11px', color:'var(--text-3)', fontWeight:'500', textTransform:'uppercase', letterSpacing:'0.04em' }}>{h}</th>
+                          <th key={h}>{h}</th>
                         ))}
                       </tr>
                     </thead>
@@ -1065,7 +1039,7 @@ function RelatoriosPage() {
                             <td style={{ padding:'10px 14px', fontSize:'15px', fontWeight:'700', color:sc.c, fontFamily:'var(--font-mono)' }}>{getQty(p.id)}</td>
                             <td style={{ padding:'10px 14px', fontSize:'12px', color:'var(--text-3)' }}>{p.min_stock}</td>
                             <td style={{ padding:'10px 14px', fontSize:'13px', fontWeight:'600', color:sc.c, fontFamily:'var(--font-mono)' }}>{getQty(p.id)-p.min_stock}</td>
-                            <td style={{ padding:'10px 14px' }}><span style={{ fontSize:'11px', fontWeight:'500', padding:'3px 10px', borderRadius:'99px', background:sc.b, color:sc.c }}>{sc.l}</span></td>
+                            <td style={{ padding:'10px 14px' }}><StatusBadge tone={toneOf(sc.c)}>{sc.l}</StatusBadge></td>
                           </tr>
                         )
                       })}
@@ -1073,7 +1047,7 @@ function RelatoriosPage() {
                   </table>
                 </div>
               )}
-            </div>
+            </Card>
           )}
 
           {/* ── TAB: CONSUMO / RANKING ── */}
@@ -1081,17 +1055,17 @@ function RelatoriosPage() {
             <div style={{ display:'flex', flexDirection:'column', gap:'14px' }}>
               {/* Gráfico de linha */}
               {lineData.length > 0 && (
-                <div style={{ background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:'var(--radius)', padding:'18px' }}>
-                  <div style={{ ...panelTitle, marginBottom:'16px' }}>Entradas vs Saídas por dia</div>
+                <Card>
+                  <div className="ui-panel-title ui-mb">Entradas vs Saídas por dia</div>
                   <div style={{ height: 220 }}>
                     <RelatoriosLineChart data={lineData}/>
                   </div>
-                </div>
+                </Card>
               )}
               {/* Ranking */}
               {rankingData.length > 0 && (
-                <div style={{ background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:'var(--radius)', padding:'18px' }}>
-                  <div style={{ ...panelTitle, marginBottom:'16px' }}>Ranking — produtos mais movimentados</div>
+                <Card>
+                  <div className="ui-panel-title ui-mb">Ranking — produtos mais movimentados</div>
                   <div ref={consumoChartRef} style={{ height: 280 }}>
                     <RelatoriosBarChart
                       data={rankingData.map((r: any, i: number) => ({ ...r, value: r.total, fill: COLORS[i % COLORS.length] }))}
@@ -1101,11 +1075,11 @@ function RelatoriosPage() {
                   </div>
                   {/* Tabela ranking */}
                   <div style={{ marginTop:'14px', overflowX:'auto' }}>
-                    <table style={{ width:'100%', borderCollapse:'collapse' }}>
+                    <table className="ui-plain-table">
                       <thead>
                         <tr style={{ borderBottom:'1px solid var(--border)' }}>
                           {['#','Produto','Total movimentado'].map(h=>(
-                            <th key={h} style={{ padding:'8px 14px', textAlign:'left', fontSize:'11px', color:'var(--text-3)', fontWeight:'500', textTransform:'uppercase', letterSpacing:'0.04em' }}>{h}</th>
+                            <th key={h}>{h}</th>
                           ))}
                         </tr>
                       </thead>
@@ -1120,7 +1094,7 @@ function RelatoriosPage() {
                       </tbody>
                     </table>
                   </div>
-                </div>
+                </Card>
               )}
             </div>
           )}
@@ -1129,25 +1103,25 @@ function RelatoriosPage() {
           {tab==='depositos' && (
             <div style={{ display:'flex', flexDirection:'column', gap:'14px' }}>
               {locData.length > 0 && (
-                <div style={{ background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:'var(--radius)', padding:'18px' }}>
-                  <div style={{ ...panelTitle, marginBottom:'16px' }}>Movimentações por depósito</div>
+                <Card>
+                  <div className="ui-panel-title ui-mb">Movimentações por depósito</div>
                   <div ref={depositosChartRef} style={{ height: 240 }}>
                     <RelatoriosDepositsChart data={locData}/>
                   </div>
-                </div>
+                </Card>
               )}
-              <div style={{ ...panelStyle, padding:0, overflow:'hidden' }}>
-                <div style={{ ...panelHeader, padding:'16px 20px', borderBottom:'1px solid var(--border)', marginBottom:0 }}>
-                  <span style={panelTitle}>Resumo por depósito</span>
+              <Card className="ui-panel">
+                <div className="ui-panel-head">
+                  <span className="ui-panel-title">Resumo por depósito</span>
                 </div>
                 {Object.keys(locMap).length === 0 ? (
-                  <div style={{ padding:'40px', textAlign:'center', fontSize:'13px', color:'var(--text-3)' }}>Nenhuma movimentação com depósito no período</div>
+                  <div className="ui-empty">Nenhuma movimentação com depósito no período</div>
                 ) : (
-                  <table style={{ width:'100%', borderCollapse:'collapse' }}>
+                  <table className="ui-plain-table">
                     <thead>
                       <tr style={{ borderBottom:'1px solid var(--border)' }}>
                         {['Depósito','Entradas','Saídas','Total'].map(h=>(
-                          <th key={h} style={{ padding:'10px 14px', textAlign:'left', fontSize:'11px', color:'var(--text-3)', fontWeight:'500', textTransform:'uppercase', letterSpacing:'0.04em' }}>{h}</th>
+                          <th key={h}>{h}</th>
                         ))}
                       </tr>
                     </thead>
@@ -1165,7 +1139,7 @@ function RelatoriosPage() {
                     </tbody>
                   </table>
                 )}
-              </div>
+              </Card>
             </div>
           )}
           {tab === 'ministerios' && (
@@ -1173,19 +1147,15 @@ function RelatoriosPage() {
               <div style={{ display:'flex', gap:'8px', marginBottom:'16px', flexWrap:'wrap', alignItems:'center' }}>
                 <span style={{ fontSize:'13px', color:'var(--text-2)' }}>Período:</span>
                 {[{v:'7',l:'7 dias'},{v:'30',l:'30 dias'},{v:'90',l:'3 meses'}].map(o => (
-                  <button key={o.v} onClick={() => setMinPeriod(o.v)}
-                    style={{ padding:'5px 14px', borderRadius:'99px', border:'1px solid', fontSize:'12px', cursor:'pointer',
-                      background: minPeriod===o.v ? 'var(--brand)' : 'transparent',
-                      color: minPeriod===o.v ? '#fff' : 'var(--text-3)',
-                      borderColor: minPeriod===o.v ? 'var(--brand)' : 'var(--border)' }}>
+                  <button key={o.v} type="button" className="ui-pill" aria-pressed={minPeriod===o.v} onClick={() => setMinPeriod(o.v)}>
                     {o.l}
                   </button>
                 ))}
               </div>
               {minLoading ? (
-                <div style={{ textAlign:'center', padding:'40px', color:'var(--text-3)' }}>Carregando...</div>
+                <div className="ui-empty">Carregando...</div>
               ) : minRows.length === 0 ? (
-                <div style={{ textAlign:'center', padding:'40px', color:'var(--text-3)' }}>
+                <div className="ui-empty">
                   <div style={{ fontSize:'32px', marginBottom:'12px' }}>🏛️</div>
                   <div>Nenhuma saída vinculada a ministérios neste período.</div>
                   <div style={{ fontSize:'12px', color:'var(--text-3)', marginTop:'6px' }}>Vincule saídas a ministérios na tela de Movimentação.</div>
@@ -1193,11 +1163,11 @@ function RelatoriosPage() {
               ) : (
                 <div style={{ display:'flex', flexDirection:'column', gap:'12px' }}>
                   {minRows.map((m, i) => (
-                    <div key={i} style={{ background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:'var(--radius)', padding:'16px' }}>
+                    <Card key={i}>
                       <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'12px' }}>
                         <div style={{ display:'flex', alignItems:'center', gap:'10px' }}>
                           <div style={{ width:'36px', height:'36px', borderRadius:'8px', background:'var(--brand-dim)', display:'flex', alignItems:'center', justifyContent:'center' }}>
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--brand-light)" strokeWidth="2"><path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                            <span style={{ display:'inline-flex', color:'var(--brand-light)' }}><Icon name="members" size={16}/></span>
                           </div>
                           <div>
                             <div style={{ fontSize:'14px', fontWeight:'600', color:'var(--text-1)' }}>{m.name}</div>
@@ -1211,13 +1181,13 @@ function RelatoriosPage() {
                       </div>
                       <div style={{ display:'flex', flexWrap:'wrap', gap:'6px' }}>
                         {Object.entries(m.produtos).sort(([,a],[,b]) => (b as number)-(a as number)).map(([prod, qty]) => (
-                          <div key={prod} style={{ display:'flex', alignItems:'center', gap:'5px', padding:'3px 10px', borderRadius:'99px', background:'var(--bg-3)', border:'1px solid var(--border)', fontSize:'11px' }}>
+                          <div key={prod} className="ui-badge ui-badge-neutral">
                             <span style={{ color:'var(--text-1)', fontWeight:'500' }}>{prod}</span>
                             <span style={{ color:'var(--empty)', fontWeight:'700', fontFamily:'var(--font-mono)' }}>-{qty as number}</span>
                           </div>
                         ))}
                       </div>
-                    </div>
+                    </Card>
                   ))}
                 </div>
               )}
@@ -1229,19 +1199,15 @@ function RelatoriosPage() {
               <div style={{ display:'flex', gap:'8px', marginBottom:'16px', flexWrap:'wrap', alignItems:'center' }}>
                 <span style={{ fontSize:'13px', color:'var(--text-2)' }}>Período:</span>
                 {[{v:'30',l:'30 dias'},{v:'90',l:'3 meses'},{v:'365',l:'1 ano'}].map(o => (
-                  <button key={o.v} onClick={() => setEventosPeriod(o.v)}
-                    style={{ padding:'5px 14px', borderRadius:'99px', border:'1px solid', fontSize:'12px', cursor:'pointer',
-                      background: eventosPeriod===o.v ? 'var(--brand)' : 'transparent',
-                      color: eventosPeriod===o.v ? '#fff' : 'var(--text-3)',
-                      borderColor: eventosPeriod===o.v ? 'var(--brand)' : 'var(--border)' }}>
+                  <button key={o.v} type="button" className="ui-pill" aria-pressed={eventosPeriod===o.v} onClick={() => setEventosPeriod(o.v)}>
                     {o.l}
                   </button>
                 ))}
               </div>
               {eventosLoading ? (
-                <div style={{ textAlign:'center', padding:'40px', color:'var(--text-3)' }}>Carregando...</div>
+                <div className="ui-empty">Carregando...</div>
               ) : eventosRows.length === 0 ? (
-                <div style={{ textAlign:'center', padding:'40px', color:'var(--text-3)' }}>
+                <div className="ui-empty">
                   <div style={{ fontSize:'32px', marginBottom:'12px' }}>📅</div>
                   <div>Nenhuma saída vinculada a eventos neste período.</div>
                   <div style={{ fontSize:'12px', color:'var(--text-3)', marginTop:'6px' }}>Vincule saídas a eventos na tela de Movimentação.</div>
@@ -1249,11 +1215,11 @@ function RelatoriosPage() {
               ) : (
                 <div style={{ display:'flex', flexDirection:'column', gap:'12px' }}>
                   {eventosRows.map((ev, i) => (
-                    <div key={i} style={{ background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:'var(--radius)', padding:'16px' }}>
+                    <Card key={i}>
                       <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'12px' }}>
                         <div style={{ display:'flex', alignItems:'center', gap:'10px' }}>
                           <div style={{ width:'36px', height:'36px', borderRadius:'8px', background:'var(--brand-dim)', display:'flex', alignItems:'center', justifyContent:'center' }}>
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--brand-light)" strokeWidth="2"><path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                            <span style={{ display:'inline-flex', color:'var(--brand-light)' }}><Icon name="calendar" size={16}/></span>
                           </div>
                           <div>
                             <div style={{ fontSize:'14px', fontWeight:'600', color:'var(--text-1)' }}>{ev.name}</div>
@@ -1270,13 +1236,13 @@ function RelatoriosPage() {
                       </div>
                       <div style={{ display:'flex', flexWrap:'wrap', gap:'6px' }}>
                         {Object.entries(ev.produtos).sort(([,a],[,b]) => (b as number)-(a as number)).map(([prod, qty]) => (
-                          <div key={prod} style={{ display:'flex', alignItems:'center', gap:'5px', padding:'3px 10px', borderRadius:'99px', background:'var(--bg-3)', border:'1px solid var(--border)', fontSize:'11px' }}>
+                          <div key={prod} className="ui-badge ui-badge-neutral">
                             <span style={{ color:'var(--text-1)', fontWeight:'500' }}>{prod}</span>
                             <span style={{ color:'var(--empty)', fontWeight:'700', fontFamily:'var(--font-mono)' }}>-{qty as number}</span>
                           </div>
                         ))}
                       </div>
-                    </div>
+                    </Card>
                   ))}
                 </div>
               )}
@@ -1298,23 +1264,23 @@ function RelatoriosPage() {
                 </div>
               </div>
               {precosLoading ? (
-                <div style={{ textAlign:'center', padding:'40px', color:'var(--text-3)' }}>Carregando...</div>
+                <div className="ui-empty">Carregando...</div>
               ) : precosRows.length === 0 ? (
-                <div style={{ textAlign:'center', padding:'40px', color:'var(--text-3)' }}>
-                  <div style={{ fontSize:'32px', marginBottom:'12px' }}>💰</div>
+                <div className="ui-empty">
+                  <div style={{ marginBottom:'12px' }}><Icon name="money" size={32}/></div>
                   <div>Nenhuma entrada com valor registrado.</div>
                   <div style={{ fontSize:'12px', color:'var(--text-3)', marginTop:'6px' }}>Informe o valor unitário ao registrar entradas.</div>
                 </div>
               ) : (
-                <div style={{ ...panelStyle, padding:0, overflow:'hidden' }}>
+                <Card className="ui-panel">
                   <div style={{ padding:'10px 16px', fontSize:'12px', color:'var(--text-3)', borderBottom:'1px solid var(--border)', background:'var(--bg-3)' }}>
                     Baseado em {precosRows.length} de {precosTotalEntradas} entrada{precosTotalEntradas !== 1 ? 's' : ''} com preço informado ({precosTotalEntradas ? ((precosRows.length / precosTotalEntradas) * 100).toFixed(0) : 0}%)
                   </div>
-                  <table style={{ width:'100%', borderCollapse:'collapse' }}>
+                  <table className="ui-plain-table">
                     <thead>
                       <tr style={{ borderBottom:'1px solid var(--border)', background:'var(--bg-3)' }}>
                         {['Data','Produto','Fornecedor','Qtd','Valor unit.','Total'].map(h => (
-                          <th key={h} style={{ padding:'10px 14px', textAlign:'left', fontSize:'10px', fontWeight:'600', color:'var(--text-3)', textTransform:'uppercase', letterSpacing:'0.05em' }}>{h}</th>
+                          <th key={h}>{h}</th>
                         ))}
                       </tr>
                     </thead>
@@ -1352,7 +1318,7 @@ function RelatoriosPage() {
                       </tr>
                     </tfoot>
                   </table>
-                </div>
+                </Card>
               )}
             </div>
           )}
@@ -1370,15 +1336,15 @@ function RelatoriosPage() {
                 </div>
               </div>
               {auditLoading ? (
-                <div style={{ textAlign:'center', padding:'40px', color:'var(--text-3)' }}>Carregando...</div>
+                <div className="ui-empty">Carregando...</div>
               ) : auditRows.length === 0 ? (
-                <div style={{ textAlign:'center', padding:'40px', color:'var(--text-3)' }}>Nenhum registro encontrado.</div>
+                <div className="ui-empty">Nenhum registro encontrado.</div>
               ) : (
                 <div style={{ display:'flex', flexDirection:'column', gap:'6px' }}>
                   {auditRows.map(a => (
-                    <div key={a.id} style={{ display:'flex', alignItems:'center', gap:'12px', padding:'10px 14px', borderRadius:'8px', background:'var(--bg-card)', border:'1px solid var(--border)' }}>
+                    <Card key={a.id} style={{ display:'flex', alignItems:'center', gap:'var(--space-3)', padding:'var(--space-3) var(--space-4)' }}>
                       <div style={{ width:'32px', height:'32px', borderRadius:'8px', flexShrink:0, display:'flex', alignItems:'center', justifyContent:'center', background:'var(--brand-dim)' }}>
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--brand-light)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                        <span style={{ display:'inline-flex', color:'var(--brand-light)' }}><Icon name="shield" size={14}/></span>
                       </div>
                       <div style={{ flex:1, minWidth:0 }}>
                         <div style={{ fontSize:'13px', fontWeight:'500', color:'var(--text-1)', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{a.description || a.action}</div>
@@ -1387,30 +1353,24 @@ function RelatoriosPage() {
                           {a.user && <span>· {a.user.name || a.user.email}</span>}
                         </div>
                       </div>
-                      <span style={{ fontSize:'10px', padding:'2px 8px', borderRadius:'99px', background:'var(--brand-dim)', color:'var(--brand-light)', fontWeight:'500', flexShrink:0 }}>{a.entity}</span>
-                    </div>
+                      <StatusBadge tone="info">{a.entity}</StatusBadge>
+                    </Card>
                   ))}
                 </div>
               )}
-              <div style={{ display:'flex', justifyContent:'center', gap:'8px', marginTop:'16px' }}>
-                <button onClick={() => setAuditPage(p => Math.max(0, p-1))} disabled={auditPage===0}
-                  style={{ padding:'6px 16px', borderRadius:'6px', border:'1px solid var(--border)', background:'transparent', color:'var(--text-2)', cursor:auditPage===0?'not-allowed':'pointer', opacity:auditPage===0?0.5:1 }}>
-                  ← Anterior
-                </button>
-                <span style={{ padding:'6px 12px', fontSize:'12px', color:'var(--text-3)' }}>Pág. {auditPage+1}</span>
-                <button onClick={() => setAuditPage(p => p+1)} disabled={auditRows.length < 20}
-                  style={{ padding:'6px 16px', borderRadius:'6px', border:'1px solid var(--border)', background:'transparent', color:'var(--text-2)', cursor:auditRows.length<20?'not-allowed':'pointer', opacity:auditRows.length<20?0.5:1 }}>
-                  Próximo →
-                </button>
+              <div className="ui-pager">
+                <Button size="sm" onClick={() => setAuditPage(p => Math.max(0, p-1))} disabled={auditPage===0}>← Anterior</Button>
+                <span className="ui-hint" style={{ margin:0 }}>Pág. {auditPage+1}</span>
+                <Button size="sm" onClick={() => setAuditPage(p => p+1)} disabled={auditRows.length < 20}>Próximo →</Button>
               </div>
             </div>
           )}
           {/* ── TAB: PATRIMÔNIO ── */}
           {tab==='patrimonio' && (
             patrLoading ? (
-              <div style={{ textAlign:'center', padding:'40px', color:'var(--text-3)' }}>Carregando...</div>
+              <div className="ui-empty">Carregando...</div>
             ) : patrItems.length === 0 ? (
-              <div style={{ textAlign:'center', padding:'40px', color:'var(--text-3)' }}>
+              <div className="ui-empty">
                 <div style={{ fontSize:'32px', marginBottom:'12px' }}>🏛️</div>
                 <div>Nenhum bem cadastrado no patrimônio.</div>
               </div>
@@ -1430,20 +1390,20 @@ function RelatoriosPage() {
                   { l:'Valor atual (depreciado)', v: fmtBRL(patrResumo.atual), c:'var(--low)' },
                   { l:'Depreciação acumulada', v: fmtBRL(patrResumo.aquisicao - patrResumo.atual), c:'var(--empty)' },
                 ].map(card => (
-                  <div key={card.l} style={{ background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:'var(--radius)', padding:'16px', borderTop:'2px solid '+card.c }}>
-                    <div style={{ fontSize:'10px', color:'var(--text-3)', textTransform:'uppercase', letterSpacing:'0.06em', fontWeight:'600' }}>{card.l}</div>
-                    <div style={{ fontSize:'20px', fontWeight:'700', color:card.c, fontFamily:'var(--font-mono)', marginTop:'6px' }}>{card.v}</div>
-                  </div>
+                  <Card key={card.l} style={{ borderTop:'2px solid '+card.c }}>
+                    <div className="ui-stat-label">{card.l}</div>
+                    <div className="ui-stat-value" style={{ color:card.c }}>{card.v}</div>
+                  </Card>
                 ))}
               </div>
 
               {/* 2. Bens por categoria */}
-              <div style={{ ...panelStyle, padding:0, overflow:'hidden' }}>
-                <div style={{ ...panelHeader, padding:'16px 20px', borderBottom:'1px solid var(--border)', marginBottom:0 }}><span style={panelTitle}>Bens por categoria</span></div>
+              <Card className="ui-panel">
+                <div className="ui-panel-head"><span className="ui-panel-title">Bens por categoria</span></div>
                 <div style={{ overflowX:'auto' }}>
-                  <table style={{ width:'100%', borderCollapse:'collapse' }}>
+                  <table className="ui-plain-table">
                     <thead><tr style={{ background:'var(--bg-3)' }}>
-                      {['Categoria','Qtd','Valor aquisição','Valor atual'].map((h,i) => <th key={h} style={{ padding:'10px 14px', textAlign:i>0?'right':'left', fontSize:'11px', color:'var(--text-3)', fontWeight:'500', textTransform:'uppercase', letterSpacing:'0.04em', whiteSpace:'nowrap' }}>{h}</th>)}
+                      {['Categoria','Qtd','Valor aquisição','Valor atual'].map((h,i) => <th key={h} style={{ textAlign:i>0?'right':'left' }}>{h}</th>)}
                     </tr></thead>
                     <tbody>
                       {patrPorCategoria.map((c:any) => (
@@ -1457,15 +1417,15 @@ function RelatoriosPage() {
                     </tbody>
                   </table>
                 </div>
-              </div>
+              </Card>
 
               {/* 3. Bens por ministério */}
-              <div style={{ ...panelStyle, padding:0, overflow:'hidden' }}>
-                <div style={{ ...panelHeader, padding:'16px 20px', borderBottom:'1px solid var(--border)', marginBottom:0 }}><span style={panelTitle}>Bens por ministério</span></div>
+              <Card className="ui-panel">
+                <div className="ui-panel-head"><span className="ui-panel-title">Bens por ministério</span></div>
                 <div style={{ overflowX:'auto' }}>
-                  <table style={{ width:'100%', borderCollapse:'collapse' }}>
+                  <table className="ui-plain-table">
                     <thead><tr style={{ background:'var(--bg-3)' }}>
-                      {['Ministério','Qtd','Valor atual'].map((h,i) => <th key={h} style={{ padding:'10px 14px', textAlign:i>0?'right':'left', fontSize:'11px', color:'var(--text-3)', fontWeight:'500', textTransform:'uppercase', letterSpacing:'0.04em', whiteSpace:'nowrap' }}>{h}</th>)}
+                      {['Ministério','Qtd','Valor atual'].map((h,i) => <th key={h} style={{ textAlign:i>0?'right':'left' }}>{h}</th>)}
                     </tr></thead>
                     <tbody>
                       {patrPorMinisterio.map((m:any) => (
@@ -1478,20 +1438,20 @@ function RelatoriosPage() {
                     </tbody>
                   </table>
                 </div>
-              </div>
+              </Card>
 
               {/* 4. Bens por status */}
-              <div style={{ ...panelStyle, padding:0, overflow:'hidden' }}>
-                <div style={{ ...panelHeader, padding:'16px 20px', borderBottom:'1px solid var(--border)', marginBottom:0 }}><span style={panelTitle}>Bens por status</span></div>
+              <Card className="ui-panel">
+                <div className="ui-panel-head"><span className="ui-panel-title">Bens por status</span></div>
                 <div style={{ overflowX:'auto' }}>
-                  <table style={{ width:'100%', borderCollapse:'collapse' }}>
+                  <table className="ui-plain-table">
                     <thead><tr style={{ background:'var(--bg-3)' }}>
-                      {['Status','Qtd','Valor atual'].map((h,i) => <th key={h} style={{ padding:'10px 14px', textAlign:i>0?'right':'left', fontSize:'11px', color:'var(--text-3)', fontWeight:'500', textTransform:'uppercase', letterSpacing:'0.04em', whiteSpace:'nowrap' }}>{h}</th>)}
+                      {['Status','Qtd','Valor atual'].map((h,i) => <th key={h} style={{ textAlign:i>0?'right':'left' }}>{h}</th>)}
                     </tr></thead>
                     <tbody>
                       {patrPorStatus.map((s:any) => (
                         <tr key={s.id} style={{ borderTop:'1px solid var(--border)' }}>
-                          <td style={{ padding:'10px 14px' }}><span style={{ fontSize:'11px', fontWeight:'500', padding:'3px 10px', borderRadius:'99px', background:s.bg, color:s.color }}>{s.label}</span></td>
+                          <td style={{ padding:'10px 14px' }}><StatusBadge tone={toneOf(s.color)}>{s.label}</StatusBadge></td>
                           <td style={{ padding:'10px 14px', fontSize:'13px', color:'var(--text-2)', textAlign:'right', fontFamily:'var(--font-mono)' }}>{s.qtd}</td>
                           <td style={{ padding:'10px 14px', fontSize:'13px', color:'var(--low)', textAlign:'right', fontFamily:'var(--font-mono)', fontWeight:'600' }}>{fmtBRL(s.atual)}</td>
                         </tr>
@@ -1499,21 +1459,21 @@ function RelatoriosPage() {
                     </tbody>
                   </table>
                 </div>
-              </div>
+              </Card>
 
               {/* 5. Empréstimos ativos / devoluções pendentes */}
               {(() => {
                 const hoje = new Date(); hoje.setHours(0,0,0,0)
                 return (
-                  <div style={{ ...panelStyle, padding:0, overflow:'hidden' }}>
-                    <div style={{ ...panelHeader, padding:'16px 20px', borderBottom:'1px solid var(--border)', marginBottom:0 }}><span style={panelTitle}>Empréstimos ativos / devoluções pendentes — {patrEmprestimos.length}</span></div>
+                  <Card className="ui-panel">
+                    <div className="ui-panel-head"><span className="ui-panel-title">Empréstimos ativos / devoluções pendentes — {patrEmprestimos.length}</span></div>
                     {patrEmprestimos.length === 0 ? (
                       <div style={{ padding:'20px', textAlign:'center', color:'var(--text-3)', fontSize:'13px' }}>Nenhum empréstimo ativo.</div>
                     ) : (
                       <div style={{ overflowX:'auto' }}>
-                        <table style={{ width:'100%', borderCollapse:'collapse' }}>
+                        <table className="ui-plain-table">
                           <thead><tr style={{ background:'var(--bg-3)' }}>
-                            {['Bem','Responsável','Empréstimo','Devolução prevista','Situação'].map(h => <th key={h} style={{ padding:'10px 14px', textAlign:'left', fontSize:'11px', color:'var(--text-3)', fontWeight:'500', textTransform:'uppercase', letterSpacing:'0.04em', whiteSpace:'nowrap' }}>{h}</th>)}
+                            {['Bem','Responsável','Empréstimo','Devolução prevista','Situação'].map(h => <th key={h}>{h}</th>)}
                           </tr></thead>
                           <tbody>
                             {patrEmprestimos.map((e:any) => {
@@ -1525,8 +1485,8 @@ function RelatoriosPage() {
                                   <td style={{ padding:'10px 14px', fontSize:'12px', color:'var(--text-3)', fontFamily:'var(--font-mono)' }}>{new Date(e.created_at).toLocaleDateString('pt-BR')}</td>
                                   <td style={{ padding:'10px 14px', fontSize:'12px', color: venc?'var(--empty)':'var(--text-3)', fontFamily:'var(--font-mono)' }}>{e.expected_return_date ? new Date(e.expected_return_date+'T12:00:00').toLocaleDateString('pt-BR') : '—'}</td>
                                   <td style={{ padding:'10px 14px' }}>{venc
-                                    ? <span style={{ fontSize:'11px', fontWeight:'600', padding:'3px 10px', borderRadius:'99px', background:'var(--empty-dim)', color:'var(--empty)' }}>Vencido</span>
-                                    : <span style={{ fontSize:'11px', fontWeight:'500', padding:'3px 10px', borderRadius:'99px', background:'var(--ok-dim)', color:'var(--ok)' }}>No prazo</span>}</td>
+                                    ? <StatusBadge tone="danger">Vencido</StatusBadge>
+                                    : <StatusBadge tone="success">No prazo</StatusBadge>}</td>
                                 </tr>
                               )
                             })}
@@ -1534,17 +1494,17 @@ function RelatoriosPage() {
                         </table>
                       </div>
                     )}
-                  </div>
+                  </Card>
                 )
               })()}
 
               {/* 6. Top 10 bens de maior valor */}
-              <div style={{ ...panelStyle, padding:0, overflow:'hidden' }}>
-                <div style={{ ...panelHeader, padding:'16px 20px', borderBottom:'1px solid var(--border)', marginBottom:0 }}><span style={panelTitle}>Top 10 bens de maior valor atual</span></div>
+              <Card className="ui-panel">
+                <div className="ui-panel-head"><span className="ui-panel-title">Top 10 bens de maior valor atual</span></div>
                 <div style={{ overflowX:'auto' }}>
-                  <table style={{ width:'100%', borderCollapse:'collapse' }}>
+                  <table className="ui-plain-table">
                     <thead><tr style={{ background:'var(--bg-3)' }}>
-                      {['#','Bem','Categoria','Ministério','Valor atual'].map((h,i) => <th key={h} style={{ padding:'10px 14px', textAlign:i===4?'right':'left', fontSize:'11px', color:'var(--text-3)', fontWeight:'500', textTransform:'uppercase', letterSpacing:'0.04em', whiteSpace:'nowrap' }}>{h}</th>)}
+                      {['#','Bem','Categoria','Ministério','Valor atual'].map((h,i) => <th key={h} style={{ textAlign:i===4?'right':'left' }}>{h}</th>)}
                     </tr></thead>
                     <tbody>
                       {patrTop.map((p:any,i:number) => (
@@ -1559,15 +1519,15 @@ function RelatoriosPage() {
                     </tbody>
                   </table>
                 </div>
-              </div>
+              </Card>
 
               {/* 7. Manutenções e custos */}
-              <div style={{ ...panelStyle, padding:0, overflow:'hidden' }}>
-                <div style={{ ...panelHeader, padding:'16px 20px', borderBottom:'1px solid var(--border)', marginBottom:0, flexWrap:'wrap', gap:'8px' }}>
-                  <span style={panelTitle}>Manutenções e custos</span>
+              <Card className="ui-panel">
+                <div className="ui-panel-head" style={{ flexWrap:'wrap' }}>
+                  <span className="ui-panel-title">Manutenções e custos</span>
                   <div style={{ display:'flex', gap:'6px', alignItems:'center' }}>
                     {[{v:'30',l:'30 dias'},{v:'90',l:'90 dias'},{v:'365',l:'12 meses'}].map(o => (
-                      <button key={o.v} onClick={() => setPatrManutPeriod(o.v)} style={{ padding:'5px 12px', borderRadius:'99px', border:'1px solid', fontSize:'12px', cursor:'pointer', background: patrManutPeriod===o.v?'var(--brand)':'transparent', color: patrManutPeriod===o.v?'#fff':'var(--text-3)', borderColor: patrManutPeriod===o.v?'var(--brand)':'var(--border)' }}>{o.l}</button>
+                      <button key={o.v} type="button" className="ui-pill" aria-pressed={patrManutPeriod===o.v} onClick={() => setPatrManutPeriod(o.v)}>{o.l}</button>
                     ))}
                   </div>
                 </div>
@@ -1576,9 +1536,9 @@ function RelatoriosPage() {
                 ) : (
                   <>
                     <div style={{ overflowX:'auto' }}>
-                      <table style={{ width:'100%', borderCollapse:'collapse' }}>
+                      <table className="ui-plain-table">
                         <thead><tr style={{ background:'var(--bg-3)' }}>
-                          {['Bem','Data','Descrição','Custo'].map((h,i) => <th key={h} style={{ padding:'10px 14px', textAlign:i===3?'right':'left', fontSize:'11px', color:'var(--text-3)', fontWeight:'500', textTransform:'uppercase', letterSpacing:'0.04em', whiteSpace:'nowrap' }}>{h}</th>)}
+                          {['Bem','Data','Descrição','Custo'].map((h,i) => <th key={h} style={{ textAlign:i===3?'right':'left' }}>{h}</th>)}
                         </tr></thead>
                         <tbody>
                           {patrManut.map((m:any) => (
@@ -1598,20 +1558,20 @@ function RelatoriosPage() {
                     </div>
                   </>
                 )}
-              </div>
+              </Card>
 
               {/* 7b. Bens com manutenção recorrente */}
-              <div style={{ ...panelStyle, padding:0, overflow:'hidden' }}>
-                <div style={{ ...panelHeader, padding:'16px 20px', borderBottom:'1px solid var(--border)', marginBottom:0 }}>
-                  <span style={panelTitle}>Bens com manutenção recorrente</span>
+              <Card className="ui-panel">
+                <div className="ui-panel-head">
+                  <span className="ui-panel-title">Bens com manutenção recorrente</span>
                 </div>
                 {patrManutRanking.length === 0 ? (
                   <div style={{ padding:'20px', textAlign:'center', color:'var(--text-3)', fontSize:'13px' }}>Nenhum registro de manutenção encontrado.</div>
                 ) : (
                   <div style={{ overflowX:'auto' }}>
-                    <table style={{ width:'100%', borderCollapse:'collapse' }}>
+                    <table className="ui-plain-table">
                       <thead><tr style={{ background:'var(--bg-3)' }}>
-                        {['Bem','Categoria','Manutenções'].map((h,i) => <th key={h} style={{ padding:'10px 14px', textAlign:i===2?'right':'left', fontSize:'11px', color:'var(--text-3)', fontWeight:'500', textTransform:'uppercase', letterSpacing:'0.04em' }}>{h}</th>)}
+                        {['Bem','Categoria','Manutenções'].map((h,i) => <th key={h} style={{ textAlign:i===2?'right':'left' }}>{h}</th>)}
                       </tr></thead>
                       <tbody>
                         {patrManutRanking.map((r, i) => (
@@ -1625,11 +1585,11 @@ function RelatoriosPage() {
                     </table>
                   </div>
                 )}
-              </div>
+              </Card>
 
               {/* 8. Pendências de gestão */}
-              <div style={{ ...panelStyle, padding:0, overflow:'hidden' }}>
-                <div style={{ ...panelHeader, padding:'16px 20px', borderBottom:'1px solid var(--border)', marginBottom:0 }}><span style={panelTitle}>Pendências de gestão — bens que precisam de atenção</span></div>
+              <Card className="ui-panel">
+                <div className="ui-panel-head"><span className="ui-panel-title">Pendências de gestão — bens que precisam de atenção</span></div>
                 <div style={{ display:'flex', gap:'6px', padding:'12px 16px', flexWrap:'wrap', borderBottom:'1px solid var(--border)' }}>
                   {[
                     {k:'nf', l:'Sem nota fiscal', n:patrPendencias.nf.length},
@@ -1637,17 +1597,17 @@ function RelatoriosPage() {
                     {k:'valor', l:'Sem valor', n:patrPendencias.valor.length},
                     {k:'local', l:'Sem localização', n:patrPendencias.local.length},
                   ].map(o => (
-                    <button key={o.k} onClick={() => setPatrPend(o.k as any)} style={{ padding:'6px 12px', borderRadius:'99px', border:'1px solid', fontSize:'12px', cursor:'pointer', background: patrPend===o.k?'var(--brand)':'transparent', color: patrPend===o.k?'#fff':'var(--text-2)', borderColor: patrPend===o.k?'var(--brand)':'var(--border)' }}>{o.l} ({o.n})</button>
+                    <button key={o.k} type="button" className="ui-pill" aria-pressed={patrPend===o.k} onClick={() => setPatrPend(o.k as any)}>{o.l} ({o.n})</button>
                   ))}
                 </div>
                 {(() => {
                   const list: any[] = patrPendencias[patrPend]
-                  if (list.length === 0) return <div style={{ padding:'20px', textAlign:'center', color:'var(--ok)', fontSize:'13px' }}>Nenhum bem nesta pendência. ✓</div>
+                  if (list.length === 0) return <div className="ui-empty" style={{ color:'var(--ok)' }}>Nenhum bem nesta pendência.</div>
                   return (
                     <div style={{ overflowX:'auto' }}>
-                      <table style={{ width:'100%', borderCollapse:'collapse' }}>
+                      <table className="ui-plain-table">
                         <thead><tr style={{ background:'var(--bg-3)' }}>
-                          {['Bem','Categoria','Ministério','Valor atual'].map((h,i) => <th key={h} style={{ padding:'10px 14px', textAlign:i===3?'right':'left', fontSize:'11px', color:'var(--text-3)', fontWeight:'500', textTransform:'uppercase', letterSpacing:'0.04em', whiteSpace:'nowrap' }}>{h}</th>)}
+                          {['Bem','Categoria','Ministério','Valor atual'].map((h,i) => <th key={h} style={{ textAlign:i===3?'right':'left' }}>{h}</th>)}
                         </tr></thead>
                         <tbody>
                           {list.map((p:any) => (
@@ -1663,7 +1623,7 @@ function RelatoriosPage() {
                     </div>
                   )
                 })()}
-              </div>
+              </Card>
 
             </div>
             )
