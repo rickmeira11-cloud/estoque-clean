@@ -29,3 +29,4 @@ jobs:
           # Valores de mentira: o build só precisa que existam. Nada aqui é segredo.
           NEXT_PUBLIC_SUPABASE_URL: https://exemplo.supabase.co
           NEXT_PUBLIC_SUPABASE_ANON_KEY: chave-de-mentira-so-para-o-build
+          SUPABASE_SERVICE_ROLE_KEY: chave-de-mentira-so-para-o-build
