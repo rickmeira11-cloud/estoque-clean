@@ -75,9 +75,13 @@ async function loadChurch(churchId: string): Promise<ChurchData> {
   let cultosSemPresenca: ChurchData['cultosSemPresenca'] = []
   const presenca: ChurchData['presenca'] = { domingo: null, total: 0, adultosCriancas: 0, media: null, semanas: 0, variacao: null, domingoPendente: null }
   if (cultos.length) {
-    const fields = await sb.from('event_type_fields').select('id').eq('event_type_id', cultoType.id).eq('field_type', 'number').eq('is_active', true)
+    // Critério de presença mudou em 2026-12-15: "Adultos presentes" passou a ser só a congregação e quem serve
+    // vai no campo "Pessoas servindo". Esse campo fica de fora da presença (e da checagem de preenchimento),
+    // senão cultos antigos, sem esse valor, seriam tratados como incompletos. Dados anteriores a essa data
+    // incluem quem servia em "Adultos presentes"; os novos não, então a comparação entre épocas não é exata.
+    const fields = await sb.from('event_type_fields').select('id, field_key').eq('event_type_id', cultoType.id).eq('field_type', 'number').eq('is_active', true)
     if (fields.error) throw fields.error
-    const fieldIds = (fields.data || []).map((f: any) => f.id as string)
+    const fieldIds = (fields.data || []).filter((f: any) => f.field_key !== 'pessoas_servindo').map((f: any) => f.id as string)
     if (fieldIds.length) {
       const values = await sb.from('event_field_values').select('event_id, field_id, value_number').in('event_id', cultos.map(c => c.id))
       if (values.error) throw values.error

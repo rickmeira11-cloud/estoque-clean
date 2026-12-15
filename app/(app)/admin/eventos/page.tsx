@@ -25,6 +25,13 @@ type Attachment = { id: string; file_url: string; file_name: string; file_size: 
 
 const blankForm = { name: '', date: '', time: '', event_type_id: '', desc: '' }
 
+// Orientação extra de preenchimento por campo (chave do campo do tipo de evento).
+// Critério a partir de 2026-12-15: "Adultos presentes" = só a congregação; quem serve vai em "Pessoas servindo".
+const FIELD_HELP: Record<string, string> = {
+  adultos_presentes: 'Só a congregação. Não inclua quem está servindo (isso vai em “Pessoas servindo”). Cultos anteriores a 15/12/2026 foram registrados com quem servia incluído.',
+  pessoas_servindo: 'Quantas pessoas estavam servindo (ministérios) neste culto, contadas à parte da congregação.',
+}
+
 // Sempre obrigatório, ou obrigatório a partir do dia do evento. Sem data não há "depois"
 function isRequired(def: TypeField, eventDate: string) {
   return def.is_required || (def.required_after_event && !!eventDate && eventDate <= todayInSaoPaulo())
@@ -448,6 +455,7 @@ export default function EventosPage() {
                 {customFieldDefs.map(def => (
                   <div key={def.id}>
                     <label className="ui-label">{def.label}{isRequired(def, form.date) ? ' *' : ''}</label>
+                    {FIELD_HELP[def.field_key] && <p className="ui-hint">{FIELD_HELP[def.field_key]}</p>}
                     {def.required_after_event && !isRequired(def, form.date) && <p className="ui-hint">Opcional por enquanto; obrigatório a partir da data do evento.</p>}
                     {def.field_type === 'number' && (
                       <input type="number" value={customValues[def.id] ?? ''} onChange={e => setCustomValue(def.id, e.target.value)} />

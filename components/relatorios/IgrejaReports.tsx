@@ -865,6 +865,8 @@ function EventosReport({ eventTypes, churchName }: { eventTypes: EventType[]; ch
 
   const cultoType = useMemo(() => eventTypes.find(t => t.name.toLowerCase().includes('culto')), [eventTypes])
   const cultoFields = useMemo(() => allFields.filter(f => f.event_type_id === cultoType?.id && f.field_type === 'number'), [allFields, cultoType])
+  // Critério mudou em 2026-12-15: "Adultos presentes" antes incluía quem servia; a partir daí é só a congregação
+  // (quem serve vai em "pessoas_servindo", que não entra aqui). Dados antigos não foram reprocessados.
   const adultosField = cultoFields.find(f => f.field_key.includes('adult'))
   const criancasField = cultoFields.find(f => f.field_key.includes('crian'))
 
