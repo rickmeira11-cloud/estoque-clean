@@ -11,7 +11,7 @@ import { ActiveBadge } from '@/components/ui/StatusBadge'
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useProfile } from '@/hooks/useProfile'
-import type { FieldDef } from '@/components/AdminTable'
+import type { FieldDef } from '@/components/ui/crud-types'
 
 type EventType = { id: string; name: string; is_active: boolean }
 

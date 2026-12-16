@@ -1,10 +1,9 @@
 'use client'
-// Versão do AdminTable montada sobre os componentes de fundação (mesmas props).
-// Por enquanto só Depósitos usa; as demais telas migram trocando o import.
+// CRUD padrão montado sobre os componentes de fundação (Table, Modal).
 import { useRef, useState } from 'react'
 import Table from './Table'
 import SearchInput from './SearchInput'
-import type { AdminTableProps } from '@/components/AdminTable'
+import type { CrudPageProps } from '@/components/ui/crud-types'
 import PageHeader from './PageHeader'
 import Card from './Card'
 import Modal from './Modal'
@@ -17,7 +16,7 @@ export default function CrudPage<T extends { id: string }>({
   fields, initialForm, formTitle, onEditInit, onSave,
   onDelete, onToggle, columns, rowActions, expanded, dimmed,
   getSearchText, searchPlaceholder = 'Buscar...', width = 'default',
-}: AdminTableProps<T> & {
+}: CrudPageProps<T> & {
   /** 'wide' (~1400px) para telas com muitas colunas */
   width?: 'default' | 'wide'
 }) {

@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useProfile } from '@/hooks/useProfile'
 import CrudPage from '@/components/ui/CrudPage'
-import type { FieldDef } from '@/components/AdminTable'
+import type { FieldDef } from '@/components/ui/crud-types'
 
 type Location = { id: string; name: string; description: string | null; is_active: boolean }
 
