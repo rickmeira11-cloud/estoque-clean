@@ -7,6 +7,7 @@ import SearchInput from './SearchInput'
 import type { AdminTableProps } from '@/components/AdminTable'
 import PageHeader from './PageHeader'
 import Card from './Card'
+import Modal from './Modal'
 import Button from './Button'
 import Icon from './Icon'
 
@@ -27,7 +28,7 @@ export default function CrudPage<T extends { id: string }>({
   const [error,    setError]    = useState<string | null>(null)
   const [success,  setSuccess]  = useState('')
   const [search,   setSearch]   = useState('')
-  const formRef  = useRef<HTMLDivElement>(null)
+  const snapshot = useRef('')
   const firstRef = useRef<HTMLInputElement>(null)
 
   function flash(msg: string) {
@@ -36,8 +37,8 @@ export default function CrudPage<T extends { id: string }>({
   }
 
   function open(id: string | null, values: Record<string, string>) {
-    setEditId(id); setForm(values); setError(null); setShowForm(true)
-    setTimeout(() => { formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); firstRef.current?.focus() }, 100)
+    setEditId(id); setForm(values); setError(null); setShowForm(true); snapshot.current = JSON.stringify(values)
+    setTimeout(() => firstRef.current?.focus(), 100)
   }
 
   async function handleSave() {
@@ -71,8 +72,12 @@ export default function CrudPage<T extends { id: string }>({
       {success && <div className="ui-alert ui-alert-success" role="status"><Icon name="success" />{success}</div>}
 
       {showForm && (
-        <Card ref={formRef} className="ui-form">
-          <h2 className="ui-section-title">{formTitle ? formTitle(isEditing) : isEditing ? 'Editar' : 'Novo'}</h2>
+        <Modal title={formTitle ? formTitle(isEditing) : isEditing ? 'Editar' : 'Novo'} busy={saving} dirty={JSON.stringify(form) !== snapshot.current}
+          onClose={() => { setShowForm(false); setEditId(null) }}
+          footer={<>
+            <Button onClick={() => { setShowForm(false); setEditId(null) }} disabled={saving}>Cancelar</Button>
+            <Button variant="primary" onClick={handleSave} disabled={saving}>{saving ? 'Salvando...' : isEditing ? 'Atualizar' : 'Criar'}</Button>
+          </>}>
           <div className="ui-form-grid">
             {fields.map((field, i) => (
               <div key={field.key}>
@@ -93,11 +98,7 @@ export default function CrudPage<T extends { id: string }>({
             ))}
           </div>
           {error && <div className="ui-alert ui-alert-danger" role="alert">{error}</div>}
-          <div className="ui-actions">
-            <Button onClick={() => { setShowForm(false); setEditId(null) }}>Cancelar</Button>
-            <Button variant="primary" onClick={handleSave} disabled={saving}>{saving ? 'Salvando...' : isEditing ? 'Atualizar' : 'Criar'}</Button>
-          </div>
-        </Card>
+        </Modal>
       )}
 
       {loading ? (

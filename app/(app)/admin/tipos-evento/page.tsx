@@ -3,6 +3,7 @@ import { confirmDialog } from '@/components/ConfirmDialog'
 import { type Column } from '@/components/DataTable'
 import Button from '@/components/ui/Button'
 import Card from '@/components/ui/Card'
+import Modal from '@/components/ui/Modal'
 import Table from '@/components/ui/Table'
 import Icon from '@/components/ui/Icon'
 import CrudPage from '@/components/ui/CrudPage'
@@ -194,7 +195,11 @@ export default function TiposEventoPage() {
                 </div>
 
                 {showFieldForm && (
-                  <Card className="ui-form ui-stack">
+                  <Modal title={editFieldId ? 'Editar campo' : 'Novo campo'} busy={fieldSaving} onClose={() => setShowFieldForm(false)}
+                    footer={<>
+                      <Button onClick={() => setShowFieldForm(false)}>Cancelar</Button>
+                      <Button variant="primary" onClick={saveField} disabled={fieldSaving}>{fieldSaving ? 'Salvando…' : 'Salvar'}</Button>
+                    </>}>
                     {fieldError && <div className="ui-alert ui-alert-danger" role="alert">{fieldError}</div>}
                     <div>
                       <label className="ui-label">Label *</label>
@@ -215,11 +220,7 @@ export default function TiposEventoPage() {
                       <input type="checkbox" checked={fieldForm.required_after_event} onChange={e => setFieldForm(f => ({ ...f, required_after_event: e.target.checked, is_required: e.target.checked ? false : f.is_required }))} />
                       Só exigir a partir da data do evento
                     </label>
-                    <div className="ui-actions">
-                      <Button onClick={() => setShowFieldForm(false)}>Cancelar</Button>
-                      <Button variant="primary" onClick={saveField} disabled={fieldSaving}>{fieldSaving ? 'Salvando…' : 'Salvar'}</Button>
-                    </div>
-                  </Card>
+                  </Modal>
                 )}
 
                 {(typeFields[et.id]?.length ?? 0) > 0 ? (

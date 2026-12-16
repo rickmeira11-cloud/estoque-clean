@@ -3,6 +3,7 @@ import { confirmDialog } from '@/components/ConfirmDialog'
 import { type Column } from '@/components/DataTable'
 import Button from '@/components/ui/Button'
 import Card from '@/components/ui/Card'
+import Modal from '@/components/ui/Modal'
 import Table from '@/components/ui/Table'
 import Icon from '@/components/ui/Icon'
 import CrudPage from '@/components/ui/CrudPage'
@@ -227,7 +228,11 @@ export default function GruposPage() {
 
                 {/* Form adicionar membro */}
                 {showMemForm && (
-                  <Card className="ui-form ui-stack">
+                  <Modal title="Adicionar membro ao grupo" busy={memSaving} onClose={() => setShowMemForm(false)}
+                    footer={<>
+                      <Button onClick={() => setShowMemForm(false)}>Cancelar</Button>
+                      <Button variant="primary" onClick={saveMem} disabled={memSaving}>{memSaving ? 'Salvando…' : 'Adicionar'}</Button>
+                    </>}>
                     {memError && <div className="ui-alert ui-alert-danger" role="alert">{memError}</div>}
                     <div ref={dropRef} style={{ position: 'relative' }}>
                       <label className="ui-label">Membro *</label>
@@ -261,11 +266,7 @@ export default function GruposPage() {
                         <option value="member">Membro</option>
                       </select>
                     </div>
-                    <div className="ui-actions">
-                      <Button onClick={() => setShowMemForm(false)}>Cancelar</Button>
-                      <Button variant="primary" onClick={saveMem} disabled={memSaving}>{memSaving ? 'Salvando…' : 'Adicionar'}</Button>
-                    </div>
-                  </Card>
+                  </Modal>
                 )}
 
                 {/* Lista de membros */}
