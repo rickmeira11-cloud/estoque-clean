@@ -73,3 +73,13 @@ describe('withCronLog (gravação em cron_runs)', () => {
     expect(log).toHaveBeenCalledWith(expect.stringContaining('[cron-log]'), expect.stringContaining('permission denied'))
   })
 })
+
+describe('sync de eventos: novos contadores', () => {
+  it('remoção bloqueada por segurança é aviso com o motivo', () =>
+    expect(classifyRun(200, { ok: true, removalBlocked: true, removalBlockedReason: '8 de 10 eventos sumiram de uma vez: nada foi removido' }))
+      .toEqual({ status: 'warning', error: '8 de 10 eventos sumiram de uma vez: nada foi removido' }))
+  it('remoções normais não são aviso', () => expect(classifyRun(200, { ok: true, removed: 1, removalBlocked: false }).status).toBe('ok'))
+  it('contadores entram no resumo; o motivo (texto livre) não', () =>
+    expect(safeSummary({ ok: true, removed: 1, deactivated: 0, updated: 2, linked: 5, removalBlocked: false, removalBlockedReason: 'x'.repeat(10) }))
+      .toEqual({ ok: true, removed: 1, deactivated: 0, updated: 2, linked: 5, removalBlocked: false }))
+})

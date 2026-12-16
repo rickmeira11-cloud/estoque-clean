@@ -1,13 +1,16 @@
 import { NextResponse } from 'next/server'
-import { withCronLog } from '@/lib/cron-log'
 import { createClient } from '@supabase/supabase-js'
 import { requireAdmin } from '@/lib/api-auth'
-import { mapMuralToEventTypeName, muralCategoriesToFetch, muralEventDate, parseMuralHour, type MuralEvent } from '@/lib/events-mural-sync'
+import { withCronLog } from '@/lib/cron-log'
+import { todayInSaoPaulo } from '@/lib/datas'
+import { diffEvent, mapMuralToEventTypeName, muralCategoriesToFetch, muralEventDate, parseMuralHour, planRemovals, type MuralEvent } from '@/lib/events-mural-sync'
 
 const CHURCH_ID = '8db14705-9da8-4844-8b01-a73845297831'
 
 const CALENDAR_URL = process.env.CALENDAR_SUPABASE_URL || ''
 const CALENDAR_KEY  = process.env.CALENDAR_SUPABASE_SERVICE_ROLE_KEY || ''
+
+type EventoApp = { id: string; name: string; event_date: string; event_time: string | null; description: string | null; mural_event_id: string | null }
 
 // Vercel Cron chama com GET e Authorization: Bearer CRON_SECRET; o POST valida o secret.
 export async function GET(request: Request) {
@@ -15,9 +18,15 @@ export async function GET(request: Request) {
   return Response.json({ ok: true, message: 'Sync de eventos do mural. Use POST para executar.' })
 }
 
+// O evento do app acompanha o do calendário (vínculo por events.mural_event_id):
+//  - novo no calendário  -> cria no app
+//  - mudou data/nome/hora/local -> atualiza no app (se ainda sem dados preenchidos)
+//  - removido do calendário -> exclui do app; se já tiver dados (presença, anexos, estoque) apenas desativa
+// Eventos criados no app (sem vínculo) nunca são alterados nem removidos por aqui.
 export async function POST(request: Request) {
   const auth = await requireAdmin(request, { allowCron: true, churchId: CHURCH_ID })
   if (auth.error) return auth.error
+  const userId = auth.userId // null quando é o cron
 
   return withCronLog('events-sync', request, async () => {
   if (!CALENDAR_URL || !CALENDAR_KEY) {
@@ -31,7 +40,7 @@ export async function POST(request: Request) {
       process.env.SUPABASE_SERVICE_ROLE_KEY!
     )
 
-    const todayStr = new Date().toISOString().split('T')[0]
+    const todayStr = todayInSaoPaulo()
 
     const { data: muralRows, error: muralErr } = await calendarSb
       .from('mural_events')
@@ -43,6 +52,11 @@ export async function POST(request: Request) {
       return NextResponse.json({ ok: false, error: 'Falha ao ler mural_events: ' + muralErr.message }, { status: 502 })
     }
 
+    // Todos os ids que existem no calendário (qualquer categoria): "sumiu" = não está aqui
+    const { data: allIdsRows, error: idsErr } = await calendarSb.from('mural_events').select('id')
+    const calendarioLido = !idsErr && Array.isArray(allIdsRows)
+    const idsNoCalendario = new Set<string>((allIdsRows || []).map((r: any) => String(r.id)))
+
     const { data: eventTypes } = await gestoqueSb
       .from('event_types')
       .select('id, name')
@@ -51,12 +65,28 @@ export async function POST(request: Request) {
 
     const { data: existingEvents } = await gestoqueSb
       .from('events')
-      .select('name, event_date')
+      .select('id, name, event_date, event_time, description, mural_event_id')
       .eq('church_id', CHURCH_ID)
       .gte('event_date', todayStr)
-    const existingKeys = new Set((existingEvents || []).map((e: any) => e.name + '|' + e.event_date))
+    const futuros = (existingEvents || []) as EventoApp[]
+    const keyOf = (name: string, date: string) => name + '|' + date
+    const byKey = new Map<string, EventoApp>(futuros.map(e => [keyOf(e.name, e.event_date), e]))
+    const byMuralId = new Map<string, EventoApp>(futuros.filter(e => e.mural_event_id).map(e => [e.mural_event_id!, e]))
+
+    // Eventos com dados preenchidos: não se apaga nem se reescreve
+    const comDados = new Set<string>()
+    const idsFuturos = futuros.map(e => e.id)
+    if (idsFuturos.length) {
+      for (const table of ['event_field_values', 'event_field_members', 'event_attachments', 'stock_movements']) {
+        const { data } = await gestoqueSb.from(table).select('event_id').in('event_id', idsFuturos)
+        ;(data || []).forEach((r: any) => r.event_id && comDados.add(r.event_id))
+      }
+    }
 
     let created = 0
+    let updated = 0
+    let linked = 0
+    let updateSkippedWithData = 0
     let skippedCategory = 0
     let skippedNoType = 0
     let skippedPastOrInvalidDate = 0
@@ -66,6 +96,7 @@ export async function POST(request: Request) {
     const nullHourEvents: { name: string; date: string }[] = []
 
     for (const row of (muralRows || []) as MuralEvent[]) {
+      const muralId = String(row.id)
       const eventDate = muralEventDate(row)
       if (!eventDate || eventDate < todayStr) { skippedPastOrInvalidDate++; continue }
 
@@ -76,32 +107,91 @@ export async function POST(request: Request) {
       if (!eventTypeId) { skippedNoType++; continue }
 
       const title = row.text || typeName
-      const key = title + '|' + eventDate
-      if (existingKeys.has(key)) { skippedDuplicate++; continue }
-
       const eventTime = parseMuralHour(row.hour)
-      if (!eventTime) nullHourEvents.push({ name: title, date: eventDate })
+      const description = row.location ? 'Local: ' + row.location : null
 
-      const { error: insErr } = await gestoqueSb.from('events').insert({
+      // 1) Já vinculado: acompanha mudanças do calendário
+      const vinculado = byMuralId.get(muralId)
+      if (vinculado) {
+        const patch = diffEvent(vinculado, { name: title, event_date: eventDate, event_time: eventTime, description })
+        if (!patch) continue
+        if (comDados.has(vinculado.id)) { updateSkippedWithData++; continue }
+        const { error: upErr } = await gestoqueSb.from('events').update(patch).eq('id', vinculado.id)
+        if (upErr) { failed++; continue }
+        await auditar(gestoqueSb, userId, 'event_updated_from_calendar', vinculado.id, `Evento "${vinculado.name}" (${vinculado.event_date}) atualizado conforme o calendário`, { antes: vinculado.name + ' ' + vinculado.event_date, depois: title + ' ' + eventDate })
+        byKey.delete(keyOf(vinculado.name, vinculado.event_date))
+        Object.assign(vinculado, patch)
+        byKey.set(keyOf(vinculado.name, vinculado.event_date), vinculado)
+        updated++
+        continue
+      }
+
+      // 2) Mesmo nome e data, mas sem vínculo (criado antes do vínculo existir): adota o vínculo
+      const mesmo = byKey.get(keyOf(title, eventDate))
+      if (mesmo) {
+        if (mesmo.mural_event_id) { skippedDuplicate++; continue } // outra linha do calendário já ocupa este evento
+        const { error: lkErr } = await gestoqueSb.from('events').update({ mural_event_id: muralId }).eq('id', mesmo.id)
+        if (lkErr) { failed++; continue }
+        mesmo.mural_event_id = muralId
+        byMuralId.set(muralId, mesmo)
+        linked++
+        skippedDuplicate++
+        continue
+      }
+
+      // 3) Novo
+      if (!eventTime) nullHourEvents.push({ name: title, date: eventDate })
+      const { data: novo, error: insErr } = await gestoqueSb.from('events').insert({
         church_id: CHURCH_ID,
         name: title,
         event_date: eventDate,
         event_time: eventTime,
         event_type_id: eventTypeId,
-        description: row.location ? 'Local: ' + row.location : null,
+        description,
         is_active: true,
-      })
-      if (insErr) { failed++; continue }
+        mural_event_id: muralId,
+      }).select('id').single()
+      if (insErr || !novo) { failed++; continue }
 
-      existingKeys.add(key)
+      const criado: EventoApp = { id: novo.id, name: title, event_date: eventDate, event_time: eventTime, description, mural_event_id: muralId }
+      byKey.set(keyOf(title, eventDate), criado)
+      byMuralId.set(muralId, criado)
       created++
       createdByType[typeName] = (createdByType[typeName] || 0) + 1
     }
 
+    // 4) Removidos do calendário: saem do app (ou são desativados se já têm dados)
+    const vinculadosFuturos = futuros.filter(e => e.mural_event_id).map(e => ({ id: e.id, mural_event_id: e.mural_event_id! }))
+    const plano = planRemovals(vinculadosFuturos, idsNoCalendario, calendarioLido)
+    let removed = 0
+    let deactivated = 0
+    for (const id of plano.remover) {
+      const ev = futuros.find(e => e.id === id)!
+      if (comDados.has(id)) {
+        const { error } = await gestoqueSb.from('events').update({ is_active: false }).eq('id', id)
+        if (error) { failed++; continue }
+        deactivated++
+        await auditar(gestoqueSb, userId, 'event_deactivated_from_calendar', id, `Evento "${ev.name}" (${ev.event_date}) removido do calendário; desativado porque já tem dados`, null)
+      } else {
+        const { error } = await gestoqueSb.from('events').delete().eq('id', id)
+        if (error) { failed++; continue }
+        removed++
+        await auditar(gestoqueSb, userId, 'event_removed_from_calendar', id, `Evento "${ev.name}" (${ev.event_date}) removido do calendário; excluído do sistema`, null)
+      }
+    }
+    if (plano.bloqueado) console.error('[events/sync] remoção bloqueada:', plano.motivo)
+
     return NextResponse.json({
       ok: true,
       created,
+      updated,
+      linked,
+      removed,
+      deactivated,
       failed,
+      removalBlocked: plano.bloqueado,
+      ...(plano.motivo ? { removalBlockedReason: plano.motivo } : {}),
+      updateSkippedWithData,
       createdByType,
       skippedCategory,
       skippedNoType,
@@ -113,4 +203,11 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, error: err.message }, { status: 500 })
   }
   })
+}
+
+async function auditar(sb: any, userId: string | null, action: string, entityId: string, description: string, newData: Record<string, unknown> | null) {
+  const { error } = await sb.from('audit_log').insert({
+    church_id: CHURCH_ID, user_id: userId, action, entity: 'events', entity_id: entityId, description, new_data: newData,
+  })
+  if (error) console.error('[events/sync] falha ao registrar auditoria:', error.message)
 }

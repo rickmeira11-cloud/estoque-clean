@@ -14,7 +14,7 @@ export type RunStatus = 'ok' | 'warning' | 'error'
 export const ATRASO_HORAS = 26
 
 const SEM_DADOS_PESSOAIS = new Set(['ok', 'message', 'created', 'skippedCategory', 'skippedNoType', 'skippedPastOrInvalidDate',
-  'skippedDuplicate', 'alertas', 'inserted', 'updated', 'unchanged', 'conflicts', 'total', 'skipped', 'skipped_no_email', 'skipped_error', 'failed', 'callmebot_ok'])
+  'skippedDuplicate', 'alertas', 'inserted', 'updated', 'unchanged', 'conflicts', 'total', 'skipped', 'skipped_no_email', 'skipped_error', 'failed', 'callmebot_ok', 'updated', 'linked', 'removed', 'deactivated', 'updateSkippedWithData', 'removalBlocked'])
 
 // Decide o status de uma execução a partir da resposta HTTP e do JSON devolvido
 export function classifyRun(httpStatus: number, body: any): { status: RunStatus; error: string | null } {
@@ -24,6 +24,7 @@ export function classifyRun(httpStatus: number, body: any): { status: RunStatus;
   // Alerta de estoque: a rota devolve ok mesmo quando o WhatsApp ou o push falham
   if (Array.isArray(body?.push) && body.push.length) return { status: 'warning', error: 'Push: ' + body.push.join('; ').slice(0, 480) }
   if (body?.skipped_error > 0) return { status: 'warning', error: body.skipped_error + ' linha(s) não gravada(s)' }
+  if (body?.removalBlocked === true) return { status: 'warning', error: String(body.removalBlockedReason ?? 'Remoção de eventos bloqueada por segurança').slice(0, 480) }
   if (body?.failed > 0) return { status: 'warning', error: body.failed + ' registro(s) falharam ao gravar' }
   if (body?.callmebot_ok === false) return { status: 'warning', error: 'WhatsApp (CallMeBot) não confirmou o envio' }
   return { status: 'ok', error: null }

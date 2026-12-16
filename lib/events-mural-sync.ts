@@ -60,3 +60,39 @@ export function muralEventDate(ev: MuralEvent): string | null {
   const dd = String(ev.day).padStart(2, '0')
   return `${ev.year}-${mm}-${dd}`
 }
+
+// ── Reconciliação: o evento do app acompanha o do calendário ─────────────────
+
+export type EventoVinculado = { id: string; name: string; event_date: string; event_time: string | null; description: string | null }
+export type EventoDesejado = { name: string; event_date: string; event_time: string | null; description: string | null }
+
+// Campos que mudaram no calendário (null = nada a atualizar). Hora compara só HH:MM.
+export function diffEvent(atual: EventoVinculado, desejado: EventoDesejado): Partial<EventoDesejado> | null {
+  const hm = (t: string | null) => (t ? t.slice(0, 5) : null)
+  const patch: Partial<EventoDesejado> = {}
+  if (atual.name !== desejado.name) patch.name = desejado.name
+  if (atual.event_date !== desejado.event_date) patch.event_date = desejado.event_date
+  if (hm(atual.event_time) !== hm(desejado.event_time)) patch.event_time = desejado.event_time
+  if ((atual.description ?? null) !== (desejado.description ?? null)) patch.description = desejado.description
+  return Object.keys(patch).length ? patch : null
+}
+
+export type PlanoRemocao = { remover: string[]; bloqueado: boolean; motivo: string | null }
+
+// Quais eventos vinculados e futuros sumiram do calendário. Recusa agir quando o calendário parece
+// indisponível (nenhuma linha) ou quando a remoção seria em massa (provável erro, não cancelamento).
+export function planRemovals(
+  vinculadosFuturos: { id: string; mural_event_id: string }[],
+  idsNoCalendario: Set<string>,
+  calendarioLido: boolean,
+): PlanoRemocao {
+  if (!calendarioLido || idsNoCalendario.size === 0) {
+    return { remover: [], bloqueado: vinculadosFuturos.length > 0, motivo: 'calendário não lido ou vazio: nada foi removido' }
+  }
+  const sumiram = vinculadosFuturos.filter(e => !idsNoCalendario.has(e.mural_event_id)).map(e => e.id)
+  const limite = Math.max(3, Math.ceil(vinculadosFuturos.length * 0.5))
+  if (sumiram.length > limite) {
+    return { remover: [], bloqueado: true, motivo: `${sumiram.length} de ${vinculadosFuturos.length} eventos sumiram de uma vez: nada foi removido` }
+  }
+  return { remover: sumiram, bloqueado: false, motivo: null }
+}
