@@ -1,5 +1,6 @@
 'use client'
 import { todayInSaoPaulo } from '@/lib/datas'
+import Modal from '@/components/ui/Modal'
 import { confirmDialog } from '@/components/ConfirmDialog'
 import Table from '@/components/ui/Table'
 import PageHeader from '@/components/ui/PageHeader'
@@ -63,7 +64,7 @@ export default function EventosPage() {
   const [saving,   setSaving]   = useState(false)
   const [error,    setError]    = useState<string | null>(null)
   const [flash,    setFlash]    = useState<string | null>(null)
-  const formRef  = useRef<HTMLDivElement>(null)
+  const snapshot = useRef('') // estado do formulário ao abrir/carregar: base para detectar alteração não salva
   // Salvar só libera com tudo carregado: campo ainda vazio seria gravado como apagado
   const [formLoading, setFormLoading] = useState(false)
   const [loadFailed,  setLoadFailed]  = useState(false)
@@ -75,6 +76,7 @@ export default function EventosPage() {
   const [customFieldDefs, setCustomFieldDefs] = useState<TypeField[]>([])
   const [customValues,  setCustomValues]  = useState<Record<string, string>>({})
   const [customMembers, setCustomMembers] = useState<Record<string, string[]>>({})
+  const formDirty = JSON.stringify({ form, customValues, customMembers }) !== snapshot.current
   const [memberSearch,  setMemberSearch]  = useState<Record<string, string>>({})
   const [memberResults, setMemberResults] = useState<Record<string, RegisteredMember[]>>({})
 
@@ -174,17 +176,18 @@ export default function EventosPage() {
     setForm(blankForm)
     setError(null)
     resetCustomState()
+    snapshot.current = JSON.stringify({ form: blankForm, customValues: {}, customMembers: {} })
     setShowForm(true)
-    setTimeout(() => formRef.current?.scrollIntoView({ behavior: 'smooth' }), 100)
   }
 
   async function openEdit(ev: Event) {
     setEditId(ev.id)
-    setForm({ name: ev.name, date: ev.event_date || '', time: ev.event_time?.slice(0,5) || '', event_type_id: ev.event_type_id || '', desc: ev.description || '' })
+    const initial = { name: ev.name, date: ev.event_date || '', time: ev.event_time?.slice(0,5) || '', event_type_id: ev.event_type_id || '', desc: ev.description || '' }
+    setForm(initial)
     setError(null)
     resetCustomState()
+    snapshot.current = JSON.stringify({ form: initial, customValues: {}, customMembers: {} })
     setShowForm(true)
-    setTimeout(() => formRef.current?.scrollIntoView({ behavior: 'smooth' }), 100)
 
     const token = formToken.current
     setFormLoading(true)
@@ -216,6 +219,7 @@ export default function EventosPage() {
       setCustomFieldDefs(defs)
       setCustomValues(valMap)
       setCustomMembers(memMap)
+      snapshot.current = JSON.stringify({ form: initial, customValues: valMap, customMembers: memMap })
       setAttachments((atts.data || []) as Attachment[])
       setFormLoading(false)
     } catch (e: any) {
@@ -501,8 +505,11 @@ export default function EventosPage() {
       </div>
 
       {showForm && (
-        <Card ref={formRef} className="ui-form">
-          <h2 className="ui-section-title">{editId ? 'Editar evento' : 'Novo evento'}</h2>
+        <Modal title={editId ? 'Editar evento' : 'Novo evento'} maxWidth="760px" busy={saving} dirty={formDirty} onClose={() => setShowForm(false)}
+          footer={<>
+            <Button onClick={() => setShowForm(false)} disabled={saving}>Cancelar</Button>
+            <Button variant="primary" onClick={handleSave} disabled={saving || formLoading || typeLoading || loadFailed}>{saving ? 'Salvando...' : formLoading || typeLoading ? 'Carregando...' : 'Salvar'}</Button>
+          </>}>
           {error && <div ref={el => el?.scrollIntoView({ block: 'nearest' })} className="ui-alert ui-alert-danger" role="alert"><Icon name="error" />{error}</div>}
 
           <div className="ui-form-grid">
@@ -624,11 +631,7 @@ export default function EventosPage() {
 
           {formLoading && <p className="ui-description" role="status">Carregando os dados do evento...</p>}
 
-          <div className="ui-actions">
-            <Button onClick={() => setShowForm(false)} disabled={saving}>Cancelar</Button>
-            <Button variant="primary" onClick={handleSave} disabled={saving || formLoading || typeLoading || loadFailed}>{saving ? 'Salvando...' : formLoading || typeLoading ? 'Carregando...' : 'Salvar'}</Button>
-          </div>
-        </Card>
+        </Modal>
       )}
 
       {flash && (
