@@ -81,6 +81,8 @@ export default function EventosPage() {
   const [attachments, setAttachments] = useState<Attachment[]>([])
   const [uploading,    setUploading]  = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const [selected, setSelected] = useState<Set<string>>(new Set())
+  const [bulkBusy, setBulkBusy] = useState(false)
 
   useEffect(() => { if (profile?.church_id) { load(); loadTypes(); loadMemberOptions() } }, [profile?.church_id])
 
@@ -92,6 +94,16 @@ export default function EventosPage() {
     if (filterFrom && (!ev.event_date || ev.event_date < filterFrom)) return false
     if (filterTo && (!ev.event_date || ev.event_date > filterTo)) return false
     return true
+  })
+
+  // Só age sobre o que está visível: um filtro novo nunca apaga eventos "escondidos" que ficaram marcados
+  const selectedVisible = filteredEvents.filter(ev => selected.has(ev.id))
+  const allVisibleSelected = filteredEvents.length > 0 && selectedVisible.length === filteredEvents.length
+  const toggleOne = (id: string) => setSelected(prev => { const n = new Set(prev); if (n.has(id)) n.delete(id); else n.add(id); return n })
+  const toggleAllVisible = () => setSelected(prev => {
+    const n = new Set(prev)
+    if (allVisibleSelected) filteredEvents.forEach(ev => n.delete(ev.id)); else filteredEvents.forEach(ev => n.add(ev.id))
+    return n
   })
 
   async function loadTypes() {
@@ -372,6 +384,78 @@ export default function EventosPage() {
     await load()
   }
 
+  const chunks = <T,>(list: T[], size = 100) => Array.from({ length: Math.ceil(list.length / size) }, (_, i) => list.slice(i * size, i * size + size))
+
+  async function onBulkDelete() {
+    const targets = selectedVisible
+    if (!targets.length || bulkBusy) return
+    setActionError(null)
+    setBulkBusy(true)
+    try {
+      const sb = createClient()
+      const comDados = new Set<string>()
+      for (const part of chunks(targets.map(e => e.id))) {
+        for (const table of ['event_field_values', 'event_field_members', 'event_attachments', 'stock_movements']) {
+          const { data, error: err } = await (sb.from(table) as any).select('event_id').in('event_id', part)
+          if (err) throw new Error('Não foi possível verificar os dados dos eventos: ' + err.message)
+          ;(data || []).forEach((r: any) => r.event_id && comDados.add(r.event_id))
+        }
+      }
+      const datas = targets.map(e => e.event_date).filter(Boolean).sort() as string[]
+      const fmt = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString('pt-BR')
+      const periodo = datas.length ? ` (de ${fmt(datas[0])} a ${fmt(datas[datas.length - 1])})` : ''
+      const aviso = comDados.size
+        ? `ATENÇÃO: ${comDados.size} deles já têm campos, presença, membros ou anexos registrados, que também serão apagados. As movimentações de estoque são mantidas, sem o vínculo com o evento.`
+        : 'Nenhum deles tem dados registrados.'
+      const ok = await confirmDialog({
+        title: `Excluir ${targets.length} evento(s)`,
+        message: `Excluir ${targets.length} evento(s)${periodo}? ${aviso} Esta ação não pode ser desfeita.`,
+        confirmLabel: `Excluir ${targets.length}`,
+      })
+      if (!ok) return
+
+      let removed = 0
+      for (const part of chunks(targets.map(e => e.id))) {
+        const res = await sb.from('events').delete().in('id', part).select('id')
+        if (res.error) throw new Error(res.error.message)
+        removed += res.data?.length || 0
+      }
+      setSelected(new Set())
+      await load()
+      if (removed < targets.length) setActionError(`Só ${removed} de ${targets.length} eventos foram excluídos. Atualize a página e confira os que sobraram.`)
+      else showFlash(`${removed} evento(s) excluído(s)!`)
+    } catch (e: any) {
+      setActionError('Não foi possível excluir os eventos: ' + (e?.message || 'erro desconhecido'))
+      await load()
+    } finally {
+      setBulkBusy(false)
+    }
+  }
+
+  async function onBulkToggle(active: boolean) {
+    const targets = selectedVisible.filter(e => e.is_active !== active)
+    if (!targets.length || bulkBusy) return
+    if (!active && !(await confirmDialog({ title: `Desativar ${targets.length} evento(s)`, message: `Desativar ${targets.length} evento(s)?`, confirmLabel: 'Desativar' }))) return
+    setActionError(null)
+    setBulkBusy(true)
+    try {
+      let changed = 0
+      for (const part of chunks(targets.map(e => e.id))) {
+        const res = await (createClient().from('events') as any).update({ is_active: active }).in('id', part).select('id')
+        if (res.error) throw new Error(res.error.message)
+        changed += res.data?.length || 0
+      }
+      setSelected(new Set())
+      await load()
+      showFlash(`${changed} evento(s) ${active ? 'ativado(s)' : 'desativado(s)'}!`)
+    } catch (e: any) {
+      setActionError('Não foi possível alterar os eventos: ' + (e?.message || 'erro desconhecido'))
+      await load()
+    } finally {
+      setBulkBusy(false)
+    }
+  }
+
   async function handleUpload(file: File) {
     if (!editId || !profile) return
     setUploading(true)
@@ -562,11 +646,26 @@ export default function EventosPage() {
       ) : filteredEvents.length === 0 ? (
         <Card className="ui-empty">Nenhum evento encontrado para esse filtro.</Card>
       ) : (
+        <>
+        {isAdmin && selectedVisible.length > 0 && (
+          <Card className="ui-toolbar" role="region" aria-label="Ações em massa" style={{ display: 'flex', gap: 'var(--space-2)', alignItems: 'center', flexWrap: 'wrap' }}>
+            <strong>{selectedVisible.length} selecionado(s)</strong>
+            <Button size="sm" onClick={() => onBulkToggle(true)} disabled={bulkBusy}>Ativar</Button>
+            <Button size="sm" variant="danger" onClick={() => onBulkToggle(false)} disabled={bulkBusy}>Desativar</Button>
+            <Button size="sm" variant="danger" icon="delete" onClick={onBulkDelete} disabled={bulkBusy}>{bulkBusy ? 'Processando...' : 'Excluir selecionados'}</Button>
+            <Button size="sm" onClick={() => setSelected(new Set())} disabled={bulkBusy}>Limpar seleção</Button>
+          </Card>
+        )}
         <Table
           rows={filteredEvents}
           rowKey={ev => ev.id}
           dimmed={ev => !ev.is_active}
           columns={[
+            ...(isAdmin ? [{
+              header: 'Selecionar', width: '36px',
+              headerNode: <input type="checkbox" aria-label="Selecionar todos os eventos listados" checked={allVisibleSelected} onChange={toggleAllVisible} disabled={bulkBusy} style={{ width: 'auto' }} />,
+              cell: (ev: (typeof filteredEvents)[number]) => <input type="checkbox" aria-label={`Selecionar ${ev.name}`} checked={selected.has(ev.id)} onChange={() => toggleOne(ev.id)} disabled={bulkBusy} style={{ width: 'auto' }} />,
+            }] : []),
             { header: 'Nome', kind: 'primary', sortValue: ev => ev.name, cell: ev => <>{ev.name}{ev.description && <div style={{ fontSize: '11px', fontWeight: 400, color: 'var(--text-3)' }}>{ev.description}</div>}</> },
             { header: 'Data', sortValue: ev => ev.event_date || '', cell: ev => ev.event_date ? new Date(ev.event_date + 'T12:00:00').toLocaleDateString('pt-BR') + (ev.event_time ? ` às ${ev.event_time.slice(0,5)}` : '') : '—' },
             { header: 'Tipo', sortValue: ev => ev.event_type?.name || '', cell: ev => ev.event_type ? <StatusBadge tone="info">{ev.event_type.name}</StatusBadge> : '—' },
@@ -578,6 +677,7 @@ export default function EventosPage() {
             </> }] : []),
           ]}
         />
+        </>
       )}
     </div>
   )

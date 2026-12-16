@@ -6,6 +6,8 @@ import { Fragment, useState, type ReactNode } from 'react'
 
 export type Column<T> = {
   header: string
+  /** Conteúdo do cabeçalho no lugar do texto (ex.: checkbox de selecionar todos); `header` segue como rótulo acessível */
+  headerNode?: ReactNode
   cell: (item: T) => ReactNode
   align?: 'left' | 'center' | 'right'
   width?: string
@@ -71,7 +73,7 @@ export default function DataTable<T>({ rows, columns, rowKey, dimmed, onRowClick
                   <button type="button" onClick={() => toggleSort(i)}>
                     {c.header} <span aria-hidden>{sortIcon ? sortIcon(sort?.index === i ? sort.dir : 0) : sort?.index === i ? (sort.dir === 1 ? '▲' : '▼') : '↕'}</span>
                   </button>
-                ) : c.header}
+                ) : (c.headerNode ?? c.header)}
               </th>
             ))}
           </tr>
