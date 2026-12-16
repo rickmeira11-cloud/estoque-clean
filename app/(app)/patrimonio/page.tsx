@@ -2,6 +2,7 @@
 import { confirmDialog } from '@/components/ConfirmDialog'
 import PageHeader from '@/components/ui/PageHeader'
 import Card from '@/components/ui/Card'
+import Modal from '@/components/ui/Modal'
 import Button from '@/components/ui/Button'
 import StatusBadge, { type StatusTone } from '@/components/ui/StatusBadge'
 import Table from '@/components/ui/Table'
@@ -1309,8 +1310,11 @@ function PatrimonioDetalhe({ item, ministries, onBack, onEdit, isAdmin, profile 
 
       {/* Form manutenção */}
       {showManut && (
-        <Card className="ui-form">
-          <h3 className="ui-section-title">Registrar manutenção</h3>
+        <Modal title="Registrar manutenção" busy={saving} onClose={() => setShowManut(false)}
+          footer={<>
+            <Button onClick={() => setShowManut(false)} disabled={saving}>Cancelar</Button>
+            <Button variant="primary" onClick={saveManutencao} disabled={saving}>Salvar</Button>
+          </>}>
           <div className="ui-form-grid">
             <div><label className="ui-label">Data *</label><input type="date" value={mForm.date} onChange={e => setMForm(f => ({ ...f, date: e.target.value }))}/></div>
             <div><label className="ui-label">Custo (R$)</label><input type="number" step="0.01" value={mForm.cost} onChange={e => setMForm(f => ({ ...f, cost: e.target.value }))}/></div>
@@ -1318,27 +1322,22 @@ function PatrimonioDetalhe({ item, ministries, onBack, onEdit, isAdmin, profile 
             <div><label className="ui-label">Próxima manutenção</label><input type="date" value={mForm.next_maintenance_date} onChange={e => setMForm(f => ({ ...f, next_maintenance_date: e.target.value }))}/></div>
             <div style={{ gridColumn: '1 / -1' }}><label className="ui-label">Descrição *</label><input value={mForm.description} onChange={e => setMForm(f => ({ ...f, description: e.target.value }))}/></div>
           </div>
-          <div className="ui-actions">
-            <Button onClick={() => setShowManut(false)}>Cancelar</Button>
-            <Button variant="primary" onClick={saveManutencao} disabled={saving}>Salvar</Button>
-          </div>
-        </Card>
+        </Modal>
       )}
 
       {/* Form empréstimo */}
       {showEmprestimo && (
-        <Card className="ui-form">
-          <h3 className="ui-section-title">Registrar empréstimo</h3>
+        <Modal title="Registrar empréstimo" busy={saving} onClose={() => setShowEmprestimo(false)}
+          footer={<>
+            <Button onClick={() => setShowEmprestimo(false)} disabled={saving}>Cancelar</Button>
+            <Button variant="primary" onClick={saveEmprestimo} disabled={saving}>Registrar</Button>
+          </>}>
           <div className="ui-form-grid">
             <div><label className="ui-label">Responsável *</label><input value={eForm.responsible_person} onChange={e => setEForm(f => ({ ...f, responsible_person: e.target.value }))} placeholder="Nome de quem está levando"/></div>
             <div><label className="ui-label">Devolução prevista</label><input type="date" value={eForm.expected_return_date} onChange={e => setEForm(f => ({ ...f, expected_return_date: e.target.value }))}/></div>
             <div style={{ gridColumn: '1 / -1' }}><label className="ui-label">Observação</label><input value={eForm.notes} onChange={e => setEForm(f => ({ ...f, notes: e.target.value }))}/></div>
           </div>
-          <div className="ui-actions">
-            <Button onClick={() => setShowEmprestimo(false)}>Cancelar</Button>
-            <Button variant="primary" onClick={saveEmprestimo} disabled={saving}>Registrar</Button>
-          </div>
-        </Card>
+        </Modal>
       )}
 
       {/* Histórico de manutenções */}

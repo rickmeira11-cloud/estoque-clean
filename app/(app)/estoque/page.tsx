@@ -7,6 +7,7 @@ import type { Product } from '@/types'
 import PageHeader from '@/components/ui/PageHeader'
 import Button from '@/components/ui/Button'
 import Card from '@/components/ui/Card'
+import Modal from '@/components/ui/Modal'
 import Icon from '@/components/ui/Icon'
 import SearchInput from '@/components/ui/SearchInput'
 import StatusBadge from '@/components/ui/StatusBadge'
@@ -264,9 +265,12 @@ export default function EstoquePage() {
         </Card>
       )}
       {showModal&&(
-        <div style={{position:'fixed',inset:0,background:'var(--overlay)',backdropFilter:'blur(4px)',display:'flex',alignItems:'center',justifyContent:'center',zIndex:50,padding:'20px'}} onClick={handleClose}>
-          <div className="fade-up" ref={formRef} onClick={e=>e.stopPropagation()} style={{background:'var(--bg-2)',border:'1px solid var(--border-md)',borderRadius:'16px',padding:'28px',width:'100%',maxWidth:'480px',maxHeight:'90vh',overflowY:'auto'}}>
-            <h2 className="ui-section-title" style={{marginBottom:'var(--space-5)'}}>{editItem?'Editar produto':'Novo produto'}</h2>
+        <Modal title={editItem?'Editar produto':'Novo produto'} maxWidth="480px" busy={saving} dirty={formsDiffer(form,formSnapshot)}
+          onClose={()=>{setShowModal(false);setEditItem(null);setForm(blank)}}
+          footer={<>
+              <Button onClick={handleClose}>Cancelar</Button>
+              <Button variant="primary" onClick={save} disabled={saving||!profile}>{saving?'Salvando...':editItem?'Salvar':'Cadastrar'}</Button>
+          </>}>
             {formError&&<div className="ui-alert ui-alert-danger" role="alert">{formError}</div>}
             <div className="form-2col" style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'12px'}}>
               <div style={{gridColumn:'1/-1'}}><label className="ui-label">Nome *</label><input ref={firstRef} value={form.name} onChange={e=>setForm(f=>({...f,name:e.target.value}))} placeholder="Ex: Arroz 5kg"/></div>
@@ -280,12 +284,7 @@ export default function EstoquePage() {
               <div style={{gridColumn:'1/-1'}}><label className="ui-label">Validade</label><input type="date" value={form.expiration_date} onChange={e=>setForm(f=>({...f,expiration_date:e.target.value}))}/></div>
               <div style={{gridColumn:'1/-1'}}><label className="ui-label">Observações</label><textarea value={form.notes} onChange={e=>setForm(f=>({...f,notes:e.target.value}))} style={{resize:'none',height:'68px'}}/></div>
             </div>
-            <div className="ui-actions" style={{marginTop:'var(--space-5)'}}>
-              <Button onClick={handleClose}>Cancelar</Button>
-              <Button variant="primary" onClick={save} disabled={saving||!profile}>{saving?'Salvando...':editItem?'Salvar':'Cadastrar'}</Button>
-            </div>
-          </div>
-        </div>
+        </Modal>
       )}
     </div>
   )
