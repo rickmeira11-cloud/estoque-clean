@@ -59,7 +59,7 @@ export async function middleware(request: NextRequest) {
   if (pathname.startsWith('/admin')) {
     if (userRole !== 'admin' && userRole !== 'super_admin') {
       const url = request.nextUrl.clone()
-      url.pathname = '/sem-acesso'
+      url.pathname = '/sem-permissao'
       return NextResponse.redirect(url)
     }
   }
