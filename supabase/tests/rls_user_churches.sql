@@ -1,7 +1,7 @@
 -- Teste de RLS de user_churches / profiles (isolamento por igreja).
 -- Roda no banco real, mas TUDO é desfeito: termina com raise exception, então nada é gravado.
 -- Como rodar: SQL Editor do Supabase (ou execute_sql). O "erro" final é o resultado:
---   RESULTADO ADMIN ve_outras=0 autovinculo=bloqueado vincular_outro=bloqueado mover=bloqueado altera_outras=0 apaga_outras=0 remove_propria=0 cria_propria=ok
+--   RESULTADO ADMIN ve_outras=0 autovinculo=bloqueado vincular_outro=bloqueado mover=bloqueado altera_outras=0 apaga_outras=0 remove_propria=1 cria_propria=ok
 --             | DUAS_IGREJAS proprios=2 regrava_os_dois=ok terceiro=bloqueado | SUPER vincular_outra=PERMITIDO | PERFIL autopromocao=bloqueado
 -- Qualquer 'PERMITIDO' fora do SUPER, ou contagem diferente de 0, é falha de isolamento.
 -- Pré-requisitos: igreja BNU, ao menos 1 admin só da BNU, 1 usuário com exatamente 2 igrejas, 1 super_admin.
