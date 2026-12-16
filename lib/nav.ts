@@ -49,7 +49,7 @@ export const NAV_GROUPS: NavGroup[] = [
   { id: 'igreja', label: 'Igreja', icon: ICON.people, items: [
     { href: '/membros',       label: 'Membros',     icon: ICON.person,   access: 'admin' },
     { href: '/ministerios',   label: 'Ministérios', icon: ICON.group,    access: 'admin' },
-    { href: '/admin/grupos',  label: 'Grupos 2ou+', icon: ICON.people,   access: 'admin' },
+    { href: '/admin/grupos',  label: '2ou+', icon: ICON.people,   access: 'admin' },
     { href: '/admin/eventos', label: 'Eventos',     icon: ICON.calendar, access: 'admin' },
     { href: '/patrimonio',    label: 'Patrimônio',  icon: ICON.building },
   ] },

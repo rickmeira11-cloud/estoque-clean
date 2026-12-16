@@ -33,7 +33,7 @@ const WEEKDAY_OPTIONS = [
 ]
 
 const FIELDS: FieldDef[] = [
-  { type: 'text',   key: 'name',    label: 'Nome do grupo',  placeholder: 'Ex: Grupo da Vila Nova', required: true },
+  { type: 'text',   key: 'name',    label: 'Nome do 2ou+',  placeholder: 'Ex: 2ou+ da Vila Nova', required: true },
   { type: 'text',   key: 'address', label: 'Endereço',       placeholder: 'Rua, bairro...' },
   { type: 'select', key: 'weekday', label: 'Dia da semana',  required: true,
     options: WEEKDAY_OPTIONS },
@@ -126,7 +126,7 @@ export default function GruposPage() {
   }
 
   async function onToggle(g: SmallGroup) {
-    if (g.is_active && !(await confirmDialog({ title: 'Desativar grupo', message: `Desativar o grupo "${g.name}"?`, confirmLabel: 'Desativar' }))) return
+    if (g.is_active && !(await confirmDialog({ title: 'Desativar 2ou+', message: `Desativar o 2ou+ "${g.name}"?`, confirmLabel: 'Desativar' }))) return
     await createClient().from('small_groups').update({ is_active: !g.is_active, updated_at: new Date().toISOString() }).eq('id', g.id)
     await load()
   }
@@ -166,7 +166,7 @@ export default function GruposPage() {
       role: memForm.role,
     })
     if (error) {
-      setMemError(error.code === '23505' ? 'Este membro já está neste grupo.' : error.message)
+      setMemError(error.code === '23505' ? 'Este membro já está neste 2ou+.' : error.message)
     } else {
       setShowMemForm(false)
       await load()
@@ -176,7 +176,7 @@ export default function GruposPage() {
   }
 
   async function removeMem(memId: string) {
-    if (!(await confirmDialog({ title: 'Remover do grupo', message: 'Remover este membro do grupo?', confirmLabel: 'Remover' }))) return
+    if (!(await confirmDialog({ title: 'Remover do 2ou+', message: 'Remover este membro do 2ou+?', confirmLabel: 'Remover' }))) return
     await createClient().from('small_group_members').delete().eq('id', memId)
     await load()
     showFlash('Membro removido.')
@@ -187,22 +187,22 @@ export default function GruposPage() {
   return (
     <div>
       <CrudPage<SmallGroup>
-        title="Grupos 2ou+"
-        subtitle="Grupos de conexão e comunidade"
+        title="2ou+"
+        subtitle="Grupos de conexão e comunidade (2ou+)"
         emptyIcon="👥"
-        emptyText="Nenhum grupo cadastrado ainda."
-        newLabel="Novo grupo"
+        emptyText="Nenhum 2ou+ cadastrado ainda."
+        newLabel="Novo 2ou+"
         isAdmin={isAdmin}
         loading={loading}
         items={groups}
         fields={FIELDS}
         initialForm={INITIAL}
-        formTitle={editing => editing ? 'Editar grupo' : 'Novo grupo'}
+        formTitle={editing => editing ? 'Editar 2ou+' : 'Novo 2ou+'}
         onEditInit={g => ({ name: g.name, address: g.address || '', weekday: g.weekday, time: g.time })}
         onSave={onSave}
         onToggle={onToggle}
         getSearchText={g => g.name + ' ' + (g.address || '')}
-        searchPlaceholder="Buscar grupo..."
+        searchPlaceholder="Buscar 2ou+..."
         dimmed={g => !g.is_active}
         columns={[
           { header: 'Nome', kind: 'primary', sortValue: g => g.name, cell: g => g.name },
@@ -222,13 +222,13 @@ export default function GruposPage() {
           <div>
             {/* Painel de membros inline */}
                 <div className="ui-sub-head">
-                  <span className="ui-sub-title">Membros do grupo</span>
+                  <span className="ui-sub-title">Membros do 2ou+</span>
                   {isAdmin && <Button size="sm" icon="add" onClick={openMemForm}>Adicionar</Button>}
                 </div>
 
                 {/* Form adicionar membro */}
                 {showMemForm && (
-                  <Modal title="Adicionar membro ao grupo" busy={memSaving} onClose={() => setShowMemForm(false)}
+                  <Modal title="Adicionar membro ao 2ou+" busy={memSaving} onClose={() => setShowMemForm(false)}
                     footer={<>
                       <Button onClick={() => setShowMemForm(false)}>Cancelar</Button>
                       <Button variant="primary" onClick={saveMem} disabled={memSaving}>{memSaving ? 'Salvando…' : 'Adicionar'}</Button>
@@ -259,7 +259,7 @@ export default function GruposPage() {
                       )}
                     </div>
                     <div>
-                      <label className="ui-label">Papel no grupo</label>
+                      <label className="ui-label">Papel no 2ou+</label>
                       <select value={memForm.role} onChange={e => setMemForm(f => ({ ...f, role: e.target.value }))}>
                         <option value="leader">Líder</option>
                         <option value="host">Anfitrião</option>

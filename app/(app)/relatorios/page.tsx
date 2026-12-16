@@ -877,7 +877,7 @@ function RelatoriosPage() {
     <div className="ui-page ui-page-wide">
       <PageHeader
         title="Relatórios"
-        description={view === 'estoque' ? 'Analise e exporte dados do estoque' : view === 'igreja' ? 'Relatórios da igreja: membros, ministérios, grupos e eventos' : 'Uso do próprio sistema — visível apenas para super_admin'}
+        description={view === 'estoque' ? 'Analise e exporte dados do estoque' : view === 'igreja' ? 'Relatórios da igreja: membros, ministérios, 2ou+ e eventos' : 'Uso do próprio sistema — visível apenas para super_admin'}
         action={view === 'estoque' && (
           <div className="ui-head-actions">
             <Button icon="excel" onClick={exportEstoqueCompletoExcel} disabled={exportingAll}>{exportingAll ? 'Gerando...' : 'Exportar relatório completo (Excel)'}</Button>

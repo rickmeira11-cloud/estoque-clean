@@ -422,7 +422,7 @@ export default function IgrejaReports() {
           <Card>
             <PanelHead title="Membros sem 2ou+" count={membersWithoutGroup.length} churchName={churchName}
               getBlock={() => namesToBlock('Membros sem 2ou+', 'Nome', membersWithoutGroup.map(m => m.full_name))} />
-            {membersWithoutGroup.length === 0 ? <Notice>Todos os membros ativos estão em algum grupo.</Notice> : (
+            {membersWithoutGroup.length === 0 ? <Notice>Todos os membros ativos estão em algum 2ou+.</Notice> : (
               <NameListTable header="Nome" names={membersWithoutGroup.map(m => m.full_name)} />
             )}
           </Card>
@@ -677,20 +677,20 @@ export default function IgrejaReports() {
       {tab === 'grupos' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
           <Card style={{ maxWidth: '220px' }}>
-            <div className="ui-stat-label">Grupos ativos</div>
+            <div className="ui-stat-label">2ou+ ativos</div>
             <div className="ui-stat-value" style={{ color: 'var(--brand-light)' }}>{activeGroups.length}</div>
           </Card>
           <Card>
             <PanelHead
-              title="Membros por grupo"
+              title="Membros por 2ou+"
               churchName={churchName}
               getBlock={() => ({
-                title: 'Membros por grupo',
-                columns: [{ key: 'group', label: 'Grupo' }, { key: 'name', label: 'Nome' }, { key: 'phone', label: 'Telefone' }],
+                title: 'Membros por 2ou+',
+                columns: [{ key: 'group', label: '2ou+' }, { key: 'name', label: 'Nome' }, { key: 'phone', label: 'Telefone' }],
                 rows: groupCounts.flatMap(g => g.rows.map(r => ({ group: g.name, name: r.name, phone: r.phone || '—' }))),
               })}
             />
-            {groupCounts.length === 0 ? <Notice>Nenhum grupo cadastrado.</Notice> : (
+            {groupCounts.length === 0 ? <Notice>Nenhum 2ou+ cadastrado.</Notice> : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
                 {groupCounts.map(g => (
                   <div key={g.id}>
@@ -713,16 +713,16 @@ export default function IgrejaReports() {
             )}
           </Card>
           <Card>
-            <PanelHead title="Grupos ativos sem líder" count={groupsSemLider.length} churchName={churchName}
-              getBlock={() => namesToBlock('Grupos ativos sem líder', 'Grupo', groupsSemLider.map(g => g.name))} />
-            {groupsSemLider.length === 0 ? <Notice>Todos os grupos ativos têm ao menos um líder.</Notice> : (
-              <NameListTable header="Grupo" names={groupsSemLider.map(g => g.name)} />
+            <PanelHead title="2ou+ ativos sem líder" count={groupsSemLider.length} churchName={churchName}
+              getBlock={() => namesToBlock('2ou+ ativos sem líder', '2ou+', groupsSemLider.map(g => g.name))} />
+            {groupsSemLider.length === 0 ? <Notice>Todos os 2ou+ ativos têm ao menos um líder.</Notice> : (
+              <NameListTable header="2ou+" names={groupsSemLider.map(g => g.name)} />
             )}
           </Card>
           <Card>
             <PanelHead title="Membros sem 2ou+" count={membersWithoutGroup.length} churchName={churchName}
               getBlock={() => namesToBlock('Membros sem 2ou+', 'Nome', membersWithoutGroup.map(m => m.full_name))} />
-            {membersWithoutGroup.length === 0 ? <Notice>Todos os membros ativos estão em algum grupo.</Notice> : (
+            {membersWithoutGroup.length === 0 ? <Notice>Todos os membros ativos estão em algum 2ou+.</Notice> : (
               <NameListTable header="Nome" names={membersWithoutGroup.map(m => m.full_name)} />
             )}
           </Card>
@@ -745,7 +745,7 @@ export default function IgrejaReports() {
                 rows: bairroCobertura.map(b => ({ bairro: b.bairro, membros: b.membros, temGrupo: b.temGrupo ? 'Sim' : 'Não' })),
               })}
             />
-            <Notice>Comparação por texto livre do endereço dos grupos — pode haver falso positivo/negativo. Bairros com membros e sem grupo detectado estão destacados.</Notice>
+            <Notice>Comparação por texto livre do endereço dos 2ou+ — pode haver falso positivo/negativo. Bairros com membros e sem 2ou+ detectado estão destacados.</Notice>
             <table style={{ ...miniTable, marginTop: '10px' }}>
               <thead><tr><th style={thStyle}>Bairro</th><th style={thStyle}>Membros</th><th style={thStyle}>Tem 2ou+ detectado</th></tr></thead>
               <tbody>
@@ -766,8 +766,8 @@ export default function IgrejaReports() {
               churchName={churchName}
               filename="igreja-2ou-mais"
               getBlocks={() => [
-                { title: 'Membros por grupo', columns: [{ key: 'group', label: 'Grupo' }, { key: 'name', label: 'Nome' }, { key: 'phone', label: 'Telefone' }], rows: groupCounts.flatMap(g => g.rows.map(r => ({ group: g.name, name: r.name, phone: r.phone || '—' }))) },
-                namesToBlock('Grupos ativos sem líder', 'Grupo', groupsSemLider.map(g => g.name)),
+                { title: 'Membros por 2ou+', columns: [{ key: 'group', label: '2ou+' }, { key: 'name', label: 'Nome' }, { key: 'phone', label: 'Telefone' }], rows: groupCounts.flatMap(g => g.rows.map(r => ({ group: g.name, name: r.name, phone: r.phone || '—' }))) },
+                namesToBlock('2ou+ ativos sem líder', '2ou+', groupsSemLider.map(g => g.name)),
                 namesToBlock('Membros sem 2ou+', 'Nome', membersWithoutGroup.map(m => m.full_name)),
                 namesToBlock('Potencial de liderança', 'Nome', potencialLideranca.map(m => m.full_name)),
                 { title: 'Densidade por bairro x cobertura de 2ou+', columns: [{ key: 'bairro', label: 'Bairro' }, { key: 'membros', label: 'Membros' }, { key: 'temGrupo', label: 'Tem 2ou+' }], rows: bairroCobertura.map(b => ({ bairro: b.bairro, membros: b.membros, temGrupo: b.temGrupo ? 'Sim' : 'Não' })) },

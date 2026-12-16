@@ -288,15 +288,15 @@ export default function ChurchOverview({ churchId, isAdmin }: { churchId: string
             <div style={panel}>
               <div style={title}><span>Pendências que pedem ação</span></div>
               <Pendencia label="Ministérios sem líder" items={data.minSemLider.map(m => m.name)} href="/ministerios"/>
-              <Pendencia label="Grupos 2ou+ sem líder" items={data.gruposSemLider.map(g => g.name)} href="/admin/grupos"/>
-              <Pendencia label="Membros sem ministério e sem grupo" items={data.semVinculo.map(m => m.name)} href="/relatorios?area=igreja"/>
+              <Pendencia label="2ou+ sem líder" items={data.gruposSemLider.map(g => g.name)} href="/admin/grupos"/>
+              <Pendencia label="Membros sem ministério e sem 2ou+" items={data.semVinculo.map(m => m.name)} href="/relatorios?area=igreja"/>
               <Pendencia label={`Cultos sem presença (últimos ${CULTOS_DIAS} dias)`} items={data.cultosSemPresenca.map(c => `${brDay(c.date)} · ${c.name}`)} href="/admin/eventos"/>
             </div>
             {agenda}
           </div>
 
           <div style={{ ...panel, marginBottom: '14px' }}>
-            <div style={title}><span>Ministérios e grupos</span></div>
+            <div style={title}><span>Ministérios e 2ou+</span></div>
             <div style={{ marginBottom: '14px' }}>
               <Pendencia label="Possíveis novos líderes (querem anfitriar um 2ou+)" items={data.possiveisLideres.map(m => m.name)} href="/admin/grupos" action="Ver grupos" tone="oportunidade"/>
             </div>
@@ -304,7 +304,7 @@ export default function ChurchOverview({ churchId, isAdmin }: { churchId: string
               <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
                 {[
                   { label: 'ministérios ativos', n: data.ministerios, com: data.emMinisterio, href: '/ministerios' },
-                  { label: 'grupos 2ou+ ativos', n: data.grupos, com: data.emGrupo, href: '/admin/grupos' },
+                  { label: '2ou+ ativos', n: data.grupos, com: data.emGrupo, href: '/admin/grupos' },
                 ].map(x => {
                   const pct = data.ativos ? Math.round(x.com / data.ativos * 100) : 0
                   return (

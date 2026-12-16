@@ -527,7 +527,7 @@ export default function MembrosPage() {
                         )}
                         {groupLinks.length > 0 && (
                           <div>
-                            <div style={{ fontSize: '10px', color: 'var(--text-3)', marginBottom: '4px' }}>Grupos (2ou+)</div>
+                            <div style={{ fontSize: '10px', color: 'var(--text-3)', marginBottom: '4px' }}>2ou+</div>
                             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
                               {groupLinks.map((l, i) => (
                                 <a key={i} href="/admin/grupos" className="ui-badge ui-badge-success">
@@ -577,7 +577,7 @@ export default function MembrosPage() {
                     <FormField label="Filhos">
                       <input value={form.children_info} onChange={e => set('children_info', e.target.value)}/>
                     </FormField>
-                    <FormField label="Grupo (2OU+)">
+                    <FormField label="2ou+">
                       <input value={form.small_group} onChange={e => set('small_group', e.target.value)}/>
                     </FormField>
                     <FormField label="Ministra em">
@@ -675,7 +675,7 @@ export default function MembrosPage() {
                 <FormField label="Filhos">
                   <input value={createForm.children_info} onChange={e => setCreateField('children_info', e.target.value)}/>
                 </FormField>
-                <FormField label="Grupo (2OU+)">
+                <FormField label="2ou+">
                   <input value={createForm.small_group} onChange={e => setCreateField('small_group', e.target.value)}/>
                 </FormField>
                 <FormField label="Ministra em">
