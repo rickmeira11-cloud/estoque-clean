@@ -8,7 +8,7 @@ import { misturaCriterios, tendenciaPresenca, CRITERIO_DATA } from '@/lib/presen
 // As regras de "sem líder" e "sem vínculo" são as mesmas de relatorios/IgrejaReports.
 
 const AGENDA_URL = 'https://calendariopoiema.vercel.app/'
-const AGENDA_DIAS = 14
+const AGENDA_DIAS = 7
 const CULTOS_DIAS = 30
 const PRESENCA_DIAS = 45 // cobre o último domingo e os 4 anteriores
 const DIAS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb']
@@ -19,7 +19,7 @@ const addDays = (d: Date, n: number) => { const x = new Date(d); x.setDate(x.get
 const brDay = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`
 
 type Named = { id: string; name: string }
-type EventItem = { id: string; name: string; event_date: string; event_time: string | null; event_type: { name: string } | null }
+type EventItem = { id: string; name: string; event_date: string; event_time: string | null; event_type: { name: string } | null; presencaPendente?: boolean }
 type ChurchData = {
   ativos: number
   novosMes: number
@@ -45,12 +45,30 @@ type ChurchData = {
 async function loadEvents(churchId: string): Promise<EventItem[]> {
   const hoje = new Date()
   const { data, error } = await createClient().from('events')
-    .select('id,name,event_date,event_time,event_type:event_types(name)')
+    .select('id,name,event_date,event_time,event_type_id,event_type:event_types(name)')
     .eq('church_id', churchId).eq('is_active', true)
     .gte('event_date', isoDay(hoje)).lte('event_date', isoDay(addDays(hoje, AGENDA_DIAS)))
     .order('event_date').order('event_time')
   if (error) throw error
-  return (data || []) as unknown as EventItem[]
+  const events = (data || []) as unknown as (EventItem & { event_type_id: string | null })[]
+  // Presença pendente: só para eventos de hoje, que já podem ter o público lançado.
+  // Campo "Pessoas servindo" fica de fora (mesma regra do restante do Dashboard).
+  const hojeIso = isoDay(hoje)
+  const doDia = events.filter(e => e.event_date <= hojeIso && e.event_type_id)
+  if (doDia.length) {
+    const sb = createClient()
+    const fields = await sb.from('event_type_fields').select('id, event_type_id, field_key')
+      .in('event_type_id', [...new Set(doDia.map(e => e.event_type_id!))]).eq('field_type', 'number').eq('is_active', true)
+    if (fields.error) throw fields.error
+    const values = await sb.from('event_field_values').select('event_id, field_id, value_number').in('event_id', doDia.map(e => e.id))
+    if (values.error) throw values.error
+    const preenchidos = new Set((values.data || []).filter((v: any) => v.value_number != null).map((v: any) => `${v.event_id}:${v.field_id}`))
+    for (const e of doDia) {
+      const exigidos = (fields.data || []).filter((f: any) => f.event_type_id === e.event_type_id && f.field_key !== 'pessoas_servindo')
+      e.presencaPendente = exigidos.length > 0 && exigidos.some((f: any) => !preenchidos.has(`${e.id}:${f.id}`))
+    }
+  }
+  return events as EventItem[]
 }
 
 async function loadChurch(churchId: string): Promise<ChurchData> {
@@ -261,6 +279,7 @@ export default function ChurchOverview({ churchId, isAdmin }: { churchId: string
                 <div style={{ fontSize: '13px', color: 'var(--text-1)' }}>{ev.name}</div>
                 {ev.event_time && <div style={muted}>{ev.event_time.slice(0, 5)}</div>}
               </div>
+              {ev.presencaPendente && <span className="dt-badge" style={{ background: 'var(--low-dim)', color: 'var(--low)' }}>presença pendente</span>}
               {ev.event_type && <span className="dt-badge dt-badge-brand">{ev.event_type.name}</span>}
             </div>
           ))}
