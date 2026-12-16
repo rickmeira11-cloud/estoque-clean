@@ -53,6 +53,7 @@ export function situacao(last: UltimaRun, agora: Date = new Date()): 'ok' | 'war
 }
 
 // Roda o handler da rota e registra o resultado. Nunca deixa o log atrapalhar a resposta da rota.
+// Exportada só para teste
 export async function withCronLog(job: JobName, request: Request, handler: () => Promise<Response>): Promise<Response> {
   const started = new Date()
   const trigger = request.headers.get('Authorization') && !request.headers.get('cookie') ? 'cron' : 'manual'
@@ -74,10 +75,11 @@ async function gravar(job: JobName, trigger: string, started: Date, httpStatus: 
     const { createClient } = await import('@supabase/supabase-js')
     const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!)
     const { status, error } = classifyRun(httpStatus, body)
-    await sb.from('cron_runs').insert({
+    const { error: insErr } = await sb.from('cron_runs').insert({
       job, trigger, status, http_status: httpStatus, started_at: started.toISOString(),
       summary: safeSummary(body), error,
     })
+    if (insErr) throw new Error(insErr.message)
     // retenção: 120 dias
     if (Math.random() < 0.05) await sb.from('cron_runs').delete().lt('started_at', new Date(Date.now() - 120 * 86400000).toISOString())
   } catch (e) {

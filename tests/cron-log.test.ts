@@ -1,5 +1,10 @@
-import { describe, it, expect } from 'vitest'
-import { classifyRun, safeSummary, situacao, ATRASO_HORAS } from '@/lib/cron-log'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { classifyRun, safeSummary, situacao, withCronLog, ATRASO_HORAS } from '@/lib/cron-log'
+
+const db = vi.hoisted(() => ({ inserts: [] as any[], insertError: null as null | { message: string } }))
+vi.mock('@supabase/supabase-js', () => ({
+  createClient: () => ({ from: () => ({ insert: async (row: any) => { db.inserts.push(row); return { error: db.insertError } }, delete: () => ({ lt: async () => ({}) }) }) }),
+}))
 
 describe('classifyRun', () => {
   it('ok', () => expect(classifyRun(200, { ok: true, created: 3 })).toEqual({ status: 'ok', error: null }))
@@ -32,4 +37,39 @@ describe('situacao', () => {
   it('erro vence o atraso', () => expect(situacao({ job: 'x', status: 'error', started_at: h(60) }, agora)).toBe('error'))
   it('passou de 26 h sem rodar é atrasado', () => expect(situacao({ job: 'x', status: 'ok', started_at: h(ATRASO_HORAS + 1) }, agora)).toBe('atrasado'))
   it('exatamente no limite ainda não é atraso', () => expect(situacao({ job: 'x', status: 'ok', started_at: h(ATRASO_HORAS) }, agora)).toBe('ok'))
+})
+
+describe('withCronLog (gravação em cron_runs)', () => {
+  beforeEach(() => { db.inserts.length = 0; db.insertError = null; process.env.NEXT_PUBLIC_SUPABASE_URL = 'http://x'; process.env.SUPABASE_SERVICE_ROLE_KEY = 'x' })
+  afterEach(() => vi.restoreAllMocks())
+
+  const botao = () => new Request('http://x/api', { method: 'POST', headers: { cookie: 'sb=1' } })
+  const cron = () => new Request('http://x/api', { method: 'POST', headers: { Authorization: 'Bearer s' } })
+
+  it('execução manual (botão, com cookie) grava trigger=manual', async () => {
+    const res = await withCronLog('members-sync', botao(), async () => Response.json({ ok: true, inserted: 2 }))
+    expect(res.status).toBe(200)
+    expect(db.inserts).toHaveLength(1)
+    expect(db.inserts[0]).toMatchObject({ job: 'members-sync', trigger: 'manual', status: 'ok', http_status: 200, summary: { ok: true, inserted: 2 } })
+  })
+  it('execução do cron (Authorization) grava trigger=cron', async () => {
+    await withCronLog('stock-alert', cron(), async () => Response.json({ ok: true, callmebot_ok: false }))
+    expect(db.inserts[0]).toMatchObject({ trigger: 'cron', status: 'warning' })
+  })
+  it('falha da rota grava error e a resposta segue igual', async () => {
+    const res = await withCronLog('events-sync', cron(), async () => Response.json({ ok: false, error: 'x' }, { status: 502 }))
+    expect(res.status).toBe(502)
+    expect(db.inserts[0]).toMatchObject({ status: 'error', http_status: 502, error: 'x' })
+  })
+  it('exceção na rota é registrada e relançada', async () => {
+    await expect(withCronLog('events-sync', cron(), async () => { throw new Error('boom') })).rejects.toThrow('boom')
+    expect(db.inserts[0]).toMatchObject({ status: 'error', error: 'boom' })
+  })
+  it('se o insert falhar (ex.: sem permissão), a resposta da rota não é afetada e o erro vai para o log', async () => {
+    db.insertError = { message: 'permission denied for table cron_runs' }
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const res = await withCronLog('members-sync', botao(), async () => Response.json({ ok: true }))
+    expect(res.status).toBe(200)
+    expect(log).toHaveBeenCalledWith(expect.stringContaining('[cron-log]'), expect.stringContaining('permission denied'))
+  })
 })

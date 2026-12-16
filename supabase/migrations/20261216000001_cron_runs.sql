@@ -26,3 +26,7 @@ create policy cron_runs_select on public.cron_runs for select to authenticated
 
 -- a RLS filtra; sem o GRANT nem o super_admin leria
 grant select on public.cron_runs to authenticated;
+
+-- o servidor grava com service_role, que nao recebe grant automatico em tabelas novas
+grant select, insert, delete on public.cron_runs to service_role;
+grant usage, select on sequence public.cron_runs_id_seq to service_role;
