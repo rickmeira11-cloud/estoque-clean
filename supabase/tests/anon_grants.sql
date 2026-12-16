@@ -2,6 +2,7 @@
 -- Tudo e desfeito (raise exception no fim). Para testar ANTES de aplicar, cole as migrations 07-10 antes do bloco (mesma chamada).
 -- Esperado: anon_tabelas=0 anon_funcoes=0 politicas_sem_exec=[] anon_permitido=[ ] ; admin members>0 ministry>0 uc>0 integracoes=ok;
 --           viewer members=0 ministry=0; service members>0; signup profile=1; estoque_auth=true. 'PERMITIDO' ou lista nao vazia = falha.
+-- patrimonio*: anon bloqueado; admin e viewer leem (patrimonio>0, leitura por vinculo ativo); service ve tudo; is_church_member nao executavel por anon.
 -- Exclui do teste de funcoes o grupo unaccent* (dono supabase_admin; nao revogavel pelo postgres).
 -- Nao use e-mails reais: o repositorio e publico.
 do $t$
@@ -21,12 +22,13 @@ begin
   out := out || ' politicas_sem_exec=[' || ruim || ']';
   ruim := '';
   set local role anon;
-  foreach t in array array['churches','event_types','physical_inventories','user_churches','store_banks','store_products','members','ministry_members','profiles','products'] loop
+  foreach t in array array['churches','event_types','physical_inventories','user_churches','store_banks','store_products','members','ministry_members','profiles','products','patrimonio','patrimonio_manutencoes','patrimonio_movimentacoes','patrimonio_pending_changes'] loop
     begin execute format('select count(*) from public.%I', t); ruim := ruim || ' ' || t;
     exception when insufficient_privilege then null; end;
   end loop;
   begin perform public.get_my_profile(); ruim := ruim || ' fn:get_my_profile'; exception when insufficient_privilege then null; end;
   begin perform public.is_admin(); ruim := ruim || ' fn:is_admin'; exception when insufficient_privilege then null; end;
+  begin perform public.is_church_member(gen_random_uuid()); ruim := ruim || ' fn:is_church_member'; exception when insufficient_privilege then null; end;
   begin perform public.increment_stock(gen_random_uuid(), 1); ruim := ruim || ' fn:increment_stock'; exception when insufficient_privilege then null; end;
   reset role;
   out := out || ' anon_permitido=[' || ruim || ' ]';
@@ -37,8 +39,9 @@ begin
   select count(*) into n from members; out := out || ' | admin members=' || n;
   select count(*) into n from ministry_members; out := out || ' ministry=' || n;
   select count(*) into n from user_churches; out := out || ' uc=' || n;
+  select count(*) into n from patrimonio; out := out || ' patrimonio=' || n;
   begin perform public.integracoes_status(); out := out || ' integracoes=ok'; exception when others then out := out || ' integracoes=ERRO ' || sqlstate; end;
-  begin perform public.get_my_profile(), public.get_my_role(), public.get_my_church_id(), public.get_my_church(), public.is_admin(); out := out || ' helpers=ok'; exception when others then out := out || ' helpers=ERRO ' || sqlstate; end;
+  begin perform public.get_my_profile(), public.get_my_role(), public.get_my_church_id(), public.get_my_church(), public.is_admin(), public.is_church_member(bnu); out := out || ' helpers=ok'; exception when others then out := out || ' helpers=ERRO ' || sqlstate; end;
   begin perform public.decrement_stock(gen_random_uuid(), 0); out := out || ' estoque_auth=ok'; exception when others then out := out || ' estoque_auth=ERRO ' || sqlstate; end;
   reset role;
 
@@ -48,12 +51,14 @@ begin
   set local role authenticated;
   select count(*) into n from members; out := out || ' | viewer members=' || n;
   select count(*) into n from ministry_members; out := out || ' ministry=' || n;
+  select count(*) into n from patrimonio; out := out || ' patrimonio=' || n;
   reset role;
 
   -- service_role
   perform set_config('request.jwt.claims', json_build_object('role','service_role')::text, true);
   set local role service_role;
   select count(*) into n from members; out := out || ' | service members=' || n;
+  select count(*) into n from patrimonio; out := out || ' patrimonio=' || n;
   begin perform public.decrement_stock(gen_random_uuid(), 0); out := out || ' estoque_svc=ok'; exception when others then out := out || ' estoque_svc=ERRO ' || sqlstate; end;
   reset role;
 
