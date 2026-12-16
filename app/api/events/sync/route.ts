@@ -3,6 +3,7 @@ import { createClient } from '@supabase/supabase-js'
 import { requireAdmin } from '@/lib/api-auth'
 import { withCronLog } from '@/lib/cron-log'
 import { todayInSaoPaulo } from '@/lib/datas'
+import { removerArquivosDoEvento } from '@/lib/anexos-evento'
 import { diffEvent, eventKey, mapMuralToEventTypeName, muralCategoriesToFetch, muralEventDate, parseMuralHour, planRemovals, type MuralEvent } from '@/lib/events-mural-sync'
 
 const CHURCH_ID = '8db14705-9da8-4844-8b01-a73845297831'
@@ -172,6 +173,9 @@ export async function POST(request: Request) {
         deactivated++
         await auditar(gestoqueSb, userId, 'event_deactivated_from_calendar', id, `Evento "${ev.name}" (${ev.event_date}) removido do calendário; desativado porque já tem dados`, null)
       } else {
+        // storage primeiro (sem linha de anexo, mas pode haver arquivo solto na pasta do evento); se falhar, o evento fica
+        const arq = await removerArquivosDoEvento(gestoqueSb as any, CHURCH_ID, id)
+        if ('erro' in arq) { console.error('[events/sync] arquivos do evento não removidos:', arq.erro); failed++; continue }
         const { error } = await gestoqueSb.from('events').delete().eq('id', id)
         if (error) { failed++; continue }
         removed++

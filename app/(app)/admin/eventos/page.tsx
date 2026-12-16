@@ -11,7 +11,7 @@ import SearchInput from '@/components/ui/SearchInput'
 import StatusBadge, { ActiveBadge } from '@/components/ui/StatusBadge'
 import { useEffect, useState, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
-import { BUCKET_ANEXOS, abrirAnexo, caminhoAnexo, removerArquivoAnexo } from '@/lib/anexos-evento'
+import { BUCKET_ANEXOS, abrirAnexo, caminhoAnexo, removerArquivoAnexo, removerArquivosDoEvento } from '@/lib/anexos-evento'
 import { useProfile } from '@/hooks/useProfile'
 
 type FieldType = 'number' | 'text' | 'textarea' | 'boolean' | 'date' | 'member_relation'
@@ -375,7 +375,11 @@ export default function EventosPage() {
     const message = `Excluir "${ev.name}"? A presença, os membros e os anexos registrados neste evento também serão apagados. As movimentações de estoque vinculadas continuam, mas ficam sem o evento.`
     if (!(await confirmDialog({ title: 'Excluir evento', message, confirmLabel: 'Excluir' }))) return
     setActionError(null)
-    const res = await createClient().from('events').delete().eq('id', ev.id).select('id')
+    const sb = createClient()
+    // arquivos dos anexos primeiro; se falhar, o evento (e os anexos) ficam
+    const arq = await removerArquivosDoEvento(sb, profile!.church_id, ev.id)
+    if ('erro' in arq) { setActionError('Não foi possível excluir o evento: ' + arq.erro); return }
+    const res = await sb.from('events').delete().eq('id', ev.id).select('id')
     if (!confirmed(res, 'Não foi possível excluir o evento')) return
     await load()
     showFlash('Evento excluído!')
@@ -421,6 +425,10 @@ export default function EventosPage() {
 
       let removed = 0
       for (const part of chunks(targets.map(e => e.id))) {
+        for (const id of part) {
+          const arq = await removerArquivosDoEvento(sb, profile!.church_id, id)
+          if ('erro' in arq) throw new Error('arquivos dos anexos: ' + arq.erro)
+        }
         const res = await sb.from('events').delete().in('id', part).select('id')
         if (res.error) throw new Error(res.error.message)
         removed += res.data?.length || 0

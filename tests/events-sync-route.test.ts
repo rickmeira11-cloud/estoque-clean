@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 
 // Rota real de /api/events/sync com os dois bancos (calendário e app) simulados em memória.
-const world = vi.hoisted(() => ({ calendar: [] as any[], tables: {} as Record<string, any[]>, calendarError: null as null | { message: string }, nextId: 1 }))
+const world = vi.hoisted(() => ({ calendar: [] as any[], tables: {} as Record<string, any[]>, calendarError: null as null | { message: string }, nextId: 1, files: {} as Record<string, string[]>, storageRemoveError: null as null | string, removedFiles: [] as string[] }))
 
 function builder(rows: any[], tableName: string, isCalendar: boolean) {
   let filters: ((r: any) => boolean)[] = []
@@ -32,6 +32,10 @@ function builder(rows: any[], tableName: string, isCalendar: boolean) {
 
 vi.mock('@supabase/supabase-js', () => ({
   createClient: (url: string) => ({
+    storage: { from: () => ({
+      list: async (folder: string) => ({ data: (world.files[folder] || []).map(n => ({ name: n, id: 'f-' + n })), error: null }),
+      remove: async (paths: string[]) => world.storageRemoveError ? { data: null, error: { message: world.storageRemoveError } } : (world.removedFiles.push(...paths), { data: paths.map(p => ({ name: p })), error: null }),
+    }) },
     from: (t: string) => {
       if (url === 'http://calendar') return builder(world.calendar, t, true)
       world.tables[t] ??= []
@@ -60,7 +64,7 @@ async function rodar() {
 const eventos = () => world.tables.events
 
 beforeEach(() => {
-  world.calendar = []; world.calendarError = null; world.nextId = 1
+  world.calendar = []; world.calendarError = null; world.nextId = 1; world.files = {}; world.storageRemoveError = null; world.removedFiles = []
   world.tables = { events: [], event_types: [{ id: 't-culto', church_id: CH, name: 'Culto' }], event_field_values: [], event_field_members: [], event_attachments: [], stock_movements: [], audit_log: [] }
   vi.spyOn(console, 'error').mockImplementation(() => {})
 })
@@ -84,6 +88,32 @@ describe('/api/events/sync — evento do app acompanha o calendário', () => {
     expect(r).toMatchObject({ ok: true, removed: 1, deactivated: 0, removalBlocked: false })
     expect(eventos().map(e => e.id).sort()).toEqual(['e1', 'e2'])
     expect(world.tables.audit_log[0]).toMatchObject({ action: 'event_removed_from_calendar', entity_id: 'e3' })
+  })
+
+  it('REMOVIDO e com arquivo solto na pasta: apaga o arquivo do storage ANTES do evento', async () => {
+    world.calendar = [mural('m1', 'Culto', 20)]
+    world.tables.events = [
+      evento('e1', 'Culto', '2026-12-20', { mural_event_id: 'm1' }),
+      evento('e3', 'Culto', '2026-12-28', { mural_event_id: 'gone' }),
+    ]
+    world.files[CH + '/e3'] = ['ata.pdf']
+    const r = await rodar()
+    expect(r).toMatchObject({ removed: 1, failed: 0 })
+    expect(world.removedFiles).toEqual([CH + '/e3/ata.pdf'])
+    expect(eventos().map(e => e.id)).toEqual(['e1'])
+  })
+
+  it('REMOVIDO mas o storage falha: o evento NAO e apagado', async () => {
+    world.calendar = [mural('m1', 'Culto', 20)]
+    world.tables.events = [
+      evento('e1', 'Culto', '2026-12-20', { mural_event_id: 'm1' }),
+      evento('e3', 'Culto', '2026-12-28', { mural_event_id: 'gone' }),
+    ]
+    world.files[CH + '/e3'] = ['ata.pdf']
+    world.storageRemoveError = 'storage fora do ar'
+    const r = await rodar()
+    expect(r).toMatchObject({ removed: 0, failed: 1 })
+    expect(eventos().map(e => e.id).sort()).toEqual(['e1', 'e3'])
   })
 
   it('removido do calendário mas COM dados: é desativado, não apagado', async () => {
