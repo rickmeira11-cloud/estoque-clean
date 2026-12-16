@@ -2,6 +2,7 @@
 import { confirmDialog, alertDialog } from '@/components/ConfirmDialog'
 import Button from '@/components/ui/Button'
 import Card from '@/components/ui/Card'
+import Modal from '@/components/ui/Modal'
 import Table from '@/components/ui/Table'
 import Icon from '@/components/ui/Icon'
 import PageHeader from '@/components/ui/PageHeader'
@@ -118,8 +119,12 @@ export default function EventosRecorrentesPage() {
       </div>
 
       {showForm && (
-        <Card className="ui-form">
-          <h2 className="ui-section-title">Nova regra recorrente</h2>
+        <Modal title="Nova regra recorrente" busy={saving} dirty={JSON.stringify([name, weekday, freq, anchor, monthWeek, leadDays, time, eventTypeId, desc]) !== '["","0","semanal","","1","2","","",""]'}
+          onClose={() => setShowForm(false)}
+          footer={<>
+            <Button onClick={() => setShowForm(false)} disabled={saving}>Cancelar</Button>
+            <Button variant="primary" onClick={handleSave} disabled={saving}>{saving ? 'Salvando...' : 'Criar regra'}</Button>
+          </>}>
           <div className="ui-form-grid">
             <div style={{ gridColumn:'1 / -1' }}><label className="ui-label">Nome do evento *</label><input value={name} onChange={e => setName(e.target.value)} placeholder="Ex: Culto de Domingo, Curso de Líderes..."/></div>
             <div>
@@ -171,11 +176,7 @@ export default function EventosRecorrentesPage() {
             </div>
             <div style={{ gridColumn:'1 / -1' }}><label className="ui-label">Descrição</label><input value={desc} onChange={e => setDesc(e.target.value)} placeholder="Opcional"/></div>
           </div>
-          <div className="ui-actions">
-            <Button onClick={() => setShowForm(false)}>Cancelar</Button>
-            <Button variant="primary" onClick={handleSave} disabled={saving}>{saving ? 'Salvando...' : 'Criar regra'}</Button>
-          </div>
-        </Card>
+        </Modal>
       )}
 
       {rules.length === 0 ? (

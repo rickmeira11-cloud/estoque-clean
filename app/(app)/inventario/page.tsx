@@ -4,6 +4,7 @@ import { confirmDialog } from '@/components/ConfirmDialog'
 import PageHeader from '@/components/ui/PageHeader'
 import Button from '@/components/ui/Button'
 import Card from '@/components/ui/Card'
+import Modal from '@/components/ui/Modal'
 import Icon from '@/components/ui/Icon'
 import Table from '@/components/ui/Table'
 import StatusBadge from '@/components/ui/StatusBadge'
@@ -271,8 +272,12 @@ export default function InventarioFisicoPage() {
 
       {/* Formulario novo inventario */}
       {showNew && (
-        <Card className="ui-form ui-mb">
-          <h2 className="ui-section-title">Novo inventário físico</h2>
+        <Modal title="Novo inventário físico" busy={saving} dirty={!!(newName || newNotes)}
+          onClose={() => { setShowNew(false); setNewName(''); setNewNotes('') }}
+          footer={<>
+            <Button onClick={() => { setShowNew(false); setNewName(''); setNewNotes('') }} disabled={saving}>Cancelar</Button>
+            <Button variant="primary" onClick={openInventory} disabled={saving}>{saving ? 'Criando...' : 'Abrir inventário'}</Button>
+          </>}>
           <div className="form-2col" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' }}>
             <div>
               <label className="ui-label">Nome *</label>
@@ -283,11 +288,7 @@ export default function InventarioFisicoPage() {
               <input value={newNotes} onChange={e => setNewNotes(e.target.value)} placeholder="Opcional"/>
             </div>
           </div>
-          <div className="ui-actions">
-            <Button onClick={() => { setShowNew(false); setNewName(''); setNewNotes('') }}>Cancelar</Button>
-            <Button variant="primary" onClick={openInventory} disabled={saving}>{saving ? 'Criando...' : 'Abrir inventário'}</Button>
-          </div>
-        </Card>
+        </Modal>
       )}
 
       {/* Lista de inventarios */}
