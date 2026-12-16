@@ -10,6 +10,7 @@ const DashboardLineChart = dynamic(() => import('@/components/charts/DashboardLi
 const DashboardPieChart  = dynamic(() => import('@/components/charts/DashboardPieChart'),  { ssr: false })
 import ChurchOverview from '@/components/dashboard/ChurchOverview'
 import EstoqueParado from '@/components/dashboard/EstoqueParado'
+import { pendenciasPatrimonio } from '@/lib/patrimonio-pendencias'
 import type { Product } from '@/types'
 
 // ── tipos ───────────────────────────────────────────────────────
@@ -290,6 +291,8 @@ export default function DashboardPage() {
     return emprestimos.filter(e => e.expected_return_date && new Date(e.expected_return_date) < hoje)
   }, [emprestimos])
 
+  const bensPendentes = useMemo(() => pendenciasPatrimonio(manutAvisos, emprestimos), [manutAvisos, emprestimos])
+
   const manutStats = useMemo(() => {
     const hoje = new Date(); hoje.setHours(0,0,0,0)
     const vencidas = manutAvisos.filter(m => new Date(m.next_maintenance_date) < hoje)
@@ -560,6 +563,23 @@ export default function DashboardPage() {
           sub={`${pendencias.semNF} s/ NF · ${pendencias.semValor} s/ valor · ${pendencias.semLocal} s/ local`}
         />
       </div>
+
+      {/* Bens com manutenção ou devolução vencida (só o bem, sem responsável) */}
+      {bensPendentes.length > 0 && (
+        <div style={{ ...panelStyle, marginTop: '8px' }}>
+          <div style={panelHeader}><span style={panelTitle}>Bens com pendência vencida</span></div>
+          <div style={{ maxHeight: '240px', overflowY: 'auto' }}>
+            {bensPendentes.map((p, i) => (
+              <Link key={i} href="/patrimonio" style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', padding: '8px 0', borderTop: i ? '1px solid var(--border)' : 'none', fontSize: '13px', color: 'var(--text-1)', textDecoration: 'none' }}>
+                <span>{p.bem}</span>
+                <span style={{ color: 'var(--empty)', fontSize: '12px', whiteSpace: 'nowrap' }}>
+                  {p.motivo === 'manutencao' ? 'manutenção vencida' : 'devolução vencida'} há {p.dias} {p.dias === 1 ? 'dia' : 'dias'}
+                </span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
       </>
       )}
     </div>
