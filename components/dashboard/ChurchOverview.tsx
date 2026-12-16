@@ -2,6 +2,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
+import { misturaCriterios, tendenciaPresenca, CRITERIO_DATA } from '@/lib/presenca-tendencia'
 
 // Destaque do Dashboard: membros, pendências, agenda e ministérios/grupos.
 // As regras de "sem líder" e "sem vínculo" são as mesmas de relatorios/IgrejaReports.
@@ -10,7 +11,6 @@ const AGENDA_URL = 'https://calendariopoiema.vercel.app/'
 const AGENDA_DIAS = 14
 const CULTOS_DIAS = 30
 const PRESENCA_DIAS = 45 // cobre o último domingo e os 4 anteriores
-const ESTAVEL_PCT = 5    // variação até ±5% conta como estável
 const DIAS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb']
 
 // Data local (toISOString mudaria o dia à noite no fuso do Brasil)
@@ -38,6 +38,7 @@ type ChurchData = {
     domingo: string | null; total: number; adultosCriancas: number
     media: number | null; semanas: number; variacao: number | null
     domingoPendente: string | null
+    criterioMudou: boolean
   }
 }
 
@@ -73,7 +74,7 @@ async function loadChurch(churchId: string): Promise<ChurchData> {
   const cultoType = types.find(t => t.name.toLowerCase().includes('culto'))
   const cultos = cultoType ? past.filter(e => e.event_type_id === cultoType.id) : []
   let cultosSemPresenca: ChurchData['cultosSemPresenca'] = []
-  const presenca: ChurchData['presenca'] = { domingo: null, total: 0, adultosCriancas: 0, media: null, semanas: 0, variacao: null, domingoPendente: null }
+  const presenca: ChurchData['presenca'] = { domingo: null, total: 0, adultosCriancas: 0, media: null, semanas: 0, variacao: null, domingoPendente: null, criterioMudou: false }
   if (cultos.length) {
     // Critério de presença mudou em 2026-12-15: "Adultos presentes" passou a ser só a congregação e quem serve
     // vai no campo "Pessoas servindo". Esse campo fica de fora da presença (e da checagem de preenchimento),
@@ -109,6 +110,7 @@ async function loadChurch(churchId: string): Promise<ChurchData> {
         presenca.domingo = ultimo
         presenca.total = soma(ultimo)
         presenca.semanas = anteriores.length
+        presenca.criterioMudou = misturaCriterios([ultimo, ...anteriores])
         if (anteriores.length) {
           presenca.media = anteriores.reduce((t, d) => t + soma(d), 0) / anteriores.length
           if (presenca.media > 0) presenca.variacao = (presenca.total - presenca.media) / presenca.media * 100
@@ -181,9 +183,8 @@ function BigNumber({ label, value, sub, href, children }: { label: string; value
 
 function Presenca({ p }: { p: ChurchData['presenca'] }) {
   const v = p.variacao
-  const trend = v == null ? null : Math.abs(v) <= ESTAVEL_PCT
-    ? { seta: '→', texto: 'estável', cor: 'var(--text-3)' }
-    : v > 0 ? { seta: '↑', texto: 'subindo', cor: 'var(--ok)' } : { seta: '↓', texto: 'caindo', cor: 'var(--empty)' }
+  const t = tendenciaPresenca(v, p.criterioMudou)
+  const trend = t && { ...t, cor: t.tom === 'ok' ? 'var(--ok)' : t.tom === 'alerta' ? 'var(--empty)' : 'var(--text-3)' }
   return (
     <div style={{ ...panel, borderTop: '3px solid var(--brand)' }}>
       <Link href="/relatorios?area=igreja" style={{ textDecoration: 'none' }}>
@@ -194,6 +195,7 @@ function Presenca({ p }: { p: ChurchData['presenca'] }) {
           <div style={{ fontSize: '12px', color: trend.cor, fontWeight: 600, marginTop: '4px' }}>
             {trend.seta} {trend.texto} {v > 0 ? '+' : ''}{Math.round(v)}%
             <span style={{ ...muted, fontWeight: 400 }}> vs média {Math.round(p.media!)} ({p.semanas} {p.semanas === 1 ? 'domingo' : 'domingos'})</span>
+            {p.criterioMudou && <span title={`Até ${CRITERIO_DATA.split('-').reverse().join('/')}, adultos incluía quem servia`} style={{ marginLeft: '6px', padding: '1px 6px', borderRadius: '99px', fontSize: '10px', fontWeight: 600, background: 'var(--low-dim)', color: 'var(--low)' }}>critério mudou</span>}
           </div>
         )}
         {p.domingo && v == null && <div style={muted}>sem domingos anteriores para comparar</div>}
