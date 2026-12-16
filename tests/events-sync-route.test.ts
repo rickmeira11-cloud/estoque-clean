@@ -174,3 +174,44 @@ describe('/api/events/sync — evento do app acompanha o calendário', () => {
     expect(eventos().map(e => e.id)).toContain('velho')
   })
 })
+
+describe('/api/events/sync — dois cultos no mesmo dia (10h e 18h)', () => {
+  const duplo = (id: string, day: number, hour: string) => mural(id, 'Culto', day, { hour })
+
+  it('os dois cultos do calendário são criados, cada um com o seu vínculo', async () => {
+    world.calendar = [duplo('m10', 20, '10h'), duplo('m18', 20, '18h')]
+    const r = await rodar()
+    expect(r).toMatchObject({ created: 2, skippedDuplicate: 0 })
+    expect(eventos().map(e => [e.event_time, e.mural_event_id]).sort()).toEqual([['10:00:00', 'm10'], ['18:00:00', 'm18']])
+  })
+
+  it('eventos antigos sem vínculo: cada um casa com a sua linha (por hora)', async () => {
+    world.calendar = [duplo('m10', 20, '10h'), duplo('m18', 20, '18h')]
+    world.tables.events = [evento('a10', 'Culto', '2026-12-20', { event_time: '10:00:00' }), evento('a18', 'Culto', '2026-12-20', { event_time: '18:00:00' })]
+    const r = await rodar()
+    expect(r).toMatchObject({ linked: 2, created: 0 })
+    expect(eventos().find(e => e.id === 'a10')!.mural_event_id).toBe('m10')
+    expect(eventos().find(e => e.id === 'a18')!.mural_event_id).toBe('m18')
+  })
+
+  it('removido só o culto das 18h: sai o das 18h e fica o das 10h', async () => {
+    world.calendar = [duplo('m10', 20, '10h'), duplo('x1', 27, '10h'), duplo('x2', 27, '18h'), duplo('x3', 28, '10h')]
+    world.tables.events = [
+      evento('a10', 'Culto', '2026-12-20', { event_time: '10:00:00', mural_event_id: 'm10' }),
+      evento('a18', 'Culto', '2026-12-20', { event_time: '18:00:00', mural_event_id: 'm18' }), // m18 sumiu do calendário
+      evento('b10', 'Culto', '2026-12-27', { event_time: '10:00:00', mural_event_id: 'x1' }),
+      evento('b18', 'Culto', '2026-12-27', { event_time: '18:00:00', mural_event_id: 'x2' }),
+      evento('c10', 'Culto', '2026-12-28', { event_time: '10:00:00', mural_event_id: 'x3' }),
+    ]
+    const r = await rodar()
+    expect(r).toMatchObject({ removed: 1, removalBlocked: false })
+    expect(eventos().map(e => e.id).sort()).toEqual(['a10', 'b10', 'b18', 'c10'])
+  })
+
+  it('linha duplicada de verdade no calendário (mesma hora) não cria evento repetido', async () => {
+    world.calendar = [duplo('m1', 20, '10h'), duplo('m2', 20, '10h')]
+    const r = await rodar()
+    expect(r.created).toBe(1)
+    expect(eventos()).toHaveLength(1)
+  })
+})

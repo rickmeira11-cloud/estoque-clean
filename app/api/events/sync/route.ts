@@ -3,7 +3,7 @@ import { createClient } from '@supabase/supabase-js'
 import { requireAdmin } from '@/lib/api-auth'
 import { withCronLog } from '@/lib/cron-log'
 import { todayInSaoPaulo } from '@/lib/datas'
-import { diffEvent, mapMuralToEventTypeName, muralCategoriesToFetch, muralEventDate, parseMuralHour, planRemovals, type MuralEvent } from '@/lib/events-mural-sync'
+import { diffEvent, eventKey, mapMuralToEventTypeName, muralCategoriesToFetch, muralEventDate, parseMuralHour, planRemovals, type MuralEvent } from '@/lib/events-mural-sync'
 
 const CHURCH_ID = '8db14705-9da8-4844-8b01-a73845297831'
 
@@ -69,8 +69,7 @@ export async function POST(request: Request) {
       .eq('church_id', CHURCH_ID)
       .gte('event_date', todayStr)
     const futuros = (existingEvents || []) as EventoApp[]
-    const keyOf = (name: string, date: string) => name + '|' + date
-    const byKey = new Map<string, EventoApp>(futuros.map(e => [keyOf(e.name, e.event_date), e]))
+    const byKey = new Map<string, EventoApp>(futuros.map(e => [eventKey(e.name, e.event_date, e.event_time), e]))
     const byMuralId = new Map<string, EventoApp>(futuros.filter(e => e.mural_event_id).map(e => [e.mural_event_id!, e]))
 
     // Eventos com dados preenchidos: não se apaga nem se reescreve
@@ -119,15 +118,15 @@ export async function POST(request: Request) {
         const { error: upErr } = await gestoqueSb.from('events').update(patch).eq('id', vinculado.id)
         if (upErr) { failed++; continue }
         await auditar(gestoqueSb, userId, 'event_updated_from_calendar', vinculado.id, `Evento "${vinculado.name}" (${vinculado.event_date}) atualizado conforme o calendário`, { antes: vinculado.name + ' ' + vinculado.event_date, depois: title + ' ' + eventDate })
-        byKey.delete(keyOf(vinculado.name, vinculado.event_date))
+        byKey.delete(eventKey(vinculado.name, vinculado.event_date, vinculado.event_time))
         Object.assign(vinculado, patch)
-        byKey.set(keyOf(vinculado.name, vinculado.event_date), vinculado)
+        byKey.set(eventKey(vinculado.name, vinculado.event_date, vinculado.event_time), vinculado)
         updated++
         continue
       }
 
-      // 2) Mesmo nome e data, mas sem vínculo (criado antes do vínculo existir): adota o vínculo
-      const mesmo = byKey.get(keyOf(title, eventDate))
+      // 2) Mesmo nome, data e hora, mas sem vínculo (criado antes do vínculo existir): adota o vínculo
+      const mesmo = byKey.get(eventKey(title, eventDate, eventTime))
       if (mesmo) {
         if (mesmo.mural_event_id) { skippedDuplicate++; continue } // outra linha do calendário já ocupa este evento
         const { error: lkErr } = await gestoqueSb.from('events').update({ mural_event_id: muralId }).eq('id', mesmo.id)
@@ -154,7 +153,7 @@ export async function POST(request: Request) {
       if (insErr || !novo) { failed++; continue }
 
       const criado: EventoApp = { id: novo.id, name: title, event_date: eventDate, event_time: eventTime, description, mural_event_id: muralId }
-      byKey.set(keyOf(title, eventDate), criado)
+      byKey.set(eventKey(title, eventDate, eventTime), criado)
       byMuralId.set(muralId, criado)
       created++
       createdByType[typeName] = (createdByType[typeName] || 0) + 1

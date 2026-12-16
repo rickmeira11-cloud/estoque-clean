@@ -96,3 +96,8 @@ export function planRemovals(
   }
   return { remover: sumiram, bloqueado: false, motivo: null }
 }
+
+// Chave de identidade de um evento: nome + data + hora (HH:MM). Dois cultos no mesmo dia (10h e 18h) são eventos distintos.
+export function eventKey(name: string, date: string, time: string | null): string {
+  return name + '|' + date + '|' + (time ? time.slice(0, 5) : '')
+}

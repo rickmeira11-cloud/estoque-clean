@@ -44,3 +44,10 @@ describe('planRemovals', () => {
   })
   it('sem vinculados e sem calendário não é "bloqueio"', () => expect(planRemovals([], new Set(), false).bloqueado).toBe(false))
 })
+
+import { eventKey } from '@/lib/events-mural-sync'
+describe('eventKey', () => {
+  it('10h e 18h no mesmo dia são chaves diferentes', () => expect(eventKey('Culto', '2026-12-20', '10:00:00')).not.toBe(eventKey('Culto', '2026-12-20', '18:00:00')))
+  it('10:00 e 10:00:00 são a mesma chave', () => expect(eventKey('Culto', '2026-12-20', '10:00')).toBe(eventKey('Culto', '2026-12-20', '10:00:00')))
+  it('sem hora tem chave própria', () => expect(eventKey('Culto', '2026-12-20', null)).toBe('Culto|2026-12-20|'))
+})
