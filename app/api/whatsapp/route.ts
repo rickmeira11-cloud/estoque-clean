@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { withCronLog } from '@/lib/cron-log'
 import { createClient } from '@supabase/supabase-js'
 import { APP_URL_PADRAO, enviarPush } from '@/lib/push-alert'
 
@@ -16,6 +17,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'unauthorized' }, { status: 401 })
   }
 
+  return withCronLog('stock-alert', request, async () => {
   try {
     const sb = createClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -119,6 +121,7 @@ export async function POST(request: Request) {
     return NextResponse.json({
       ok: true,
       callmebot: text,
+      callmebot_ok: res.ok && !/error/i.test(text),
       alertas: { baixo: baixo.length, vencendo: vencendo.length },
       push: pushErros.length === 0 ? 'ok' : pushErros,
     })
@@ -126,4 +129,5 @@ export async function POST(request: Request) {
   } catch (err: any) {
     return NextResponse.json({ ok: false, error: err.message }, { status: 500 })
   }
+  })
 }

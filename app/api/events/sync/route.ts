@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { withCronLog } from '@/lib/cron-log'
 import { createClient } from '@supabase/supabase-js'
 import { requireAdmin } from '@/lib/api-auth'
 import { mapMuralToEventTypeName, muralCategoriesToFetch, muralEventDate, parseMuralHour, type MuralEvent } from '@/lib/events-mural-sync'
@@ -18,6 +19,7 @@ export async function POST(request: Request) {
   const auth = await requireAdmin(request, { allowCron: true, churchId: CHURCH_ID })
   if (auth.error) return auth.error
 
+  return withCronLog('events-sync', request, async () => {
   if (!CALENDAR_URL || !CALENDAR_KEY) {
     return NextResponse.json({ ok: false, error: 'CALENDAR_SUPABASE_URL / CALENDAR_SUPABASE_SERVICE_ROLE_KEY não configuradas' }, { status: 500 })
   }
@@ -59,6 +61,7 @@ export async function POST(request: Request) {
     let skippedNoType = 0
     let skippedPastOrInvalidDate = 0
     let skippedDuplicate = 0
+    let failed = 0
     const createdByType: Record<string, number> = {}
     const nullHourEvents: { name: string; date: string }[] = []
 
@@ -88,7 +91,7 @@ export async function POST(request: Request) {
         description: row.location ? 'Local: ' + row.location : null,
         is_active: true,
       })
-      if (insErr) continue
+      if (insErr) { failed++; continue }
 
       existingKeys.add(key)
       created++
@@ -98,6 +101,7 @@ export async function POST(request: Request) {
     return NextResponse.json({
       ok: true,
       created,
+      failed,
       createdByType,
       skippedCategory,
       skippedNoType,
@@ -108,4 +112,5 @@ export async function POST(request: Request) {
   } catch (err: any) {
     return NextResponse.json({ ok: false, error: err.message }, { status: 500 })
   }
+  })
 }

@@ -6,6 +6,7 @@ import { exportBlocksToExcel, exportBlocksToPDF, todayStamp, type ReportBlock } 
 import { BlockExport } from './BlockExport'
 import Card from '@/components/ui/Card'
 import Button from '@/components/ui/Button'
+import CronHealth from './CronHealth'
 
 type AuditRow = { id: string; user_id: string | null; entity: string; action: string; created_at: string; user: { name: string; email: string } | null }
 
@@ -98,6 +99,7 @@ export default function SistemaReports() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+      <CronHealth />
       <Card style={{ display: 'flex', gap: 'var(--space-2)', alignItems: 'center' }}>
         <span className="ui-hint" style={{ margin: 0 }}>Período</span>
         {PERIOD_OPTS.map(o => (

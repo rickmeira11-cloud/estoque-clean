@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { withCronLog } from '@/lib/cron-log'
 import { createClient } from '@supabase/supabase-js'
 import { requireAdmin } from '@/lib/api-auth'
 import { mapRowMembro, type LinhaMembro } from '@/lib/members-planilha'
@@ -26,6 +27,7 @@ export async function POST(request: Request) {
   if (auth.error) return auth.error
   const userId = auth.userId // fica null quando é o cron
 
+  return withCronLog('members-sync', request, async () => {
   const appsScript = appsScriptConfigFromEnv()
   const creds = credentialsFromEnv()
   const useApi = !appsScript && !!(creds && SHEET_ID)
@@ -223,4 +225,5 @@ export async function POST(request: Request) {
   } catch (err: any) {
     return NextResponse.json({ ok: false, error: err.message }, { status: 500 })
   }
+  })
 }
