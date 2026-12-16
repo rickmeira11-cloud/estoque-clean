@@ -5,7 +5,9 @@
 -- Esperado (BNU com N membros ativos e M vínculos de ministério):
 --   ANON members=bloqueado ministry_members=bloqueado
 --   VIEWER/OPERATOR select=0 update=0 insert=bloqueado (nos dois)
---   ADMIN_BNU members=N update=1 | ADMIN_OUTRA members_bnu=0 ministry_bnu=0 | SUPER members=N (igrejas que opera)
+--   ADMIN_BNU members=N update=1 insert=PERMITIDO (church_id e submitted_at corretos; e-mail repetido=bloqueado_unico)
+--   ADMIN_OUTRA members_bnu=0 ministry_bnu=0 insert_bnu=bloqueado | SUPER members=N+1 (igrejas que opera; +1 é a linha inserida pelo admin no próprio teste)
+--   ANON insert=bloqueado
 -- Qualquer valor diferente é falha de isolamento. Sem e-mails reais: o repositório é público.
 do $t$
 declare bnu uuid := '8db14705-9da8-4844-8b01-a73845297831'; tbo uuid; adm uuid; vw uuid; op uuid; outra uuid; sup uuid;
@@ -32,6 +34,7 @@ begin
   set local role anon;
   begin perform count(*) from members; out := out || 'ANON members=PERMITIDO'; exception when insufficient_privilege then out := out || 'ANON members=bloqueado'; end;
   begin perform count(*) from ministry_members; out := out || ' ministry_members=PERMITIDO'; exception when insufficient_privilege then out := out || ' ministry_members=bloqueado'; end;
+  begin insert into members(church_id, email, full_name) values (bnu,'teste-rls3@example.invalid','Teste RLS'); out := out || ' insert=PERMITIDO'; exception when insufficient_privilege then out := out || ' insert=bloqueado'; end;
   reset role;
 
   -- viewer, operator
@@ -55,8 +58,11 @@ begin
   set local role authenticated;
   select count(*) into n from members; out := out || ' | ADMIN_BNU members=' || n || '/' || nm;
   update members set full_name = full_name where id=mem; get diagnostics n = row_count; out := out || ' update=' || n;
-  begin insert into members(church_id, full_name, email, is_active) values (bnu,'Teste RLS','teste-rls@example.invalid',true) returning id into mem; out := out || ' insert=PERMITIDO';
+  begin insert into members(church_id, source_row_id, submitted_at, email, full_name, accepts_communication, is_active) values (bnu,null,now(),'teste-rls@example.invalid','Teste RLS',false,true) returning id into mem; out := out || ' insert=PERMITIDO';
+    select count(*) into n from members where id=mem and church_id=bnu and submitted_at is not null and source_row_id is null and sheet_snapshot is null; out := out || ' campos_ok=' || n;
     exception when insufficient_privilege then out := out || ' insert=bloqueado'; end;
+  begin insert into members(church_id, email, full_name) values (bnu,'teste-rls@example.invalid','Duplicado'); out := out || ' repetido=PERMITIDO';
+    exception when unique_violation then out := out || ' repetido=bloqueado_unico'; when insufficient_privilege then out := out || ' repetido=sem_permissao'; end;
   select count(*) into n from ministry_members; out := out || ' ministry=' || n || '/' || nmm;
   update ministry_members set name = name where id=(select id from ministry_members limit 1); get diagnostics n = row_count; out := out || ' update_min=' || n;
   reset role;
@@ -66,6 +72,8 @@ begin
   set local role authenticated;
   select count(*) into n from members where church_id=bnu; out := out || ' | ADMIN_OUTRA members_bnu=' || n;
   select count(*) into n from ministry_members where church_id=bnu; out := out || ' ministry_bnu=' || n;
+  begin insert into members(church_id, email, full_name) values (bnu,'teste-rls2@example.invalid','Teste RLS'); out := out || ' insert_bnu=PERMITIDO';
+    exception when insufficient_privilege then out := out || ' insert_bnu=bloqueado'; end;
   reset role;
 
   -- super_admin (vínculos ativos nas igrejas que opera)
