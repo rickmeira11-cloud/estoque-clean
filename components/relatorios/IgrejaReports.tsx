@@ -885,8 +885,8 @@ function EventosReport({ eventTypes, churchName }: { eventTypes: EventType[]; ch
   const fmt1 = (n: number | null) => n == null ? '—' : n.toFixed(1)
   const cultoSummary = [
     { name: 'Médias', adultos: fmt1(cultoResumo.mediaAdultos), criancas: fmt1(cultoResumo.mediaCriancas), servindo: fmt1(cultoResumo.mediaServindo) },
-    { name: 'Total no período (congregação)', total: cultoResumo.totalCongregacao },
-    { name: `Total geral (congregação + servindo, ${cultoResumo.cultosComServindo} culto(s) com servindo informado)`, total: cultoResumo.totalGeral ?? '—' },
+    { name: 'Total no período (igreja)', total: cultoResumo.totalCongregacao },
+    { name: `Total geral (igreja + servindo, ${cultoResumo.cultosComServindo} culto(s) com servindo informado)`, total: cultoResumo.totalGeral ?? '—' },
   ]
 
   const batismoType = useMemo(() => eventTypes.find(t => t.name.toLowerCase().includes('batismo')), [eventTypes])
@@ -1028,10 +1028,10 @@ function EventosReport({ eventTypes, churchName }: { eventTypes: EventType[]; ch
                     <div style={{ fontSize: '12px', color: 'var(--text-3)' }}>Média adultos: <strong style={{ color: 'var(--text-1)' }}>{fmt1(cultoResumo.mediaAdultos)}</strong></div>
                     <div style={{ fontSize: '12px', color: 'var(--text-3)' }}>Média crianças: <strong style={{ color: 'var(--text-1)' }}>{fmt1(cultoResumo.mediaCriancas)}</strong></div>
                     <div style={{ fontSize: '12px', color: 'var(--text-3)' }}>Média servindo: <strong style={{ color: 'var(--text-1)' }}>{fmt1(cultoResumo.mediaServindo)}</strong>{cultoResumo.mediaServindo != null && <> ({cultoResumo.cultosComServindo} de {cultoChartData.length} cultos)</>}</div>
-                    <div style={{ fontSize: '12px', color: 'var(--text-3)' }}>Total no período (congregação): <strong style={{ color: 'var(--text-1)' }}>{cultoResumo.totalCongregacao}</strong></div>
-                    <div style={{ fontSize: '12px', color: 'var(--text-3)' }}>Total geral (congregação + servindo): <strong style={{ color: 'var(--text-1)' }}>{cultoResumo.totalGeral ?? '—'}</strong>{cultoResumo.totalGeral != null && <> (só os {cultoResumo.cultosComServindo} cultos com servindo informado)</>}</div>
+                    <div style={{ fontSize: '12px', color: 'var(--text-3)' }}>Total no período (igreja): <strong style={{ color: 'var(--text-1)' }}>{cultoResumo.totalCongregacao}</strong></div>
+                    <div style={{ fontSize: '12px', color: 'var(--text-3)' }}>Total geral (igreja + servindo): <strong style={{ color: 'var(--text-1)' }}>{cultoResumo.totalGeral ?? '—'}</strong>{cultoResumo.totalGeral != null && <> (só os {cultoResumo.cultosComServindo} cultos com servindo informado)</>}</div>
                   </div>
-                  <div className="ui-hint" style={{ marginTop: '8px' }}>Até 14/12/2026, "Adultos" incluía quem servia; a partir de 15/12/2026 é só a congregação e quem serve é contado em "Servindo". "—" = não informado (diferente de zero).</div>
+                  <div className="ui-hint" style={{ marginTop: '8px' }}>Até 14/12/2026, "Adultos" incluía quem servia; a partir de 15/12/2026 é só a igreja e quem serve é contado em "Servindo". "—" = não informado (diferente de zero).</div>
                 </>
               )}
           </Card>
