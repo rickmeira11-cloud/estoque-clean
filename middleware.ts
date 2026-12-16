@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr'
 import { type NextRequest, NextResponse } from 'next/server'
+import { exigeAdmin } from '@/lib/rotas-admin'
 
 export async function middleware(request: NextRequest) {
   const response = NextResponse.next({ request })
@@ -61,6 +62,14 @@ export async function middleware(request: NextRequest) {
       url.pathname = '/sem-acesso'
       return NextResponse.redirect(url)
     }
+  }
+
+  // Membros, Ministérios e Relatórios → Igreja: só admin (a RLS também barra a leitura dos dados)
+  if (exigeAdmin(pathname, request.nextUrl.searchParams.get('area')) && userRole !== 'admin' && userRole !== 'super_admin') {
+    const url = request.nextUrl.clone()
+    url.pathname = '/sem-permissao'
+    url.search = ''
+    return NextResponse.redirect(url)
   }
 
   return response
