@@ -11,6 +11,7 @@ import { exportBlocksToExcel, exportBlocksToPDF, todayStamp, type ReportBlock } 
 const RelatoriosBarChart = dynamic(() => import('@/components/charts/RelatoriosBarChart'), { ssr: false })
 const IgrejaTrendLineChart = dynamic(() => import('@/components/charts/IgrejaTrendLineChart'), { ssr: false })
 import { estimateChildrenCount } from '@/lib/criancas'
+import { buildCultoRows, resumoCultos } from '@/lib/cultos-relatorio'
 
 type Tab = 'membros' | 'ministerios' | 'grupos' | 'eventos'
 const TABS: { id: Tab; label: string; icon: IconName }[] = [
@@ -31,7 +32,7 @@ type SmallGroup = { id: string; name: string; is_active: boolean; address: strin
 type GroupMember = { small_group_id: string; member_id: string; role: string }
 type EventType = { id: string; name: string }
 type EventTypeField = { id: string; event_type_id: string; field_key: string; label: string; field_type: string }
-type EventRow = { id: string; name: string; event_date: string | null; event_type_id: string | null }
+type EventRow = { id: string; name: string; event_date: string | null; event_time: string | null; event_type_id: string | null }
 type Attachment = { id: string; event_id: string; file_url: string; file_name: string }
 
 const MONTHS = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro']
@@ -818,7 +819,7 @@ function EventosReport({ eventTypes, churchName }: { eventTypes: EventType[]; ch
   async function load() {
     setLoading(true)
     const sb = createClient()
-    const { data: evs } = await sb.from('events').select('id, name, event_date, event_type_id')
+    const { data: evs } = await sb.from('events').select('id, name, event_date, event_time, event_type_id')
       .eq('church_id', profile!.church_id)
       .gte('event_date', from).lte('event_date', to)
     const evList = evs || []
@@ -869,16 +870,24 @@ function EventosReport({ eventTypes, churchName }: { eventTypes: EventType[]; ch
   // (quem serve vai em "pessoas_servindo", que não entra aqui). Dados antigos não foram reprocessados.
   const adultosField = cultoFields.find(f => f.field_key.includes('adult'))
   const criancasField = cultoFields.find(f => f.field_key.includes('crian'))
+  const servindoField = cultoFields.find(f => f.field_key === 'pessoas_servindo')
 
   const cultoChartData = useMemo(() => {
     if (!cultoType || !adultosField || !criancasField) return []
-    const cultoEvents = events.filter(e => e.event_type_id === cultoType.id).sort((a, b) => (a.event_date || '').localeCompare(b.event_date || ''))
-    return cultoEvents.map(e => {
-      const adultos = fieldValues.find(v => v.event_id === e.id && v.field_id === adultosField.id)?.value_number ?? 0
-      const criancas = fieldValues.find(v => v.event_id === e.id && v.field_id === criancasField.id)?.value_number ?? 0
-      return { name: e.name, label: e.event_date ? new Date(e.event_date + 'T12:00:00').toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) : '—', adultos, criancas }
-    })
-  }, [cultoType, adultosField, criancasField, events, fieldValues])
+    return buildCultoRows(
+      events.filter(e => e.event_type_id === cultoType.id), fieldValues as any,
+      { adultos: adultosField.id, criancas: criancasField.id, servindo: servindoField?.id },
+    )
+  }, [cultoType, adultosField, criancasField, servindoField, events, fieldValues])
+  const cultoResumo = useMemo(() => resumoCultos(cultoChartData), [cultoChartData])
+
+  const cultoColumns = [{ key: 'name', label: 'Evento' }, { key: 'label', label: 'Data' }, { key: 'adultos', label: 'Adultos' }, { key: 'criancas', label: 'Crianças' }, { key: 'total', label: 'Total (congregação)' }, { key: 'servindo', label: 'Servindo' }]
+  const fmt1 = (n: number | null) => n == null ? '—' : n.toFixed(1)
+  const cultoSummary = [
+    { name: 'Médias', adultos: fmt1(cultoResumo.mediaAdultos), criancas: fmt1(cultoResumo.mediaCriancas), servindo: fmt1(cultoResumo.mediaServindo) },
+    { name: 'Total no período (congregação)', total: cultoResumo.totalCongregacao },
+    { name: `Total geral (congregação + servindo, ${cultoResumo.cultosComServindo} culto(s) com servindo informado)`, total: cultoResumo.totalGeral ?? '—' },
+  ]
 
   const batismoType = useMemo(() => eventTypes.find(t => t.name.toLowerCase().includes('batismo')), [eventTypes])
   const batismoFields = useMemo(() => allFields.filter(f => f.event_type_id === batismoType?.id), [allFields, batismoType])
@@ -983,8 +992,9 @@ function EventosReport({ eventTypes, churchName }: { eventTypes: EventType[]; ch
               period={periodLabel}
               getBlock={() => ({
                 title: 'Cultos — Adultos x Crianças',
-                columns: [{ key: 'name', label: 'Evento' }, { key: 'label', label: 'Data' }, { key: 'adultos', label: 'Adultos' }, { key: 'criancas', label: 'Crianças' }, { key: 'total', label: 'Total' }],
-                rows: cultoChartData.map(c => ({ name: c.name, label: c.label, adultos: c.adultos, criancas: c.criancas, total: c.adultos + c.criancas })),
+                columns: cultoColumns,
+                rows: cultoChartData,
+                summary: cultoSummary,
                 chartElement: cultoChartRef.current,
               })}
             />
@@ -995,12 +1005,12 @@ function EventosReport({ eventTypes, churchName }: { eventTypes: EventType[]; ch
                 <>
                   <div ref={cultoChartRef} style={{ height: 240, marginBottom: '16px' }}>
                     <IgrejaTrendLineChart
-                      data={cultoChartData.map(c => ({ label: c.label, adultos: c.adultos, criancas: c.criancas, total: c.adultos + c.criancas }))}
-                      lines={[{ key: 'adultos', label: 'Adultos' }, { key: 'criancas', label: 'Crianças' }, { key: 'total', label: 'Total' }]}
+                      data={cultoChartData}
+                      lines={[{ key: 'adultos', label: 'Adultos' }, { key: 'criancas', label: 'Crianças' }, { key: 'total', label: 'Total (congregação)' }, { key: 'servindo', label: 'Servindo', color: '#14b8a6', dashed: true }]}
                     />
                   </div>
                   <table style={miniTable}>
-                    <thead><tr><th style={thStyle}>Evento</th><th style={thStyle}>Data</th><th style={thStyle}>Adultos</th><th style={thStyle}>Crianças</th><th style={thStyle}>Total</th></tr></thead>
+                    <thead><tr><th style={thStyle}>Evento</th><th style={thStyle}>Data</th><th style={thStyle}>Adultos</th><th style={thStyle}>Crianças</th><th style={thStyle}>Total (congregação)</th><th style={thStyle}>Servindo</th></tr></thead>
                     <tbody>
                       {cultoChartData.map((c, i) => (
                         <tr key={i}>
@@ -1008,22 +1018,20 @@ function EventosReport({ eventTypes, churchName }: { eventTypes: EventType[]; ch
                           <td style={tdStyle}>{c.label}</td>
                           <td style={tdStyle}>{c.adultos}</td>
                           <td style={tdStyle}>{c.criancas}</td>
-                          <td style={tdStyle}>{c.adultos + c.criancas}</td>
+                          <td style={tdStyle}>{c.total}</td>
+                          <td style={tdStyle}>{c.servindo ?? '—'}</td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
                   <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', marginTop: '14px' }}>
-                    <div style={{ fontSize: '12px', color: 'var(--text-3)' }}>
-                      Média adultos: <strong style={{ color: 'var(--text-1)' }}>{(cultoChartData.reduce((s, c) => s + c.adultos, 0) / cultoChartData.length).toFixed(1)}</strong>
-                    </div>
-                    <div style={{ fontSize: '12px', color: 'var(--text-3)' }}>
-                      Média crianças: <strong style={{ color: 'var(--text-1)' }}>{(cultoChartData.reduce((s, c) => s + c.criancas, 0) / cultoChartData.length).toFixed(1)}</strong>
-                    </div>
-                    <div style={{ fontSize: '12px', color: 'var(--text-3)' }}>
-                      Total no período: <strong style={{ color: 'var(--text-1)' }}>{cultoChartData.reduce((s, c) => s + c.adultos + c.criancas, 0)}</strong>
-                    </div>
+                    <div style={{ fontSize: '12px', color: 'var(--text-3)' }}>Média adultos: <strong style={{ color: 'var(--text-1)' }}>{fmt1(cultoResumo.mediaAdultos)}</strong></div>
+                    <div style={{ fontSize: '12px', color: 'var(--text-3)' }}>Média crianças: <strong style={{ color: 'var(--text-1)' }}>{fmt1(cultoResumo.mediaCriancas)}</strong></div>
+                    <div style={{ fontSize: '12px', color: 'var(--text-3)' }}>Média servindo: <strong style={{ color: 'var(--text-1)' }}>{fmt1(cultoResumo.mediaServindo)}</strong>{cultoResumo.mediaServindo != null && <> ({cultoResumo.cultosComServindo} de {cultoChartData.length} cultos)</>}</div>
+                    <div style={{ fontSize: '12px', color: 'var(--text-3)' }}>Total no período (congregação): <strong style={{ color: 'var(--text-1)' }}>{cultoResumo.totalCongregacao}</strong></div>
+                    <div style={{ fontSize: '12px', color: 'var(--text-3)' }}>Total geral (congregação + servindo): <strong style={{ color: 'var(--text-1)' }}>{cultoResumo.totalGeral ?? '—'}</strong>{cultoResumo.totalGeral != null && <> (só os {cultoResumo.cultosComServindo} cultos com servindo informado)</>}</div>
                   </div>
+                  <div className="ui-hint" style={{ marginTop: '8px' }}>Até 14/12/2026, "Adultos" incluía quem servia; a partir de 15/12/2026 é só a congregação e quem serve é contado em "Servindo". "—" = não informado (diferente de zero).</div>
                 </>
               )}
           </Card>
@@ -1093,7 +1101,7 @@ function EventosReport({ eventTypes, churchName }: { eventTypes: EventType[]; ch
               filename="igreja-eventos"
               getBlocks={() => [
                 { title: 'Eventos por tipo', columns: [{ key: 'name', label: 'Tipo' }, { key: 'value', label: 'Qtde' }], rows: byType },
-                { title: 'Cultos', columns: [{ key: 'name', label: 'Evento' }, { key: 'label', label: 'Data' }, { key: 'adultos', label: 'Adultos' }, { key: 'criancas', label: 'Crianças' }, { key: 'total', label: 'Total' }], rows: cultoChartData.map(c => ({ name: c.name, label: c.label, adultos: c.adultos, criancas: c.criancas, total: c.adultos + c.criancas })), chartElement: cultoChartRef.current },
+                { title: 'Cultos', columns: cultoColumns, rows: cultoChartData, summary: cultoSummary, chartElement: cultoChartRef.current },
                 { title: 'Batismos', columns: [{ key: 'name', label: 'Nome' }], rows: batizadosList.map(b => ({ name: b.name })) },
                 { title: 'Atas de reunião', columns: [{ key: 'name', label: 'Evento' }, { key: 'date', label: 'Data' }, { key: 'text', label: 'Ata' }], rows: atas.map(a => ({ name: a.event.name, date: a.event.event_date ? new Date(a.event.event_date + 'T12:00:00').toLocaleDateString('pt-BR') : '—', text: a.text || '—' })) },
               ]}
