@@ -8,6 +8,7 @@ import PageHeader from '@/components/ui/PageHeader'
 import Button from '@/components/ui/Button'
 import Card from '@/components/ui/Card'
 import Modal from '@/components/ui/Modal'
+import EstoqueParado from '@/components/dashboard/EstoqueParado'
 import Icon from '@/components/ui/Icon'
 import SearchInput from '@/components/ui/SearchInput'
 import StatusBadge from '@/components/ui/StatusBadge'
@@ -190,6 +191,7 @@ export default function EstoquePage() {
           <Button icon="cart" onClick={gerarListaCompras}>Lista de compras</Button>
           {canEdit&&<Button variant="primary" icon="add" onClick={openNew}>Novo produto</Button>}
         </div>} />
+      {profile?.church_id&&<EstoqueParado churchId={profile.church_id}/>}
       <div className='estoque-filters' style={{display:'grid',gridTemplateColumns:'repeat(auto-fit, minmax(160px, 1fr))',gap:'var(--space-2)',marginBottom:'var(--space-4)'}}>
         <SearchInput value={search} onChange={setSearch} placeholder="Buscar..." />
         <select value={filterStatus} onChange={e=>setFilterStatus(e.target.value)}><option value="all">Todos os status</option><option value="ok">OK</option><option value="low">Baixo</option><option value="empty">Zerado</option></select>

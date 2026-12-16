@@ -9,6 +9,7 @@ import dynamic from 'next/dynamic'
 const DashboardLineChart = dynamic(() => import('@/components/charts/DashboardLineChart'), { ssr: false })
 const DashboardPieChart  = dynamic(() => import('@/components/charts/DashboardPieChart'),  { ssr: false })
 import ChurchOverview from '@/components/dashboard/ChurchOverview'
+import EstoqueParado from '@/components/dashboard/EstoqueParado'
 import type { Product } from '@/types'
 
 // ── tipos ───────────────────────────────────────────────────────
@@ -363,6 +364,8 @@ export default function DashboardPage() {
         <PeriodBtn label="30 dias" active={period === '30d'} onClick={() => setPeriod('30d')}/>
         <PeriodBtn label="3 meses" active={period === '90d'} onClick={() => setPeriod('90d')}/>
       </div>
+
+      {profile?.church_id && <EstoqueParado churchId={profile.church_id}/>}
 
       {/* KPIs */}
       <div style={{ ...gridKpis, marginBottom: '14px' }}>
