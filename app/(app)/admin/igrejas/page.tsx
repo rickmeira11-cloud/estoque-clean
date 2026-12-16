@@ -11,6 +11,7 @@ import ViewToggle from '@/components/ui/ViewToggle'
 import StatusBadge, { ActiveBadge } from '@/components/ui/StatusBadge'
 import { useEffect, useState, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import { REGRAS_UPLOAD, mensagemErroUpload } from '@/lib/upload-storage'
 import Image from 'next/image'
 
 const toSlug = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
@@ -33,6 +34,7 @@ export default function IgrejasPage() {
   const [newChurchName,setNewChurchName]= useState('')
   const [viewMode,     setViewMode]     = useState('list')
   const snapshot = useRef('')
+  const logoErro = useRef<string | null>(null)
   const firstRef = useRef(null)
   const fileRef = useRef(null)
 
@@ -69,8 +71,8 @@ export default function IgrejasPage() {
     const file = e.target.files?.[0]
     if (!file) return
     // Validar tipo
-    if (!['image/jpeg','image/png','image/svg+xml','image/webp'].includes(file.type)) {
-      setError('Formato inválido. Use PNG, JPG, SVG ou WebP.'); return
+    if (!['image/jpeg','image/png','image/webp','image/gif'].includes(file.type)) {
+      setError('Formato inválido. Use JPG, PNG, WebP ou GIF.'); return
     }
     // Validar tamanho (max 2MB)
     if (file.size > 2 * 1024 * 1024) {
@@ -90,7 +92,8 @@ export default function IgrejasPage() {
     const sb = createClient()
     const { error: upErr } = await sb.storage.from('church-logos').upload(path, logoFile, { upsert: true })
     setUploadingLogo(false)
-    if (upErr) return null
+    if (upErr) { logoErro.current = mensagemErroUpload(upErr, REGRAS_UPLOAD.logo); return null }
+    logoErro.current = null
     const { data } = sb.storage.from('church-logos').getPublicUrl(path)
     return data.publicUrl
   }
@@ -110,7 +113,8 @@ export default function IgrejasPage() {
       // Upload logo se tiver novo arquivo
       if (logoFile) {
         const logoUrl = await uploadLogo(editId)
-        if (logoUrl) payload.logo_url = logoUrl
+        if (!logoUrl) { setError('O logo não foi enviado: ' + logoErro.current); setSaving(false); return }
+        payload.logo_url = logoUrl
       }
       const { error: err } = await sb.from('churches').update(payload).eq('id', editId)
       if (err) { setError(err.code === '23505' ? 'Slug já em uso.' : err.message); setSaving(false); return }
@@ -124,6 +128,7 @@ export default function IgrejasPage() {
       if (logoFile && newChurch) {
         const logoUrl = await uploadLogo(newChurch.id)
         if (logoUrl) await sb.from('churches').update({ logo_url: logoUrl }).eq('id', newChurch.id)
+        else alert('A igreja foi criada, mas o logo não foi enviado: ' + logoErro.current + ' Edite a igreja para enviar o logo de novo.')
       }
       setShowForm(false)
       setNewChurchId(newChurch.id)

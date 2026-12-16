@@ -11,6 +11,7 @@ import SearchInput from '@/components/ui/SearchInput'
 import ViewToggle from '@/components/ui/ViewToggle'
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import { REGRAS_UPLOAD, contentTypeNfe, mensagemErroUpload } from '@/lib/upload-storage'
 import { useProfile } from '@/hooks/useProfile'
 import { mapRowPlanilha, normalizeMinisterio, resolveMinistryId, parseTaxaDepreciacao } from '@/lib/patrimonio-planilha'
 import { todayInSaoPaulo, formatDate, daysBetween } from '@/lib/datas'
@@ -212,10 +213,13 @@ export default function PatrimonioPage() {
     if (!file) return
     setUploading(true)
     const sb = createClient()
-    const ext = file.name.split('.').pop()
+    const ext = (file.name.split('.').pop() || '').toLowerCase()
+    // tipo definido pela extensao + conteudo, nao pelo navegador
+    const contentType = await contentTypeNfe(file)
+    if (!contentType) { setFormError('Tipo de arquivo não permitido. Use ' + REGRAS_UPLOAD.nfe.tipos + '.'); setUploading(false); e.target.value = ''; return }
     const fileName = profile!.church_id + '/' + Date.now() + '.' + ext
-    const { error } = await sb.storage.from('patrimonio-nfe').upload(fileName, file, { upsert: true })
-    if (error) { setFormError('Erro ao enviar arquivo: ' + error.message); setUploading(false); return }
+    const { error } = await sb.storage.from('patrimonio-nfe').upload(fileName, file, { upsert: true, contentType })
+    if (error) { setFormError(mensagemErroUpload(error, REGRAS_UPLOAD.nfe)); setUploading(false); return }
     const { data } = sb.storage.from('patrimonio-nfe').getPublicUrl(fileName)
     setForm(f => ({ ...f, nfe_file_url: data.publicUrl }))
     setUploading(false)

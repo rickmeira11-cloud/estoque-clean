@@ -9,6 +9,7 @@ import SearchInput from '@/components/ui/SearchInput'
 import StatusBadge, { ActiveBadge } from '@/components/ui/StatusBadge'
 import { useEffect, useState, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import { REGRAS_UPLOAD, mensagemErroUpload } from '@/lib/upload-storage'
 import { useProfile } from '@/hooks/useProfile'
 
 type MemberRole = 'lider' | 'lider_assistente' | 'membro'
@@ -195,7 +196,7 @@ export default function MinisteriosAdminPage() {
       const tempId = editMemId || crypto.randomUUID()
       const path = `${profile!.church_id}/${tempId}.${ext}`
       const { error: upErr } = await sb.storage.from('ministry-photos').upload(path, modalFile, { upsert: true })
-      if (upErr) { setError('Erro no upload: ' + upErr.message); setSaving(false); return }
+      if (upErr) { setError(mensagemErroUpload(upErr, REGRAS_UPLOAD.foto)); setSaving(false); return }
       const { data: urlData } = sb.storage.from('ministry-photos').getPublicUrl(path)
       photo_url = urlData.publicUrl
     }
@@ -235,7 +236,7 @@ export default function MinisteriosAdminPage() {
     const ext = file.name.split('.').pop()
     const path = `${profile!.church_id}/${memberId}.${ext}`
     const { error: upErr } = await sb.storage.from('ministry-photos').upload(path, file, { upsert: true })
-    if (upErr) { setError('Erro no upload: ' + upErr.message); setUploading(false); return }
+    if (upErr) { setError(mensagemErroUpload(upErr, REGRAS_UPLOAD.foto)); setUploading(false); return }
     const { data: urlData } = sb.storage.from('ministry-photos').getPublicUrl(path)
     const saved = await confirmedUpdate('ministry_members', memberId, { photo_url: urlData.publicUrl }, 'Não foi possível gravar a foto')
     if (saved) await load()

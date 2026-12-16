@@ -11,6 +11,7 @@ import SearchInput from '@/components/ui/SearchInput'
 import StatusBadge, { ActiveBadge } from '@/components/ui/StatusBadge'
 import { useEffect, useState, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import { REGRAS_UPLOAD, mensagemErroUpload } from '@/lib/upload-storage'
 import { BUCKET_ANEXOS, abrirAnexo, caminhoAnexo, removerArquivoAnexo, removerArquivosDoEvento } from '@/lib/anexos-evento'
 import { useProfile } from '@/hooks/useProfile'
 
@@ -475,7 +476,7 @@ export default function EventosPage() {
     const sb = createClient()
     const path = caminhoAnexo(profile.church_id, editId, file.name)
     const { error: upErr } = await sb.storage.from(BUCKET_ANEXOS).upload(path, file)
-    if (upErr) { setError('Erro no upload: ' + upErr.message); setUploading(false); return }
+    if (upErr) { setError(mensagemErroUpload(upErr, REGRAS_UPLOAD.anexo)); setUploading(false); return }
     const { data: inserted, error: insErr } = await sb.from('event_attachments').insert({
       event_id: editId,
       file_path: path,
