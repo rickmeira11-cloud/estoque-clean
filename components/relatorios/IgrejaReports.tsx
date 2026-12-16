@@ -881,7 +881,7 @@ function EventosReport({ eventTypes, churchName }: { eventTypes: EventType[]; ch
   }, [cultoType, adultosField, criancasField, servindoField, events, fieldValues])
   const cultoResumo = useMemo(() => resumoCultos(cultoChartData), [cultoChartData])
 
-  const cultoColumns = [{ key: 'name', label: 'Evento' }, { key: 'label', label: 'Data' }, { key: 'adultos', label: 'Adultos' }, { key: 'criancas', label: 'Crianças' }, { key: 'total', label: 'Total (congregação)' }, { key: 'servindo', label: 'Servindo' }]
+  const cultoColumns = [{ key: 'name', label: 'Evento' }, { key: 'label', label: 'Data' }, { key: 'adultos', label: 'Adultos' }, { key: 'criancas', label: 'Crianças' }, { key: 'total', label: 'Total (geral)' }, { key: 'servindo', label: 'Servindo' }]
   const fmt1 = (n: number | null) => n == null ? '—' : n.toFixed(1)
   const cultoSummary = [
     { name: 'Médias', adultos: fmt1(cultoResumo.mediaAdultos), criancas: fmt1(cultoResumo.mediaCriancas), servindo: fmt1(cultoResumo.mediaServindo) },
@@ -1006,11 +1006,11 @@ function EventosReport({ eventTypes, churchName }: { eventTypes: EventType[]; ch
                   <div ref={cultoChartRef} style={{ height: 240, marginBottom: '16px' }}>
                     <IgrejaTrendLineChart
                       data={cultoChartData}
-                      lines={[{ key: 'adultos', label: 'Adultos' }, { key: 'criancas', label: 'Crianças' }, { key: 'total', label: 'Total (congregação)' }, { key: 'servindo', label: 'Servindo', color: '#14b8a6', dashed: true }]}
+                      lines={[{ key: 'adultos', label: 'Adultos' }, { key: 'criancas', label: 'Crianças' }, { key: 'total', label: 'Total (geral)' }, { key: 'servindo', label: 'Servindo', color: '#14b8a6', dashed: true }]}
                     />
                   </div>
                   <table style={miniTable}>
-                    <thead><tr><th style={thStyle}>Evento</th><th style={thStyle}>Data</th><th style={thStyle}>Adultos</th><th style={thStyle}>Crianças</th><th style={thStyle}>Total (congregação)</th><th style={thStyle}>Servindo</th></tr></thead>
+                    <thead><tr><th style={thStyle}>Evento</th><th style={thStyle}>Data</th><th style={thStyle}>Adultos</th><th style={thStyle}>Crianças</th><th style={thStyle}>Total (geral)</th><th style={thStyle}>Servindo</th></tr></thead>
                     <tbody>
                       {cultoChartData.map((c, i) => (
                         <tr key={i}>
