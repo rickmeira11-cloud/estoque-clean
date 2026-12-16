@@ -9,9 +9,10 @@ import Table from '@/components/ui/Table'
 import Icon from '@/components/ui/Icon'
 import SearchInput from '@/components/ui/SearchInput'
 import ViewToggle from '@/components/ui/ViewToggle'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { REGRAS_UPLOAD, contentTypeNfe, mensagemErroUpload } from '@/lib/upload-storage'
+import { BUCKET_NFE, abrirAnexo, removerArquivoAnexo } from '@/lib/anexos-evento'
 import { useProfile } from '@/hooks/useProfile'
 import { mapRowPlanilha, normalizeMinisterio, resolveMinistryId, parseTaxaDepreciacao } from '@/lib/patrimonio-planilha'
 import { todayInSaoPaulo, formatDate, daysBetween } from '@/lib/datas'
@@ -33,7 +34,7 @@ type Patrimonio = {
   ministry_id: string | null
   quantity: number
   nfe_key: string | null
-  nfe_file_url: string | null
+  nfe_file_path: string | null
   status: 'ativo' | 'em_manutencao' | 'emprestado' | 'baixado'
   notes: string | null
   is_active: boolean
@@ -94,7 +95,7 @@ const PATRIMONIO_TIPOS = [
 const blank = {
   name: '', description: '', category: '', serial_number: '', barcode: '',
   acquisition_date: '', acquisition_value: '', useful_life_years: '5', depreciation_rate: '20',
-  location_id: '', physical_location: '', ministry_id: '', notes: '', supplier: '', quantity: '1', nfe_key: '', nfe_file_url: '',
+  location_id: '', physical_location: '', ministry_id: '', notes: '', supplier: '', quantity: '1', nfe_key: '', nfe_file_path: '',
 }
 
 export default function PatrimonioPage() {
@@ -108,6 +109,7 @@ export default function PatrimonioPage() {
   const [form,       setForm]       = useState(blank)
   const [saving,     setSaving]     = useState(false)
   const [uploading,  setUploading]  = useState(false)
+  const nfeParaRemover = useRef<string[]>([]) // caminhos de NF-e a apagar do storage ao salvar
   const [formError,  setFormError]  = useState<string | null>(null)
   const [success,    setSuccess]    = useState('')
   const [search,     setSearch]     = useState('')
@@ -192,10 +194,12 @@ export default function PatrimonioPage() {
   }
 
   function openNew() {
+    nfeParaRemover.current = []
     setEditItem(null); setForm(blank); setFormError(null); setShowModal(true)
   }
 
   function openEdit(p: Patrimonio) {
+    nfeParaRemover.current = []
     setEditItem(p)
     setForm({
       name: p.name, description: p.description || '', category: p.category || '',
@@ -203,7 +207,7 @@ export default function PatrimonioPage() {
       acquisition_date: p.acquisition_date || '', acquisition_value: p.acquisition_value ? String(p.acquisition_value) : '',
       useful_life_years: String(p.useful_life_years), depreciation_rate: String(p.depreciation_rate),
       location_id: p.location_id || '', physical_location: p.physical_location || '',
-      ministry_id: p.ministry_id || '', notes: p.notes || '', supplier: (p as any).supplier || '', quantity: String(p.quantity || 1), nfe_key: (p as any).nfe_key || '', nfe_file_url: (p as any).nfe_file_url || '',
+      ministry_id: p.ministry_id || '', notes: p.notes || '', supplier: (p as any).supplier || '', quantity: String(p.quantity || 1), nfe_key: (p as any).nfe_key || '', nfe_file_path: (p as any).nfe_file_path || '',
     })
     setFormError(null); setShowModal(true)
   }
@@ -220,8 +224,8 @@ export default function PatrimonioPage() {
     const fileName = profile!.church_id + '/' + Date.now() + '.' + ext
     const { error } = await sb.storage.from('patrimonio-nfe').upload(fileName, file, { upsert: true, contentType })
     if (error) { setFormError(mensagemErroUpload(error, REGRAS_UPLOAD.nfe)); setUploading(false); return }
-    const { data } = sb.storage.from('patrimonio-nfe').getPublicUrl(fileName)
-    setForm(f => ({ ...f, nfe_file_url: data.publicUrl }))
+    if (form.nfe_file_path) nfeParaRemover.current.push(form.nfe_file_path) // substituido: o antigo sai do storage ao salvar
+    setForm(f => ({ ...f, nfe_file_path: fileName }))
     setUploading(false)
   }
 
@@ -229,6 +233,12 @@ export default function PatrimonioPage() {
     if (!form.name.trim()) { setFormError('Nome é obrigatório'); return }
     setSaving(true); setFormError(null)
     const sb = createClient()
+    // arquivos de NF-e substituidos/removidos: storage primeiro; se falhar, nada e salvo
+    for (const caminho of [...new Set(nfeParaRemover.current)].filter(c => c !== form.nfe_file_path)) {
+      const del = await removerArquivoAnexo(sb, caminho, BUCKET_NFE)
+      if ('erro' in del) { setFormError('Não foi possível remover o arquivo anterior da nota fiscal: ' + del.erro); setSaving(false); return }
+    }
+    nfeParaRemover.current = []
     const payload = {
       church_id:         profile!.church_id,
       name:              form.name.trim(),
@@ -247,7 +257,7 @@ export default function PatrimonioPage() {
       supplier:          form.supplier || null,
       quantity:          parseInt(form.quantity) || 1,
       nfe_key:           form.nfe_key || null,
-      nfe_file_url:      form.nfe_file_url || null,
+      nfe_file_path:     form.nfe_file_path || null,
     }
 
     if (editItem) {
@@ -886,7 +896,7 @@ export default function PatrimonioPage() {
             </div>
           </div>
           {/* Campos avançados — colapsável */}
-          <details open={!editItem || !!(form.serial_number || form.barcode || form.acquisition_date || form.acquisition_value || form.physical_location || form.supplier || form.nfe_key || form.nfe_file_url || form.notes)}>
+          <details open={!editItem || !!(form.serial_number || form.barcode || form.acquisition_date || form.acquisition_value || form.physical_location || form.supplier || form.nfe_key || form.nfe_file_path || form.notes)}>
             <summary className="ui-btn ui-btn-secondary ui-btn-sm" style={{ listStyle: 'none' }}>
               <span className="ui-chevron" style={{ display: 'inline-flex' }}><Icon name="chevron" size={14} /></span>Mais detalhes
             </summary>
@@ -905,10 +915,10 @@ export default function PatrimonioPage() {
                 <div style={{ display:'flex', gap:'8px', alignItems:'center', flexWrap:'wrap' }}>
                   <input type="file" accept="image/*,.pdf,.xml" onChange={handleUploadNfe} style={{ fontSize:'12px' }}/>
                   {uploading && <span style={{ fontSize:'12px', color:'var(--text-3)' }}>Enviando...</span>}
-                  {form.nfe_file_url && (
+                  {form.nfe_file_path && (
                     <>
-                      <a href={form.nfe_file_url} target="_blank" rel="noopener noreferrer" className="ui-btn ui-btn-secondary ui-btn-sm"><Icon name="file" size={14} />Ver arquivo</a>
-                      <Button size="sm" variant="danger" icon="delete" onClick={() => setForm(f => ({ ...f, nfe_file_url: '' }))}>Remover arquivo</Button>
+                      <a href="#" onClick={e => { e.preventDefault(); abrirAnexo(createClient(), form.nfe_file_path, BUCKET_NFE).then(err => err && setFormError(err)) }} className="ui-btn ui-btn-secondary ui-btn-sm"><Icon name="file" size={14} />Ver arquivo</a>
+                      <Button size="sm" variant="danger" icon="delete" onClick={() => { nfeParaRemover.current.push(form.nfe_file_path); setForm(f => ({ ...f, nfe_file_path: '' })) }}>Remover arquivo</Button>
                     </>
                   )}
                 </div>
@@ -1278,7 +1288,7 @@ function PatrimonioDetalhe({ item, ministries, onBack, onEdit, isAdmin, profile 
       )}
 
       {/* Informações adicionais */}
-      {((item as any).supplier || (item as any).nfe_key || (item as any).nfe_file_url || item.serial_number) && (
+      {((item as any).supplier || (item as any).nfe_key || (item as any).nfe_file_path || item.serial_number) && (
         <Card className="ui-mb">
           <h3 className="ui-sub-title ui-mb">Informações de aquisição</h3>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px', fontSize: '13px' }}>
@@ -1300,10 +1310,10 @@ function PatrimonioDetalhe({ item, ministries, onBack, onEdit, isAdmin, profile 
                 <div style={{ color: 'var(--text-1)', fontFamily: 'var(--font-mono)', fontSize: '11px', wordBreak: 'break-all' }}>{(item as any).nfe_key}</div>
               </div>
             )}
-            {(item as any).nfe_file_url && (
+            {(item as any).nfe_file_path && (
               <div>
                 <div className="ui-stat-label">Nota fiscal</div>
-                <a href={(item as any).nfe_file_url} target="_blank" rel="noopener noreferrer" className="ui-btn ui-btn-secondary ui-btn-sm">
+                <a href="#" onClick={e => { e.preventDefault(); abrirAnexo(createClient(), (item as any).nfe_file_path, BUCKET_NFE).then(err => err && alert(err)) }} className="ui-btn ui-btn-secondary ui-btn-sm">
                   <Icon name="file" size={14} />Ver arquivo da nota
                 </a>
               </div>

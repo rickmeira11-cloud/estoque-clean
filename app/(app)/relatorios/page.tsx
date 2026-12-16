@@ -474,7 +474,7 @@ function RelatoriosPage() {
   })()
   const patrComValor = patrItems.filter((p: any) => p.acquisition_value != null).length
   const patrPendencias = {
-    nf:         patrItems.filter((p: any) => !p.nfe_key && !p.nfe_file_url),
+    nf:         patrItems.filter((p: any) => !p.nfe_key && !p.nfe_file_path),
     ministerio: patrItems.filter((p: any) => !p.ministry_id),
     valor:      patrItems.filter((p: any) => p.acquisition_value == null),
     local:      patrItems.filter((p: any) => !p.physical_location),

@@ -149,7 +149,7 @@ export default function DashboardPage() {
         .select('id,name')
         .eq('church_id', profile!.church_id),
       sb.from('patrimonio')
-        .select('id,acquisition_value,acquisition_date,useful_life_years,quantity,nfe_key,nfe_file_url,physical_location,status')
+        .select('id,acquisition_value,acquisition_date,useful_life_years,quantity,nfe_key,nfe_file_path,physical_location,status')
         .eq('church_id', profile!.church_id)
         .eq('is_active', true),
       sb.from('patrimonio_movimentacoes')
@@ -305,10 +305,10 @@ export default function DashboardPage() {
   }, [manutAvisos])
 
   const pendencias = useMemo(() => {
-    const semNF    = patItems.filter(p => !p.nfe_key && !p.nfe_file_url).length
+    const semNF    = patItems.filter(p => !p.nfe_key && !p.nfe_file_path).length
     const semValor = patItems.filter(p => p.acquisition_value == null).length
     const semLocal = patItems.filter(p => !p.physical_location).length
-    const total    = patItems.filter(p => (!p.nfe_key && !p.nfe_file_url) || p.acquisition_value == null || !p.physical_location).length
+    const total    = patItems.filter(p => (!p.nfe_key && !p.nfe_file_path) || p.acquisition_value == null || !p.physical_location).length
     return { semNF, semValor, semLocal, total }
   }, [patItems])
 
