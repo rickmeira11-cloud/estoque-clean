@@ -10,6 +10,7 @@ const DashboardLineChart = dynamic(() => import('@/components/charts/DashboardLi
 const DashboardPieChart  = dynamic(() => import('@/components/charts/DashboardPieChart'),  { ssr: false })
 import ChurchOverview from '@/components/dashboard/ChurchOverview'
 import EstoqueParado from '@/components/dashboard/EstoqueParado'
+import Integracoes from '@/components/dashboard/Integracoes'
 import { pendenciasPatrimonio } from '@/lib/patrimonio-pendencias'
 import type { Product } from '@/types'
 
@@ -333,7 +334,7 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {profile?.church_id && <ChurchOverview churchId={profile.church_id} isAdmin={isAdmin}/>}
+      {profile?.church_id && <><ChurchOverview churchId={profile.church_id} isAdmin={isAdmin}/>{isAdmin && <Integracoes/>}</>}
 
       {/* ═══════════ SEÇÃO SECUNDÁRIA — ESTOQUE E PATRIMÔNIO ═══════════ */}
       <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', margin: '28px 0 12px' }}>
@@ -343,6 +344,25 @@ export default function DashboardPage() {
           {showStock ? 'Ocultar detalhes ▴' : 'Ver detalhes ▾'}
         </button>
       </div>
+
+      {profile?.church_id && <EstoqueParado churchId={profile.church_id}/>}
+
+      {/* Bens com manutenção ou devolução vencida (só o bem, sem responsável) */}
+      {bensPendentes.length > 0 && (
+        <div style={{ ...panelStyle, marginBottom: '12px' }}>
+          <div style={panelHeader}><span style={panelTitle}>Bens com pendência vencida</span></div>
+          <div style={{ maxHeight: '240px', overflowY: 'auto' }}>
+            {bensPendentes.map((p, i) => (
+              <Link key={i} href="/patrimonio" style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', padding: '8px 0', borderTop: i ? '1px solid var(--border)' : 'none', fontSize: '13px', color: 'var(--text-1)', textDecoration: 'none' }}>
+                <span>{p.bem}</span>
+                <span style={{ color: 'var(--empty)', fontSize: '12px', whiteSpace: 'nowrap' }}>
+                  {p.motivo === 'manutencao' ? 'manutenção vencida' : 'devolução vencida'} há {p.dias} {p.dias === 1 ? 'dia' : 'dias'}
+                </span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
 
       {loading ? <div className="skeleton" style={{ height: '64px', borderRadius: '12px' }}/> : !showStock ? (
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
@@ -367,8 +387,6 @@ export default function DashboardPage() {
         <PeriodBtn label="30 dias" active={period === '30d'} onClick={() => setPeriod('30d')}/>
         <PeriodBtn label="3 meses" active={period === '90d'} onClick={() => setPeriod('90d')}/>
       </div>
-
-      {profile?.church_id && <EstoqueParado churchId={profile.church_id}/>}
 
       {/* KPIs */}
       <div style={{ ...gridKpis, marginBottom: '14px' }}>
@@ -564,22 +582,6 @@ export default function DashboardPage() {
         />
       </div>
 
-      {/* Bens com manutenção ou devolução vencida (só o bem, sem responsável) */}
-      {bensPendentes.length > 0 && (
-        <div style={{ ...panelStyle, marginTop: '8px' }}>
-          <div style={panelHeader}><span style={panelTitle}>Bens com pendência vencida</span></div>
-          <div style={{ maxHeight: '240px', overflowY: 'auto' }}>
-            {bensPendentes.map((p, i) => (
-              <Link key={i} href="/patrimonio" style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', padding: '8px 0', borderTop: i ? '1px solid var(--border)' : 'none', fontSize: '13px', color: 'var(--text-1)', textDecoration: 'none' }}>
-                <span>{p.bem}</span>
-                <span style={{ color: 'var(--empty)', fontSize: '12px', whiteSpace: 'nowrap' }}>
-                  {p.motivo === 'manutencao' ? 'manutenção vencida' : 'devolução vencida'} há {p.dias} {p.dias === 1 ? 'dia' : 'dias'}
-                </span>
-              </Link>
-            ))}
-          </div>
-        </div>
-      )}
       </>
       )}
     </div>
