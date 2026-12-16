@@ -3,6 +3,7 @@
 import { confirmDialog } from '@/components/ConfirmDialog'
 import Button from '@/components/ui/Button'
 import Card from '@/components/ui/Card'
+import Modal from '@/components/ui/Modal'
 import Table from '@/components/ui/Table'
 import Icon from '@/components/ui/Icon'
 import PageHeader from '@/components/ui/PageHeader'
@@ -33,7 +34,7 @@ export default function UsuariosPage() {
   const [approveForm,  setApproveForm]  = useState({ church_id: '', role: 'operator' })
   const [viewMode,     setViewMode]     = useState('list')
   const [search,       setSearch]       = useState('')
-  const formRef  = useRef(null)
+  const snapshot = useRef('')
   const firstRef = useRef(null)
 
   useEffect(() => { if (profile?.church_id) { loadAll(); loadPendentes() } }, [profile?.church_id])
@@ -104,18 +105,20 @@ export default function UsuariosPage() {
   }
 
   async function openNew() {
-    setEditId(null); setForm(blank)
+    setEditId(null); setForm(blank); snapshot.current = JSON.stringify(blank)
     setUserChurches([{ church_id: profile.church_id, role: 'operator', is_active: true, church: churches.find(c => c.id === profile.church_id) }])
     setError(null); setShowForm(true)
-    setTimeout(() => { formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); firstRef.current?.focus() }, 100)
+    setTimeout(() => { firstRef.current?.focus() }, 100)
   }
 
   async function openEdit(u) {
-    setEditId(u.id); setForm({ name: u.name || '', email: u.email || '', role: u.role }); setError(null)
+    const initial = { name: u.name || '', email: u.email || '', role: u.role }
+    snapshot.current = JSON.stringify(initial)
+    setEditId(u.id); setForm(initial); setError(null)
     const uc = await loadUserChurches(u.id)
     setUserChurches(uc.length > 0 ? uc : [{ church_id: profile.church_id, role: u.role, is_active: true, church: churches.find(c => c.id === profile.church_id) }])
     setShowForm(true)
-    setTimeout(() => { formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); firstRef.current?.focus() }, 100)
+    setTimeout(() => { firstRef.current?.focus() }, 100)
   }
 
   async function save() {
@@ -274,8 +277,12 @@ export default function UsuariosPage() {
       )}
 
       {showForm && (
-        <Card ref={formRef} className="ui-form">
-          <h2 className="ui-section-title">{editId ? 'Editar' : 'Novo'} usuário</h2>
+        <Modal title={`${editId ? 'Editar' : 'Novo'} usuário`} busy={saving} dirty={JSON.stringify(form) !== snapshot.current}
+          onClose={() => setShowForm(false)}
+          footer={<>
+            <Button onClick={() => setShowForm(false)} disabled={saving}>Cancelar</Button>
+            <Button variant="primary" onClick={save} disabled={saving}>{saving ? 'Salvando...' : editId ? 'Atualizar' : 'Criar usuário'}</Button>
+          </>}>
           {error && <div className="ui-alert ui-alert-danger" role="alert">{error}</div>}
           <div style={{ display:'flex', flexDirection:'column', gap:'14px' }}>
             <div><label className="ui-label">Nome *</label><input ref={firstRef} value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} placeholder="Nome completo" /></div>
@@ -298,11 +305,7 @@ export default function UsuariosPage() {
             </div>
             {!editId && <div style={{ padding:'10px 12px', borderRadius:'8px', background:'var(--info-dim)', fontSize:'12px', color:'var(--info)', border:'1px solid rgba(99,102,241,0.2)' }}>Uma senha temporaria sera gerada apos a criacao.</div>}
           </div>
-          <div className="ui-actions" style={{ marginTop: 'var(--space-4)' }}>
-            <Button onClick={() => setShowForm(false)}>Cancelar</Button>
-            <Button variant="primary" onClick={save} disabled={saving}>{saving ? 'Salvando...' : editId ? 'Atualizar' : 'Criar usuário'}</Button>
-          </div>
-        </Card>
+        </Modal>
       )}
 
       {!loading && users.length > 0 && (

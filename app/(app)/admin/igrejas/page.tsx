@@ -3,6 +3,7 @@
 import { confirmDialog } from '@/components/ConfirmDialog'
 import Button from '@/components/ui/Button'
 import Card from '@/components/ui/Card'
+import Modal from '@/components/ui/Modal'
 import Table from '@/components/ui/Table'
 import Icon from '@/components/ui/Icon'
 import PageHeader from '@/components/ui/PageHeader'
@@ -31,7 +32,7 @@ export default function IgrejasPage() {
   const [newChurchId,  setNewChurchId]  = useState(null)
   const [newChurchName,setNewChurchName]= useState('')
   const [viewMode,     setViewMode]     = useState('list')
-  const formRef  = useRef(null)
+  const snapshot = useRef('')
   const firstRef = useRef(null)
   const fileRef = useRef(null)
 
@@ -51,15 +52,17 @@ export default function IgrejasPage() {
     setLoading(false)
   }
 
-  function openNew() { setEditId(null); setForm(blank); setLogoFile(null); setLogoPreview(null); setError(null); setShowForm(true) }
+  function openNew() { snapshot.current = JSON.stringify(blank); setEditId(null); setForm(blank); setLogoFile(null); setLogoPreview(null); setError(null); setShowForm(true) }
   function openEdit(c) {
     setEditId(c.id)
-    setForm({ name: c.name, slug: c.slug || '', city: c.city || '', state: c.state || '' })
+    const initial = { name: c.name, slug: c.slug || '', city: c.city || '', state: c.state || '' }
+    snapshot.current = JSON.stringify(initial)
+    setForm(initial)
     setLogoPreview(c.logo_url || null)
     setLogoFile(null)
     setError(null)
     setShowForm(true)
-    setTimeout(() => { formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); firstRef.current?.focus() }, 100)
+    setTimeout(() => { firstRef.current?.focus() }, 100)
   }
 
   function handleLogoChange(e) {
@@ -170,8 +173,12 @@ export default function IgrejasPage() {
 
       {/* Formulário */}
       {showForm && (
-        <Card ref={formRef} className="ui-form fade-up">
-          <h2 className="ui-section-title">{editId ? 'Editar' : 'Nova'} igreja</h2>
+        <Modal title={`${editId ? 'Editar' : 'Nova'} igreja`} busy={saving || uploadingLogo} dirty={JSON.stringify(form) !== snapshot.current || !!logoFile}
+          onClose={() => { setShowForm(false); setEditId(null) }}
+          footer={<>
+            <Button onClick={() => { setShowForm(false); setEditId(null) }} disabled={saving || uploadingLogo}>Cancelar</Button>
+            <Button variant="primary" onClick={save} disabled={saving || uploadingLogo}>{uploadingLogo ? 'Enviando logo...' : saving ? 'Salvando...' : editId ? 'Atualizar' : 'Criar igreja'}</Button>
+          </>}>
           {error && <div className="ui-alert ui-alert-danger" role="alert">{error}</div>}
 
           {/* Upload de logo */}
@@ -206,11 +213,7 @@ export default function IgrejasPage() {
             </div>
           </div>
 
-          <div className="ui-actions" style={{ marginTop: 'var(--space-4)' }}>
-            <Button onClick={() => { setShowForm(false); setEditId(null) }}>Cancelar</Button>
-            <Button variant="primary" onClick={save} disabled={saving || uploadingLogo}>{uploadingLogo ? 'Enviando logo...' : saving ? 'Salvando...' : editId ? 'Atualizar' : 'Criar igreja'}</Button>
-          </div>
-        </Card>
+        </Modal>
       )}
 
       {/* Lista */}
