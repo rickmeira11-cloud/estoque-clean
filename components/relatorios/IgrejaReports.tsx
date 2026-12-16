@@ -12,6 +12,7 @@ const RelatoriosBarChart = dynamic(() => import('@/components/charts/RelatoriosB
 const IgrejaTrendLineChart = dynamic(() => import('@/components/charts/IgrejaTrendLineChart'), { ssr: false })
 import { estimateChildrenCount } from '@/lib/criancas'
 import { buildCultoRows, resumoCultos } from '@/lib/cultos-relatorio'
+import { abrirAnexo } from '@/lib/anexos-evento'
 
 type Tab = 'membros' | 'ministerios' | 'grupos' | 'eventos'
 const TABS: { id: Tab; label: string; icon: IconName }[] = [
@@ -33,7 +34,7 @@ type GroupMember = { small_group_id: string; member_id: string; role: string }
 type EventType = { id: string; name: string }
 type EventTypeField = { id: string; event_type_id: string; field_key: string; label: string; field_type: string }
 type EventRow = { id: string; name: string; event_date: string | null; event_time: string | null; event_type_id: string | null }
-type Attachment = { id: string; event_id: string; file_url: string; file_name: string }
+type Attachment = { id: string; event_id: string; file_path: string; file_name: string }
 
 const MONTHS = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro']
 
@@ -836,7 +837,7 @@ function EventosReport({ eventTypes, churchName }: { eventTypes: EventType[]; ch
       const [{ data: vals }, { data: mems }, { data: atts }] = await Promise.all([
         sb.from('event_field_values').select('*').in('event_id', eventIds),
         sb.from('event_field_members').select('*').in('event_id', eventIds),
-        sb.from('event_attachments').select('id, event_id, file_url, file_name').in('event_id', eventIds),
+        sb.from('event_attachments').select('id, event_id, file_path, file_name').in('event_id', eventIds),
       ])
       setFieldValues(vals || [])
       setFieldMembers(mems || [])
@@ -1084,7 +1085,7 @@ function EventosReport({ eventTypes, churchName }: { eventTypes: EventType[]; ch
                       {a.text && <div style={{ fontSize: '12px', color: 'var(--text-2)', marginTop: '4px', whiteSpace: 'pre-wrap' }}>{a.text}</div>}
                       {a.attachments.length > 0 && (
                         <div style={{ display: 'flex', gap: '8px', marginTop: '8px', flexWrap: 'wrap' }}>
-                          {a.attachments.map(att => <a key={att.id} href={att.file_url} target="_blank" rel="noreferrer" style={{ fontSize: '11px', color: 'var(--brand-light)', textDecoration: 'none' }}>📎 {att.file_name}</a>)}
+                          {a.attachments.map(att => <a key={att.id} href="#" onClick={e => { e.preventDefault(); abrirAnexo(createClient(), att.file_path).then(err => err && alert(err)) }} style={{ fontSize: '11px', color: 'var(--brand-light)', textDecoration: 'none' }}>📎 {att.file_name}</a>)}
                         </div>
                       )}
                     </div>

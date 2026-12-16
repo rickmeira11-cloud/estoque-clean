@@ -11,6 +11,7 @@ import SearchInput from '@/components/ui/SearchInput'
 import StatusBadge, { ActiveBadge } from '@/components/ui/StatusBadge'
 import { useEffect, useState, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import { BUCKET_ANEXOS, abrirAnexo, caminhoAnexo, removerArquivoAnexo } from '@/lib/anexos-evento'
 import { useProfile } from '@/hooks/useProfile'
 
 type FieldType = 'number' | 'text' | 'textarea' | 'boolean' | 'date' | 'member_relation'
@@ -22,7 +23,7 @@ type TypeField = { id: string; event_type_id: string; field_key: string; label: 
 type EventType = { id: string; name: string }
 type Event = { id: string; name: string; event_date: string | null; event_time: string | null; description: string | null; is_active: boolean; event_type_id: string | null; event_type?: EventType | null }
 type RegisteredMember = { id: string; full_name: string }
-type Attachment = { id: string; file_url: string; file_name: string; file_size: number | null; created_at: string }
+type Attachment = { id: string; file_path: string; file_name: string; file_size: number | null; created_at: string }
 
 const blankForm = { name: '', date: '', time: '', event_type_id: '', desc: '' }
 
@@ -464,18 +465,20 @@ export default function EventosPage() {
     if (!editId || !profile) return
     setUploading(true)
     const sb = createClient()
-    const path = `${profile.church_id}/${editId}/${Date.now()}_${file.name}`
-    const { error: upErr } = await sb.storage.from('event-attachments').upload(path, file)
+    const path = caminhoAnexo(profile.church_id, editId, file.name)
+    const { error: upErr } = await sb.storage.from(BUCKET_ANEXOS).upload(path, file)
     if (upErr) { setError('Erro no upload: ' + upErr.message); setUploading(false); return }
-    const { data: urlData } = sb.storage.from('event-attachments').getPublicUrl(path)
     const { data: inserted, error: insErr } = await sb.from('event_attachments').insert({
       event_id: editId,
-      file_url: urlData.publicUrl,
+      file_path: path,
       file_name: file.name,
       file_size: file.size,
       uploaded_by: profile.id,
     }).select('*').single()
-    if (insErr) { setError(insErr.message); setUploading(false); return }
+    if (insErr) {
+      await removerArquivoAnexo(sb, path) // nao deixa arquivo orfao se o registro falhou
+      setError(insErr.message); setUploading(false); return
+    }
     setAttachments(a => [inserted as Attachment, ...a])
     setUploading(false)
     if (fileInputRef.current) fileInputRef.current.value = ''
@@ -484,7 +487,11 @@ export default function EventosPage() {
   async function removeAttachment(att: Attachment) {
     if (!(await confirmDialog({ title: 'Remover anexo', message: `Remover anexo "${att.file_name}"?`, confirmLabel: 'Remover' }))) return
     setError(null)
-    const res = await createClient().from('event_attachments').delete().eq('id', att.id).select('id')
+    const sb = createClient()
+    // 1o o arquivo no storage; se falhar, a linha fica e o erro aparece
+    const del = await removerArquivoAnexo(sb, att.file_path)
+    if ('erro' in del) { setError('Não foi possível remover o anexo: ' + del.erro); return }
+    const res = await sb.from('event_attachments').delete().eq('id', att.id).select('id')
     if (!confirmed(res, 'Não foi possível remover o anexo')) return
     setAttachments(a => a.filter(x => x.id !== att.id))
   }
@@ -620,7 +627,7 @@ export default function EventosPage() {
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                   {attachments.map(att => (
                     <div key={att.id} className="ui-file-row">
-                      <a href={att.file_url} target="_blank" rel="noreferrer"><Icon name="file" size={14} />{att.file_name}</a>
+                      <a href="#" onClick={e => { e.preventDefault(); abrirAnexo(createClient(), att.file_path).then(err => err && setError(err)) }}><Icon name="file" size={14} />{att.file_name}</a>
                       <Button size="sm" variant="danger" icon="delete" onClick={() => removeAttachment(att)}>Remover</Button>
                     </div>
                   ))}
