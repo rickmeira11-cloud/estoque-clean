@@ -29,6 +29,7 @@ begin
   begin perform public.get_my_profile(); ruim := ruim || ' fn:get_my_profile'; exception when insufficient_privilege then null; end;
   begin perform public.is_admin(); ruim := ruim || ' fn:is_admin'; exception when insufficient_privilege then null; end;
   begin perform public.is_church_member(gen_random_uuid()); ruim := ruim || ' fn:is_church_member'; exception when insufficient_privilege then null; end;
+  begin perform public.is_church_operator(gen_random_uuid()); ruim := ruim || ' fn:is_church_operator'; exception when insufficient_privilege then null; end;
   begin perform public.increment_stock(gen_random_uuid(), 1); ruim := ruim || ' fn:increment_stock'; exception when insufficient_privilege then null; end;
   reset role;
   out := out || ' anon_permitido=[' || ruim || ' ]';
