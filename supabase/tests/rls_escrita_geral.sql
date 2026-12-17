@@ -4,15 +4,17 @@
 --   'bloq' = sem privilegio). Personas: ANON, VIEWER, OPERATOR, ADMIN_BNU, OUTRA_IGREJA (admin so da TBO), VINCULO_DESATIVADO, PERFIL_DESATIVADO.
 -- Leitura esperada: so ADMIN_BNU/VIEWER/OPERATOR veem (>0). Escrita esperada por grupo:
 --   admin: locations, events, product_categories, recurring_events   operador (admin/operator): product_locations, ministry_schedule_members
+--   Migration C: leitura = qualquer vinculo ativo (viewer/operator/admin); escrita admin: churches(update; insert so super), ministries, event_types/_fields/attachments/field_members/field_values,
+--   small_groups(+members), products delete; operator (admin/operator): products insert/update, stock_movements insert, ministry_schedules insert/update, physical_inventories(+items) insert/update.
 --   audit_log insert: qualquer vinculo ativo (viewer e operator tambem)   Store (store_sale_items, commission_tiers, commissions, sales_goals, product_variants): ninguem de sessao escreve.
 -- 'ok(dup)' = a RLS deixou passar e a unicidade barrou (conta como permitido). Qualquer 'ERRO' e falha do teste. Sem e-mails reais: o repositorio e publico.
 do $t$
 declare bnu uuid := '8db14705-9da8-4844-8b01-a73845297831'; tbo uuid;
   adm uuid; vw uuid; op uuid; outra uuid; vd uuid; pd uuid;
-  v_prod uuid; v_loc uuid; v_sched uuid; v_mm uuid; v_min uuid; sid uuid; k int; i int; n int;
+  v_prod uuid; v_loc uuid; v_et uuid; v_etf uuid; v_evt uuid; v_sg uuid; v_inv uuid; v_mem uuid; v_sched uuid; v_mm uuid; v_min uuid; sid uuid; k int; i int; n int;
   nomes text[] := array['ANON','VIEWER','OPERATOR','ADMIN_BNU','OUTRA_IGREJA','VINCULO_DESATIVADO','PERFIL_DESATIVADO'];
   uids uuid[]; out text := ''; sel text; ins text; upd text; del text; tab text;
-  tabs text[] := array['locations','ministry_schedule_members','events','product_categories','recurring_events','product_locations','audit_log','store_sale_items','store_commission_tiers','store_commissions','store_sales_goals','store_product_variants'];
+  tabs text[] := array['locations','ministry_schedule_members','events','product_categories','recurring_events','product_locations','audit_log','store_sale_items','store_commission_tiers','store_commissions','store_sales_goals','store_product_variants','churches','products','stock_movements','ministry_schedules','ministries','physical_inventories','physical_inventory_items','event_types','event_type_fields','event_attachments','event_field_members','event_field_values','small_groups','small_group_members'];
   seeds text[]; inss text[]; upds text[]; sels text[]; sids uuid[] := array[]::uuid[];
 begin
   select id into tbo from churches where name='POIEMA TBO';
@@ -34,6 +36,13 @@ begin
   select id into v_mm from ministry_members where church_id=bnu limit 1;
   insert into locations(church_id,name) values (bnu,'TESTE seed loc') returning id into v_loc;
   insert into ministry_schedules(ministry_id,church_id,title,scheduled_date) values (v_min,bnu,'TESTE seed',current_date) returning id into v_sched;
+  -- pais das tabelas da Migration C (criados como superusuario; tudo desfeito no fim)
+  select id into v_mem from members where church_id=bnu limit 1;
+  insert into event_types(church_id,name) values (bnu,'TESTE seed') returning id into v_et;
+  insert into event_type_fields(event_type_id,field_key,label,field_type) values (v_et,'teste_seed','TESTE seed','text') returning id into v_etf;
+  insert into events(church_id,name) values (bnu,'TESTE seed pai') returning id into v_evt;
+  insert into small_groups(church_id,name,weekday,time) values (bnu,'TESTE seed pai','quarta','19:00') returning id into v_sg;
+  insert into physical_inventories(church_id,name) values (bnu,'TESTE seed pai') returning id into v_inv;
 
   -- sementes (linhas existentes que cada persona tenta ler/alterar/apagar)
   seeds := array[
@@ -44,7 +53,21 @@ begin
     format($f$insert into recurring_events(church_id,name,weekday) values (%L,'TESTE seed',1) returning id$f$, bnu),
     format($f$insert into product_locations(church_id,product_id,location_id) values (%L,%L,%L) returning id$f$, bnu, v_prod, v_loc),
     format($f$insert into audit_log(church_id,user_id) values (%L,null) returning id$f$, bnu),
-    null,null,null,null,null];
+    null,null,null,null,null,
+    null,
+    format($f$insert into products(church_id,name) values (%L,'TESTE seed') returning id$f$, bnu),
+    format($f$insert into stock_movements(church_id,product_id,quantity,type) values (%L,%L,1,'in') returning id$f$, bnu, v_prod),
+    format($f$insert into ministry_schedules(ministry_id,church_id,title,scheduled_date) values (%L,%L,'TESTE seed 2',current_date) returning id$f$, v_min, bnu),
+    format($f$insert into ministries(church_id,name) values (%L,'TESTE seed') returning id$f$, bnu),
+    format($f$insert into physical_inventories(church_id,name) values (%L,'TESTE seed') returning id$f$, bnu),
+    format($f$insert into physical_inventory_items(inventory_id,product_id,location_id) values (%L,%L,%L) returning id$f$, v_inv, v_prod, v_loc),
+    format($f$insert into event_types(church_id,name) values (%L,'TESTE seed 2') returning id$f$, bnu),
+    format($f$insert into event_type_fields(event_type_id,field_key,label,field_type) values (%L,'teste_seed2','TESTE seed 2','text') returning id$f$, v_et),
+    format($f$insert into event_attachments(event_id,file_path,file_name) values (%L,'teste/seed','seed') returning id$f$, v_evt),
+    format($f$insert into event_field_members(event_id,field_id,member_id) values (%L,%L,%L) returning id$f$, v_evt, v_etf, v_mem),
+    format($f$insert into event_field_values(event_id,field_id) values (%L,%L) returning id$f$, v_evt, v_etf),
+    format($f$insert into small_groups(church_id,name,weekday,time) values (%L,'TESTE seed 2','quarta','19:00') returning id$f$, bnu),
+    format($f$insert into small_group_members(small_group_id,member_id) values (%L,%L) returning id$f$, v_sg, v_mem)];
   inss := array[
     format($f$insert into locations(church_id,name) values (%L,'TESTE ins')$f$, bnu),
     format($f$insert into ministry_schedule_members(schedule_id,member_id) values (%L,%L)$f$, v_sched, v_mm),
@@ -57,7 +80,21 @@ begin
     format($f$insert into store_commission_tiers(church_id,person_id,min_amount,commission_pct) values (%L,gen_random_uuid(),1,1)$f$, bnu),
     format($f$insert into store_commissions(church_id,sale_id,person_id,sale_total,commission_pct,commission_amount) values (%L,gen_random_uuid(),gen_random_uuid(),1,1,1)$f$, bnu),
     format($f$insert into store_sales_goals(church_id,name,target_amount,start_date,end_date) values (%L,'TESTE',1,current_date,current_date)$f$, bnu),
-    format($f$insert into store_product_variants(product_id,church_id) values (gen_random_uuid(),%L)$f$, bnu)];
+    format($f$insert into store_product_variants(product_id,church_id) values (gen_random_uuid(),%L)$f$, bnu),
+    $f$insert into churches(name) values ('TESTE ins')$f$,
+    format($f$insert into products(church_id,name) values (%L,'TESTE ins')$f$, bnu),
+    format($f$insert into stock_movements(church_id,product_id,quantity,type) values (%L,%L,1,'in')$f$, bnu, v_prod),
+    format($f$insert into ministry_schedules(ministry_id,church_id,title,scheduled_date) values (%L,%L,'TESTE ins',current_date)$f$, v_min, bnu),
+    format($f$insert into ministries(church_id,name) values (%L,'TESTE ins')$f$, bnu),
+    format($f$insert into physical_inventories(church_id,name) values (%L,'TESTE ins')$f$, bnu),
+    format($f$insert into physical_inventory_items(inventory_id,product_id,location_id) values (%L,%L,%L)$f$, v_inv, v_prod, v_loc),
+    format($f$insert into event_types(church_id,name) values (%L,'TESTE ins')$f$, bnu),
+    format($f$insert into event_type_fields(event_type_id,field_key,label,field_type) values (%L,'teste_ins','TESTE ins','text')$f$, v_et),
+    format($f$insert into event_attachments(event_id,file_path,file_name) values (%L,'teste/ins','ins')$f$, v_evt),
+    format($f$insert into event_field_members(event_id,field_id,member_id) values (%L,%L,%L)$f$, v_evt, v_etf, v_mem),
+    format($f$insert into event_field_values(event_id,field_id) values (%L,%L)$f$, v_evt, v_etf),
+    format($f$insert into small_groups(church_id,name,weekday,time) values (%L,'TESTE ins','quarta','19:00')$f$, bnu),
+    format($f$insert into small_group_members(small_group_id,member_id) values (%L,%L)$f$, v_sg, v_mem)];
   -- linhas da BNU visiveis / alteraveis (as tabelas sem church_id passam pelo pai)
   sels := array[
     format('select count(*) from public.locations where church_id=%L', bnu),
@@ -71,7 +108,21 @@ begin
     format('select count(*) from public.store_commission_tiers where church_id=%L', bnu),
     format('select count(*) from public.store_commissions where church_id=%L', bnu),
     format('select count(*) from public.store_sales_goals where church_id=%L', bnu),
-    format('select count(*) from public.store_product_variants where church_id=%L', bnu)];
+    format('select count(*) from public.store_product_variants where church_id=%L', bnu),
+    format('select count(*) from public.churches where id=%L', bnu),
+    format('select count(*) from public.products where church_id=%L', bnu),
+    format('select count(*) from public.stock_movements where church_id=%L', bnu),
+    format('select count(*) from public.ministry_schedules where church_id=%L', bnu),
+    format('select count(*) from public.ministries where church_id=%L', bnu),
+    format('select count(*) from public.physical_inventories where church_id=%L', bnu),
+    format('select count(*) from public.physical_inventory_items where inventory_id=%L', v_inv),
+    format('select count(*) from public.event_types where church_id=%L', bnu),
+    format('select count(*) from public.event_type_fields where event_type_id=%L', v_et),
+    format('select count(*) from public.event_attachments where event_id=%L', v_evt),
+    format('select count(*) from public.event_field_members where event_id=%L', v_evt),
+    format('select count(*) from public.event_field_values where event_id=%L', v_evt),
+    format('select count(*) from public.small_groups where church_id=%L', bnu),
+    format('select count(*) from public.small_group_members where small_group_id=%L', v_sg)];
   upds := array[
     format('update public.locations set church_id=church_id where church_id=%L', bnu),
     format('update public.ministry_schedule_members set schedule_id=schedule_id where schedule_id=%L', v_sched),
@@ -84,7 +135,21 @@ begin
     format('update public.store_commission_tiers set church_id=church_id where church_id=%L', bnu),
     format('update public.store_commissions set church_id=church_id where church_id=%L', bnu),
     format('update public.store_sales_goals set church_id=church_id where church_id=%L', bnu),
-    format('update public.store_product_variants set church_id=church_id where church_id=%L', bnu)];
+    format('update public.store_product_variants set church_id=church_id where church_id=%L', bnu),
+    format('update public.churches set name=name where id=%L', bnu),
+    format('update public.products set church_id=church_id where church_id=%L', bnu),
+    format('update public.stock_movements set church_id=church_id where church_id=%L', bnu),
+    format('update public.ministry_schedules set church_id=church_id where church_id=%L', bnu),
+    format('update public.ministries set church_id=church_id where church_id=%L', bnu),
+    format('update public.physical_inventories set church_id=church_id where church_id=%L', bnu),
+    format('update public.physical_inventory_items set inventory_id=inventory_id where inventory_id=%L', v_inv),
+    format('update public.event_types set church_id=church_id where church_id=%L', bnu),
+    format('update public.event_type_fields set label=label where event_type_id=%L', v_et),
+    format('update public.event_attachments set file_name=file_name where event_id=%L', v_evt),
+    format('update public.event_field_members set event_id=event_id where event_id=%L', v_evt),
+    format('update public.event_field_values set event_id=event_id where event_id=%L', v_evt),
+    format('update public.small_groups set church_id=church_id where church_id=%L', bnu),
+    format('update public.small_group_members set small_group_id=small_group_id where small_group_id=%L', v_sg)];
 
   for k in 1..array_length(tabs,1) loop
     if seeds[k] is not null then execute seeds[k] into sid; sids := sids || sid; else sids := sids || gen_random_uuid(); end if;
