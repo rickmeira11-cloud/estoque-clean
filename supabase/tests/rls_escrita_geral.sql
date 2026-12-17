@@ -170,5 +170,8 @@ begin
       if del = '1' and seeds[k] is not null then execute seeds[k] into sid; sids[k] := sid; end if;
     end loop;
   end loop;
+  -- Migration D: nenhuma politica pode ficar TO public (esperado 0); e anon sem privilegio em nenhuma tabela
+  select count(*) into n from pg_policies where schemaname='public' and 'public' = any(roles);
+  out := out || E'\npoliticas_public=' || n;
   raise exception E'RESULTADO %', out;
 end $t$;
