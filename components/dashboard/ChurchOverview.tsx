@@ -77,16 +77,23 @@ async function loadChurch(churchId: string): Promise<ChurchData> {
   const results = await Promise.all([
     sb.from('members').select('id, full_name, birth_date, submitted_at, wants_to_host_group').eq('church_id', churchId).eq('is_active', true),
     sb.from('ministries').select('id, name').eq('church_id', churchId).eq('is_active', true),
-    sb.from('ministry_members').select('ministry_id, member_id, role').eq('is_active', true),
     sb.from('small_groups').select('id, name').eq('church_id', churchId).eq('is_active', true),
-    sb.from('small_group_members').select('small_group_id, member_id, role'),
     sb.from('event_types').select('id, name').eq('church_id', churchId),
     sb.from('events').select('id, name, event_date, event_type_id').eq('church_id', churchId).eq('is_active', true)
       .gte('event_date', isoDay(addDays(hoje, -PRESENCA_DIAS))).lte('event_date', isoDay(hoje)).order('event_date', { ascending: false }),
   ])
   const failed = results.find(r => r.error)
   if (failed?.error) throw failed.error
-  const [members, ministries, minMembers, groups, grpMembers, types, past] = results.map(r => (r.data || []) as any[])
+  const [members, ministries, groups, types, past] = results.map(r => (r.data || []) as any[])
+  // Vínculos só dos ministérios e grupos desta igreja (a RLS devolve as duas igrejas a quem tem dois vínculos)
+  const [mmRes, gmRes] = await Promise.all([
+    ministries.length ? sb.from('ministry_members').select('ministry_id, member_id, role').eq('is_active', true).in('ministry_id', ministries.map(m => m.id)) : Promise.resolve({ data: [], error: null }),
+    groups.length ? sb.from('small_group_members').select('small_group_id, member_id, role').in('small_group_id', groups.map(g => g.id)) : Promise.resolve({ data: [], error: null }),
+  ])
+  if (mmRes.error) throw mmRes.error
+  if (gmRes.error) throw gmRes.error
+  const minMembers = (mmRes.data || []) as any[]
+  const grpMembers = (gmRes.data || []) as any[]
 
   // Cultos sem presença: faltando qualquer campo numérico do tipo "culto"
   const cultoType = types.find(t => t.name.toLowerCase().includes('culto'))
