@@ -4,6 +4,7 @@ import { usePathname, useSearchParams } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { useProfile } from '@/hooks/useProfile'
 import { CONFIG } from '@/lib/config'
+import { papelVePendencias } from '@/lib/pendencias'
 import { NAV_EXTRA, NAV_GROUPS, NAV_HOME, type NavItem } from '@/lib/nav'
 
 const OPEN_KEY = 'gestao_nav_open'
@@ -17,7 +18,7 @@ function Icon({ d }: { d: string }) {
 }
 
 const rowStyle = (active: boolean, indent = false): React.CSSProperties => ({
-  display: 'flex', alignItems: 'center', gap: '12px', width: '100%',
+  display: 'flex', alignItems: 'center', gap: '12px', width: '100%', position: 'relative',
   padding: indent ? '9px 16px 9px 28px' : '10px 16px',
   textDecoration: 'none', cursor: 'pointer', textAlign: 'left',
   fontSize: '13px', fontWeight: active ? 600 : 400, whiteSpace: 'nowrap',
@@ -30,9 +31,10 @@ type Props = {
   onNavigate?: () => void
   collapsed?: boolean
   onExpand?: () => void
+  pendenciasCount?: number
 }
 
-export function NavMenu({ onNavigate, collapsed = false, onExpand }: Props) {
+export function NavMenu({ onNavigate, collapsed = false, onExpand, pendenciasCount = 0 }: Props) {
   const pathname = usePathname()
   const area = useSearchParams().get('area') || 'estoque'
   const { profile, isAdmin } = useProfile()
@@ -46,7 +48,7 @@ export function NavMenu({ onNavigate, collapsed = false, onExpand }: Props) {
   const isMainChurch = profile?.church_id === CONFIG.POIEMA_BNU_ID
 
   const visible = (item: NavItem) =>
-    (!item.access || (item.access === 'admin' ? isAdmin : isSuperAdmin)) &&
+    (!item.access || (item.access === 'admin' ? isAdmin : item.access === 'operator' ? papelVePendencias(profile?.role) : isSuperAdmin)) &&
     (!item.mainChurchOnly || isMainChurch)
 
   function isActive(item: NavItem) {
@@ -64,7 +66,9 @@ export function NavMenu({ onNavigate, collapsed = false, onExpand }: Props) {
 
   function renderItem(item: NavItem, indent: boolean) {
     const active = isActive(item)
-    const inner = <><span style={{ display: 'flex', color: active ? 'var(--brand-light)' : 'var(--text-3)' }}><Icon d={item.icon} /></span>{!collapsed && item.label}</>
+    const inner = <><span style={{ display: 'flex', color: active ? 'var(--brand-light)' : 'var(--text-3)' }}><Icon d={item.icon} /></span>{!collapsed && item.label}{item.href === '/pendencias' && pendenciasCount > 0 && (
+      <span aria-label={`${pendenciasCount} pendências vencidas ou de hoje`} style={collapsed ? { position: 'absolute', top: 6, right: 10, width: 8, height: 8, borderRadius: '50%', background: 'var(--empty)' } : { marginLeft: 'auto', minWidth: 18, height: 18, padding: '0 5px', borderRadius: 99, background: 'var(--empty)', color: '#fff', fontSize: 10, fontWeight: 700, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>{collapsed ? null : (pendenciasCount > 99 ? '99+' : pendenciasCount)}</span>
+    )}</>
     if (item.external) {
       return <a key={item.href} href={item.href} target="_blank" rel="noopener noreferrer" onClick={onNavigate} style={rowStyle(false, indent)}>{inner}</a>
     }

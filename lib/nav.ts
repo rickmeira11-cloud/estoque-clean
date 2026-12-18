@@ -4,7 +4,7 @@ export type NavItem = {
   href: string
   label: string
   icon: string
-  access?: 'admin' | 'super_admin'
+  access?: 'admin' | 'operator' | 'super_admin'
   external?: boolean
   mainChurchOnly?: boolean
 }
@@ -26,6 +26,7 @@ const ICON = {
   repeat:    'M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15',
   users:     'M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z',
   list:      'M4 6h16M4 12h16M4 18h7',
+  alert:     'M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z',
   chart:     'M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z',
 }
 
@@ -36,6 +37,7 @@ export const NAV_HOME: NavItem = {
 
 // Itens de primeiro nível ao lado do Dashboard, fora dos grupos
 export const NAV_EXTRA: NavItem[] = [
+  { href: '/pendencias', label: 'Pendências', icon: ICON.alert, access: 'operator' },
   { href: 'https://calendariopoiema.vercel.app/', label: 'Calendário', icon: ICON.calendar, external: true, mainChurchOnly: true },
 ]
 

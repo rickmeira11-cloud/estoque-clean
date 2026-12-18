@@ -15,3 +15,21 @@ describe('exigeAdmin', () => {
     expect(exigeAdmin('/membros-x', null)).toBe(false)
   })
 })
+
+import { exigeOperador, papelOpera } from '@/lib/rotas-admin'
+
+describe('exigeOperador / papelOpera (central de pendências)', () => {
+  it('só /pendencias exige operador', () => {
+    expect(exigeOperador('/pendencias')).toBe(true)
+    expect(exigeOperador('/pendencias/x')).toBe(true)
+    expect(exigeOperador('/pendencias-x')).toBe(false)
+    expect(exigeOperador('/dashboard')).toBe(false)
+  })
+  it('admin, super_admin e operator operam; viewer e desconhecido não', () => {
+    expect(papelOpera('admin')).toBe(true)
+    expect(papelOpera('super_admin')).toBe(true)
+    expect(papelOpera('operator')).toBe(true)
+    expect(papelOpera('viewer')).toBe(false)
+    expect(papelOpera('')).toBe(false)
+  })
+})

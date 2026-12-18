@@ -1,6 +1,6 @@
 import { createServerClient } from '@supabase/ssr'
 import { type NextRequest, NextResponse } from 'next/server'
-import { exigeAdmin } from '@/lib/rotas-admin'
+import { exigeAdmin, exigeOperador, papelOpera } from '@/lib/rotas-admin'
 
 export async function middleware(request: NextRequest) {
   const response = NextResponse.next({ request })
@@ -72,12 +72,21 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(url)
   }
 
+  // Central de pendências: admin e operator; viewer vai para sem-permissão
+  if (exigeOperador(pathname) && !papelOpera(userRole)) {
+    const url = request.nextUrl.clone()
+    url.pathname = '/sem-permissao'
+    url.search = ''
+    return NextResponse.redirect(url)
+  }
+
   return response
 }
 
 export const config = {
   matcher: [
     '/dashboard',
+    '/pendencias',
     '/estoque',
     '/patrimonio',
     '/relatorios',

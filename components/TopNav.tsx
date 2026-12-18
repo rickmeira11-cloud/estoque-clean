@@ -8,6 +8,7 @@ import { createClient } from '@/lib/supabase/client'
 import { useProfile } from '@/hooks/useProfile'
 import { useStockAlerts } from '@/hooks/useStockAlerts'
 import { usePushNotifications } from '@/hooks/usePushNotifications'
+import { usePendenciasCount } from '@/hooks/usePendenciasCount'
 
 const COLLAPSED_KEY = 'gestao_nav_collapsed'
 
@@ -16,6 +17,7 @@ export function TopNav() {
   const { profile, theme, setTheme } = useProfile()
   const { alerts, expiryAlerts, count, hasAlerts } = useStockAlerts()
   const { subscribed, requestPermission } = usePushNotifications()
+  const pendenciasCount = usePendenciasCount(profile)
   const [menuOpen,     setMenuOpen]     = useState(false)
   const [userOpen,     setUserOpen]     = useState(false)
   const [alertOpen,    setAlertOpen]    = useState(false)
@@ -222,7 +224,7 @@ export function TopNav() {
     <aside className="side-nav">
       <div style={{flex:1,overflowY:'auto',overflowX:'hidden'}}>
         <Suspense fallback={null}>
-          <NavMenu collapsed={collapsed} onExpand={() => changeCollapsed(false)}/>
+          <NavMenu collapsed={collapsed} onExpand={() => changeCollapsed(false)} pendenciasCount={pendenciasCount}/>
         </Suspense>
       </div>
       <button type="button" onClick={() => changeCollapsed(!collapsed)} aria-label={collapsed ? 'Expandir menu' : 'Recolher menu'} title={collapsed ? 'Expandir menu' : 'Recolher menu'} style={{display:'flex',alignItems:'center',justifyContent:collapsed?'center':'flex-end',padding:'12px 16px',background:'transparent',border:'none',borderTop:'1px solid var(--border)',cursor:'pointer',color:'var(--text-3)'}}>
@@ -241,7 +243,7 @@ export function TopNav() {
       {/* Links com scroll */}
       <div style={{flex:1,overflowY:'auto'}}>
         <Suspense fallback={null}>
-          <NavMenu onNavigate={() => setMenuOpen(false)}/>
+          <NavMenu onNavigate={() => setMenuOpen(false)} pendenciasCount={pendenciasCount}/>
         </Suspense>
       </div>
 
