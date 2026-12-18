@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { bensARegularizar } from '@/lib/patrimonio-pendencias'
+import { bensARegularizar, semLocalizacao } from '@/lib/patrimonio-pendencias'
 
 const completo = { nfe_key: 'x', acquisition_value: 10, physical_location: 'Sala', location_id: null }
 
@@ -31,5 +31,20 @@ describe('bensARegularizar (mesma regra de pendencias_base)', () => {
     const nada = { nfe_key: null, nfe_file_path: null, acquisition_value: null, physical_location: null, location_id: null }
     const r = bensARegularizar([nada, { ...completo, acquisition_value: null }])
     expect(r).toEqual({ semNF: 1, semValor: 2, semLocal: 1, total: 2 })
+  })
+})
+
+describe('semLocalizacao (Relatórios usa a mesma regra do banco)', () => {
+  it('vazio, nulo e só espaços sem location_id = sem local', () => {
+    for (const v of [null, undefined, '', '   ']) expect(semLocalizacao({ physical_location: v, location_id: null })).toBe(true)
+  })
+  it('com localização física ou com location_id = tem local', () => {
+    expect(semLocalizacao({ physical_location: 'Sala 2', location_id: null })).toBe(false)
+    expect(semLocalizacao({ physical_location: '', location_id: 'abc' })).toBe(false)
+    expect(semLocalizacao({ physical_location: null, location_id: 'abc' })).toBe(false)
+  })
+  it('é o mesmo critério da contagem do Dashboard', () => {
+    const bens = [{ physical_location: null, location_id: 'x' }, { physical_location: ' ', location_id: null }, { physical_location: 'A', location_id: null }]
+    expect(bens.filter(semLocalizacao).length).toBe(bensARegularizar(bens).semLocal)
   })
 })
