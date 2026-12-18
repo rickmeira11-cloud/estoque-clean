@@ -3,6 +3,9 @@ import { useEffect, useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import { misturaCriterios, tendenciaPresenca, CRITERIO_DATA } from '@/lib/presenca-tendencia'
+import { buscarItens, buscarResumo } from '@/lib/pendencias-api'
+import { nomesDosItens } from '@/lib/pendencias-dashboard'
+import type { PendenciaItem, ResumoRow } from '@/lib/pendencias'
 
 // Destaque do Dashboard: membros, pendências, agenda e ministérios/grupos.
 // As regras de "sem líder" e "sem vínculo" são as mesmas de relatorios/IgrejaReports.
@@ -24,8 +27,6 @@ type ChurchData = {
   ativos: number
   novosMes: number
   aniversariantes: { id: string; name: string; dia: string }[]
-  minSemLider: Named[]
-  gruposSemLider: Named[]
   semVinculo: Named[]
   cultosSemPresenca: { id: string; name: string; date: string }[]
   ministerios: number
@@ -153,9 +154,6 @@ async function loadChurch(churchId: string): Promise<ChurchData> {
   const emMinisterio = new Set(minLinks.map(l => l.member_id).filter(id => ativosIds.has(id)))
   const emGrupo = new Set(grpLinks.map(l => l.member_id).filter(id => ativosIds.has(id)))
 
-  const comLider = new Set(minLinks.filter(l => l.role === 'lider').map(l => l.ministry_id))
-  const comLiderGrupo = new Set(grpLinks.filter(l => l.role === 'leader').map(l => l.small_group_id))
-
   const lideresDeGrupo = new Set(grpMembers.filter(l => l.role === 'leader').map(l => l.member_id))
 
   // Semana atual, de segunda a domingo (compara só mês e dia)
@@ -169,8 +167,6 @@ async function loadChurch(churchId: string): Promise<ChurchData> {
     aniversariantes: members.filter(m => m.birth_date && semana.includes(m.birth_date.slice(5, 10)))
       .sort((a, b) => semana.indexOf(a.birth_date.slice(5, 10)) - semana.indexOf(b.birth_date.slice(5, 10)))
       .map(m => ({ id: m.id, name: m.full_name, dia: brDay(m.birth_date) })),
-    minSemLider: ministries.filter(m => !comLider.has(m.id)),
-    gruposSemLider: groups.filter(g => !comLiderGrupo.has(g.id)),
     semVinculo: members.filter(m => !emMinisterio.has(m.id) && !emGrupo.has(m.id))
       .map(m => ({ id: m.id, name: m.full_name })).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')),
     cultosSemPresenca,
@@ -251,16 +247,55 @@ function Pendencia({ label, items, href, action = 'Resolver', tone = 'alerta' }:
   )
 }
 
+// Pendência cuja contagem vem de pendencias_resumo e cuja lista (pendencias_itens) só é buscada ao expandir
+function PendenciaLazy({ label, count, carregar, href, action = 'Resolver' }: { label: string; count: number | null; carregar: () => Promise<string[] | null>; href: string; action?: string }) {
+  const [items, setItems] = useState<string[] | null>(null)
+  const [estado, setEstado] = useState<'ocioso' | 'carregando' | 'erro'>('ocioso')
+  const n = count ?? 0
+  function aoAbrir(e: React.SyntheticEvent<HTMLDetailsElement>) {
+    if (!e.currentTarget.open || items || estado === 'carregando') return
+    setEstado('carregando')
+    carregar().then(r => { if (r) { setItems(r); setEstado('ocioso') } else setEstado('erro') })
+  }
+  return (
+    <details onToggle={aoAbrir} style={{ borderTop: '1px solid var(--border)' }}>
+      <summary style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '10px 0', cursor: n ? 'pointer' : 'default', listStyle: 'none' }}>
+        <span style={{ minWidth: '34px', textAlign: 'center', padding: '2px 8px', borderRadius: '99px', fontSize: '12px', fontWeight: 700, background: count === null ? 'var(--bg-3)' : n ? 'var(--low-dim)' : 'var(--ok-dim)', color: count === null ? 'var(--text-3)' : n ? 'var(--low)' : 'var(--ok)' }}>{count === null ? '…' : n || '✓'}</span>
+        <span style={{ fontSize: '13px', color: 'var(--text-1)', flex: 1 }}>{label}</span>
+        {n > 0 && <span style={muted}>ver ▾</span>}
+      </summary>
+      {n > 0 && (
+        <div style={{ padding: '0 0 10px 44px' }}>
+          {estado === 'carregando' && <div style={muted}>Carregando...</div>}
+          {estado === 'erro' && <div style={{ ...muted, color: 'var(--empty)' }}>Não foi possível carregar a lista.</div>}
+          {items && <ul style={{ ...muted, margin: '0 0 6px', padding: 0, listStyle: 'none', maxHeight: '160px', overflowY: 'auto', color: 'var(--text-2)' }}>
+            {items.map((t, i) => <li key={i} style={{ padding: '2px 0' }}>{t}</li>)}
+          </ul>}
+          <Link href={href} style={link}>{action} →</Link>
+        </div>
+      )}
+    </details>
+  )
+}
+
 export default function ChurchOverview({ churchId, isAdmin }: { churchId: string; isAdmin: boolean }) {
   const [data, setData] = useState<ChurchData | null>(null)
   const [events, setEvents] = useState<EventItem[] | null>(null)
   const [error, setError] = useState(false)
+  // Contagens das pendências (pendencias_resumo, só admin); a lista de cada uma vem ao expandir
+  const [resumo, setResumo] = useState<ResumoRow[] | null>(null)
+  const qtd = (tipo: string): number | null => (resumo ? resumo.find(r => r.tipo === tipo)?.qtd ?? 0 : null)
+  const listar = (tipo: string, mapa: (i: PendenciaItem[]) => string[] = nomesDosItens) => async () => {
+    const r = await buscarItens(churchId, tipo)
+    return r.erro ? null : mapa(r.itens)
+  }
 
   useEffect(() => {
     let alive = true
     setError(false)
     loadEvents(churchId).then(e => alive && setEvents(e)).catch(() => alive && setError(true))
     if (isAdmin) loadChurch(churchId).then(d => alive && setData(d)).catch(() => alive && setError(true))
+    if (isAdmin) buscarResumo(churchId).then(r => { if (!alive) return; if (r.erro) setError(true); else setResumo(r.rows) })
     return () => { alive = false }
   }, [churchId, isAdmin])
 
@@ -315,8 +350,8 @@ export default function ChurchOverview({ churchId, isAdmin }: { churchId: string
           <div style={grid(320)}>
             <div style={panel}>
               <div style={title}><span>Pendências que pedem ação</span></div>
-              <Pendencia label="Ministérios sem líder" items={data.minSemLider.map(m => m.name)} href="/ministerios"/>
-              <Pendencia label="2ou+ sem líder" items={data.gruposSemLider.map(g => g.name)} href="/admin/grupos"/>
+              <PendenciaLazy label="Ministérios sem líder" count={qtd('min_sem_lider')} carregar={listar('min_sem_lider')} href="/ministerios"/>
+              <PendenciaLazy label="2ou+ sem líder" count={qtd('grupo_sem_lider')} carregar={listar('grupo_sem_lider')} href="/admin/grupos"/>
               <Pendencia label="Membros sem ministério e sem 2ou+" items={data.semVinculo.map(m => m.name)} href="/relatorios?area=igreja"/>
               <Pendencia label={`Cultos sem presença (últimos ${CULTOS_DIAS} dias)`} items={data.cultosSemPresenca.map(c => `${brDay(c.date)} · ${c.name}`)} href="/admin/eventos"/>
             </div>
