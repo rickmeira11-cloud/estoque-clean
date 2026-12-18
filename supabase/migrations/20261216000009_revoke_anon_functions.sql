@@ -3,7 +3,8 @@
 -- (RLS continua valendo: nao sao SECURITY DEFINER); (c) gatilhos -> sem grant (EXECUTE so e conferido na criacao do gatilho).
 -- NAO alterado: unaccent(text), unaccent(regdictionary,text), unaccent_init, unaccent_lexize (dono supabase_admin; o postgres
 -- nao consegue revogar). Sao funcoes puras de normalizacao de texto, sem dado nem escrita. Pendencia documentada.
--- Pendencia: 3 funcoes de gatilho orfas (sem gatilho ligado): profiles_user_number_setter, set_church_id, update_stock.
+-- Pendencia resolvida: as 3 funcoes de gatilho orfas (profiles_user_number_setter, set_church_id, update_stock) foram removidas na 20261217000021_remove_funcoes_orfas.sql.
+-- (A lista abaixo continua citando os nomes: numa recriacao do zero elas ainda existem nesta etapa e so saem na 000021.)
 --
 -- ROLLBACK (volta ao estado anterior, EXECUTE para todos):
 --   grant execute on function <cada funcao abaixo> to public, anon, authenticated, service_role;
