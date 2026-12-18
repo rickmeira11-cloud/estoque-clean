@@ -45,3 +45,19 @@ export function bensARegularizar(bens: BemRegularizar[]): { semNF: number; semVa
     total: bens.filter(b => semNF(b) || semValor(b) || semLocal(b)).length,
   }
 }
+
+// Cartões do Dashboard (devoluções e manutenções). Tudo pelo DIA LOCAL: new Date('YYYY-MM-DD') seria meia-noite UTC
+// e, no Brasil, trataria o que vence hoje como já vencido.
+const diasAte = (data: string, agora: Date): number =>
+  Math.round((diaLocal(data) - new Date(agora.getFullYear(), agora.getMonth(), agora.getDate()).getTime()) / 86400000)
+
+// Empréstimos com devolução prevista antes de hoje (hoje ainda não é atraso)
+export function contarDevolucoesVencidas(emprestimos: { expected_return_date: string | null }[], agora: Date = new Date()): number {
+  return emprestimos.filter(e => e.expected_return_date && diasAte(e.expected_return_date, agora) < 0).length
+}
+
+// Manutenções: vencidas (antes de hoje) e próximas (de hoje até 30 dias à frente, inclusive)
+export function contarManutencoes(avisos: { next_maintenance_date: string | null }[], agora: Date = new Date()): { vencidas: number; proximas: number } {
+  const dias = avisos.filter(m => m.next_maintenance_date).map(m => diasAte(m.next_maintenance_date as string, agora))
+  return { vencidas: dias.filter(d => d < 0).length, proximas: dias.filter(d => d >= 0 && d <= 30).length }
+}

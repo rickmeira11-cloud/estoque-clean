@@ -11,7 +11,7 @@ const DashboardPieChart  = dynamic(() => import('@/components/charts/DashboardPi
 import ChurchOverview from '@/components/dashboard/ChurchOverview'
 import EstoqueParado from '@/components/dashboard/EstoqueParado'
 import Integracoes from '@/components/dashboard/Integracoes'
-import { bensARegularizar, type PendenciaBem } from '@/lib/patrimonio-pendencias'
+import { bensARegularizar, contarDevolucoesVencidas, contarManutencoes, type PendenciaBem } from '@/lib/patrimonio-pendencias'
 import { buscarItens, buscarResumo } from '@/lib/pendencias-api'
 import { bensVencidos } from '@/lib/pendencias-dashboard'
 import type { Product } from '@/types'
@@ -304,22 +304,8 @@ export default function DashboardPage() {
   const patValor = useMemo(() => patItems.reduce((s, p) => s + valorAtual(p), 0), [patItems])
   const patComValor = useMemo(() => patItems.filter(p => p.acquisition_value != null).length, [patItems])
 
-  const empHoje = () => { const d = new Date(); d.setHours(0,0,0,0); return d }
-  const empVencidos = useMemo(() => {
-    const hoje = empHoje()
-    return emprestimos.filter(e => e.expected_return_date && new Date(e.expected_return_date) < hoje)
-  }, [emprestimos])
-
-
-  const manutStats = useMemo(() => {
-    const hoje = new Date(); hoje.setHours(0,0,0,0)
-    const vencidas = manutAvisos.filter(m => new Date(m.next_maintenance_date) < hoje)
-    const proximas = manutAvisos.filter(m => {
-      const diff = (new Date(m.next_maintenance_date).getTime() - hoje.getTime()) / (1000*60*60*24)
-      return diff >= 0 && diff <= 30
-    })
-    return { vencidas: vencidas.length, proximas: proximas.length }
-  }, [manutAvisos])
+  const empVencidos = useMemo(() => contarDevolucoesVencidas(emprestimos), [emprestimos])
+  const manutStats = useMemo(() => contarManutencoes(manutAvisos), [manutAvisos])
 
   const pendencias = useMemo(() => bensARegularizar(patItems), [patItems])
 
@@ -382,7 +368,7 @@ export default function DashboardPage() {
             { href: '/estoque',    label: 'Estoque baixo',        value: stats.low, warn: stats.low > 0 },
             { href: '/estoque',    label: 'Zerados',              value: stats.empty, warn: stats.empty > 0 },
             { href: '/patrimonio', label: 'Valor do patrimônio',  value: fmtBRL(patValor) },
-            { href: '/patrimonio', label: 'Devoluções pendentes', value: emprestimos.length, warn: empVencidos.length > 0 },
+            { href: '/patrimonio', label: 'Devoluções pendentes', value: emprestimos.length, warn: empVencidos > 0 },
             { href: '/patrimonio', label: 'Manutenções',          value: manutStats.vencidas + manutStats.proximas, warn: manutStats.vencidas > 0 },
             { href: '/relatorios', label: 'Bens a regularizar',   value: pendencias.total },
           ].map(k => (
@@ -566,10 +552,10 @@ export default function DashboardPage() {
         <Card
           label="Devoluções pendentes"
           value={emprestimos.length}
-          color={empVencidos.length > 0 ? 'var(--empty)' : 'var(--border-md)'}
+          color={empVencidos > 0 ? 'var(--empty)' : 'var(--border-md)'}
           icon="📤"
           href="/patrimonio"
-          sub={empVencidos.length > 0 ? `🔴 ${empVencidos.length} vencida(s)` : emprestimos.length === 0 ? 'nenhum empréstimo ativo' : 'no prazo'}
+          sub={empVencidos > 0 ? `🔴 ${empVencidos} vencida(s)` : emprestimos.length === 0 ? 'nenhum empréstimo ativo' : 'no prazo'}
         />
 
         {/* Manutenções a vencer/vencidas */}
