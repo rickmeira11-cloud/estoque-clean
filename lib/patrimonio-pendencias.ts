@@ -2,7 +2,7 @@
 export type PendenciaBem = { bem: string; motivo: 'manutencao' | 'devolucao'; dias: number }
 
 // "YYYY-MM-DD" como dia local (new Date('YYYY-MM-DD') seria UTC e erraria o dia no Brasil)
-function diaLocal(s: string): number {
+export function diaLocal(s: string): number {
   const [y, m, d] = s.slice(0, 10).split('-').map(Number)
   return new Date(y, m - 1, d).getTime()
 }

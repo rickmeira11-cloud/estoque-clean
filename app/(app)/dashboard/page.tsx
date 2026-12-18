@@ -11,7 +11,9 @@ const DashboardPieChart  = dynamic(() => import('@/components/charts/DashboardPi
 import ChurchOverview from '@/components/dashboard/ChurchOverview'
 import EstoqueParado from '@/components/dashboard/EstoqueParado'
 import Integracoes from '@/components/dashboard/Integracoes'
-import { bensARegularizar, pendenciasPatrimonio } from '@/lib/patrimonio-pendencias'
+import { bensARegularizar, type PendenciaBem } from '@/lib/patrimonio-pendencias'
+import { buscarItens, buscarResumo } from '@/lib/pendencias-api'
+import { bensVencidos } from '@/lib/pendencias-dashboard'
 import type { Product } from '@/types'
 
 // ── tipos ───────────────────────────────────────────────────────
@@ -119,6 +121,22 @@ export default function DashboardPage() {
   useEffect(() => {
     if (!profile?.church_id) return
     loadAll()
+  }, [profile?.church_id])
+
+  // Bens com manutenção ou devolução vencida: contagem em pendencias_resumo e itens só dos tipos com vencidos.
+  // Quem não opera (viewer) recebe vazio da função e não vê o bloco.
+  const [bensPendentes, setBensPendentes] = useState<PendenciaBem[]>([])
+  useEffect(() => {
+    if (!profile?.church_id) return
+    let alive = true
+    const churchId = profile.church_id
+    buscarResumo(churchId).then(async ({ rows, erro }) => {
+      if (!alive || erro) return
+      const tipos = rows.filter(r => (r.tipo === 'pat_manutencao' || r.tipo === 'pat_devolucao') && r.qtd_vencido > 0).map(r => r.tipo)
+      const respostas = await Promise.all(tipos.map(t => buscarItens(churchId, t)))
+      if (alive && !respostas.some(r => r.erro)) setBensPendentes(bensVencidos(respostas.flatMap(r => r.itens)))
+    })
+    return () => { alive = false }
   }, [profile?.church_id])
 
   async function loadAll() {
@@ -292,7 +310,6 @@ export default function DashboardPage() {
     return emprestimos.filter(e => e.expected_return_date && new Date(e.expected_return_date) < hoje)
   }, [emprestimos])
 
-  const bensPendentes = useMemo(() => pendenciasPatrimonio(manutAvisos, emprestimos), [manutAvisos, emprestimos])
 
   const manutStats = useMemo(() => {
     const hoje = new Date(); hoje.setHours(0,0,0,0)
