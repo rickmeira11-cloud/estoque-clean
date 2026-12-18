@@ -12,7 +12,7 @@ import Icon, { type IconName } from '@/components/ui/Icon'
 import { saldoDoProduto, filtrarMovimentacoes, filtrarProdutos } from '@/lib/estoque-filtros'
 import { agruparPorFornecedor, formatarCnpj } from '@/lib/fornecedores'
 import { valorAtual, valorAquisicaoTotal } from '@/lib/patrimonio-calc'
-import { semLocalizacao } from '@/lib/patrimonio-pendencias'
+import { semLocalizacao, semNotaFiscal } from '@/lib/patrimonio-pendencias'
 import { exportBlocksToExcel, exportBlocksToPDF, todayStamp, type ReportBlock } from '@/lib/report-export'
 import dynamic from 'next/dynamic'
 const RelatoriosLineChart    = dynamic(() => import('@/components/charts/RelatoriosLineChart'),    { ssr: false })
@@ -475,7 +475,7 @@ function RelatoriosPage() {
   })()
   const patrComValor = patrItems.filter((p: any) => p.acquisition_value != null).length
   const patrPendencias = {
-    nf:         patrItems.filter((p: any) => !p.nfe_key && !p.nfe_file_path),
+    nf:         patrItems.filter(semNotaFiscal),
     ministerio: patrItems.filter((p: any) => !p.ministry_id),
     valor:      patrItems.filter((p: any) => p.acquisition_value == null),
     local:      patrItems.filter(semLocalizacao),

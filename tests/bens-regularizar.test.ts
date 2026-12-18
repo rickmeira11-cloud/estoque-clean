@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { bensARegularizar, semLocalizacao } from '@/lib/patrimonio-pendencias'
+import { bensARegularizar, semLocalizacao, semNotaFiscal } from '@/lib/patrimonio-pendencias'
 
 const completo = { nfe_key: 'x', acquisition_value: 10, physical_location: 'Sala', location_id: null }
 
@@ -46,5 +46,19 @@ describe('semLocalizacao (Relatórios usa a mesma regra do banco)', () => {
   it('é o mesmo critério da contagem do Dashboard', () => {
     const bens = [{ physical_location: null, location_id: 'x' }, { physical_location: ' ', location_id: null }, { physical_location: 'A', location_id: null }]
     expect(bens.filter(semLocalizacao).length).toBe(bensARegularizar(bens).semLocal)
+  })
+})
+
+describe('semNotaFiscal (Relatórios usa a mesma regra do banco)', () => {
+  it('nulo, vazio e só espaços nos dois campos = sem nota', () => {
+    for (const v of [null, undefined, '', '   ']) expect(semNotaFiscal({ nfe_key: v, nfe_file_path: v })).toBe(true)
+  })
+  it('basta a chave OU o arquivo para ter nota', () => {
+    expect(semNotaFiscal({ nfe_key: '123', nfe_file_path: '' })).toBe(false)
+    expect(semNotaFiscal({ nfe_key: ' ', nfe_file_path: 'a.pdf' })).toBe(false)
+  })
+  it('é o mesmo critério da contagem do Dashboard', () => {
+    const bens = [{ nfe_key: '', nfe_file_path: ' ' }, { nfe_key: null, nfe_file_path: null }, { nfe_key: 'x', nfe_file_path: null }]
+    expect(bens.filter(semNotaFiscal).length).toBe(bensARegularizar(bens).semNF)
   })
 })

@@ -34,11 +34,14 @@ export type BemRegularizar = {
 }
 const vazio = (v: string | null | undefined) => !v || v.trim() === ''
 
+// "Sem nota fiscal": nem chave nem arquivo da NF (vazio ou só espaços conta como falta)
+export const semNotaFiscal = (b: Pick<BemRegularizar, 'nfe_key' | 'nfe_file_path'>): boolean => vazio(b.nfe_key) && vazio(b.nfe_file_path)
+
 // "Sem local": sem localização física (vazio ou só espaços) E sem local cadastrado (location_id)
 export const semLocalizacao = (b: Pick<BemRegularizar, 'physical_location' | 'location_id'>): boolean => vazio(b.physical_location) && !b.location_id
 
 export function bensARegularizar(bens: BemRegularizar[]): { semNF: number; semValor: number; semLocal: number; total: number } {
-  const semNF = (b: BemRegularizar) => vazio(b.nfe_key) && vazio(b.nfe_file_path)
+  const semNF = semNotaFiscal
   const semValor = (b: BemRegularizar) => b.acquisition_value == null
   const semLocal = semLocalizacao
   return {
