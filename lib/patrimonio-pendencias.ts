@@ -25,3 +25,23 @@ export function pendenciasPatrimonio(
   }
   return out.sort((a, b) => b.dias - a.dias || a.bem.localeCompare(b.bem, 'pt-BR'))
 }
+
+// Bens a regularizar (mesma regra de pendencias_base no banco): texto vazio ou so espacos conta como falta;
+// "sem local" so se nao ha localizacao fisica E nao ha local cadastrado (location_id).
+export type BemRegularizar = {
+  acquisition_value?: number | null; nfe_key?: string | null; nfe_file_path?: string | null
+  physical_location?: string | null; location_id?: string | null
+}
+const vazio = (v: string | null | undefined) => !v || v.trim() === ''
+
+export function bensARegularizar(bens: BemRegularizar[]): { semNF: number; semValor: number; semLocal: number; total: number } {
+  const semNF = (b: BemRegularizar) => vazio(b.nfe_key) && vazio(b.nfe_file_path)
+  const semValor = (b: BemRegularizar) => b.acquisition_value == null
+  const semLocal = (b: BemRegularizar) => vazio(b.physical_location) && !b.location_id
+  return {
+    semNF: bens.filter(semNF).length,
+    semValor: bens.filter(semValor).length,
+    semLocal: bens.filter(semLocal).length,
+    total: bens.filter(b => semNF(b) || semValor(b) || semLocal(b)).length,
+  }
+}

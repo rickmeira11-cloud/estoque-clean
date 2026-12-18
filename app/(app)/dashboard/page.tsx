@@ -11,7 +11,7 @@ const DashboardPieChart  = dynamic(() => import('@/components/charts/DashboardPi
 import ChurchOverview from '@/components/dashboard/ChurchOverview'
 import EstoqueParado from '@/components/dashboard/EstoqueParado'
 import Integracoes from '@/components/dashboard/Integracoes'
-import { pendenciasPatrimonio } from '@/lib/patrimonio-pendencias'
+import { bensARegularizar, pendenciasPatrimonio } from '@/lib/patrimonio-pendencias'
 import type { Product } from '@/types'
 
 // ── tipos ───────────────────────────────────────────────────────
@@ -149,7 +149,7 @@ export default function DashboardPage() {
         .select('id,name')
         .eq('church_id', profile!.church_id),
       sb.from('patrimonio')
-        .select('id,acquisition_value,acquisition_date,useful_life_years,quantity,nfe_key,nfe_file_path,physical_location,status')
+        .select('id,acquisition_value,acquisition_date,useful_life_years,quantity,nfe_key,nfe_file_path,physical_location,location_id,status')
         .eq('church_id', profile!.church_id)
         .eq('is_active', true),
       sb.from('patrimonio_movimentacoes')
@@ -304,13 +304,7 @@ export default function DashboardPage() {
     return { vencidas: vencidas.length, proximas: proximas.length }
   }, [manutAvisos])
 
-  const pendencias = useMemo(() => {
-    const semNF    = patItems.filter(p => !p.nfe_key && !p.nfe_file_path).length
-    const semValor = patItems.filter(p => p.acquisition_value == null).length
-    const semLocal = patItems.filter(p => !p.physical_location).length
-    const total    = patItems.filter(p => (!p.nfe_key && !p.nfe_file_path) || p.acquisition_value == null || !p.physical_location).length
-    return { semNF, semValor, semLocal, total }
-  }, [patItems])
+  const pendencias = useMemo(() => bensARegularizar(patItems), [patItems])
 
   // Só no navegador: no HTML gerado no build, a data ficaria velha e causaria
   // erro de hidratação (que apagava o data-theme e deixava a tela escura)

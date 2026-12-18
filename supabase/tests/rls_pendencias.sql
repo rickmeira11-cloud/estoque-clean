@@ -14,7 +14,7 @@ do $t$
 declare bnu uuid := '8db14705-9da8-4844-8b01-a73845297831'; tbo uuid;
   adm uuid; vw uuid; op uuid; outra uuid; vd uuid; pd uuid;
   hoje date := (now() at time zone 'America/Sao_Paulo')::date;
-  et uuid; b1 uuid; b2 uuid; b3 uuid; b4 uuid; b5 uuid; b6 uuid; b7 uuid; novo uuid := gen_random_uuid();
+  et uuid; b1 uuid; b2 uuid; b3 uuid; b4 uuid; b5 uuid; b6 uuid; b7 uuid; b8 uuid; b9 uuid; loc uuid; novo uuid := gen_random_uuid();
   nomes text[] := array['ANON','VIEWER','OPERATOR','OUTRA_IGREJA','VINCULO_DESATIVADO','PERFIL_DESATIVADO','ADMIN_BNU'];
   uids uuid[];
   tipos text[] := array['estoque_zerado','estoque_baixo','validade','estoque_parado','pat_manutencao','pat_devolucao','pat_proposta','pat_sem_nf','pat_sem_valor','pat_sem_local','min_sem_lider','grupo_sem_lider','membro_sem_vinculo','culto_sem_presenca','presenca_hoje','integracao','cadastro_pendente'];
@@ -50,6 +50,10 @@ begin
   -- b6 esta completo (sem pendencia); b7 so falta o local
   insert into patrimonio(church_id,name,is_active,nfe_key,acquisition_value,physical_location) values (bnu,'TESTE pend bem completo',true,'x',1,'Sala') returning id into b6;
   insert into patrimonio(church_id,name,is_active,nfe_key,acquisition_value) values (bnu,'TESTE pend bem sem local',true,'x',1) returning id into b7;
+  -- b8 tem local cadastrado (location_id) e nao tem localizacao fisica: NAO e "sem local". b9 tem strings vazias: sem nota e sem local.
+  insert into locations(church_id,name) values (bnu,'TESTE pend local') returning id into loc;
+  insert into patrimonio(church_id,name,is_active,nfe_key,acquisition_value,location_id) values (bnu,'TESTE pend bem com local cadastrado',true,'x',1,loc) returning id into b8;
+  insert into patrimonio(church_id,name,is_active,nfe_key,nfe_file_path,acquisition_value,physical_location) values (bnu,'TESTE pend bem vazios',true,'',' ',1,'') returning id into b9;
   insert into patrimonio_manutencoes(church_id,patrimonio_id,date,description,next_maintenance_date) values
     (bnu,b1,hoje-30,'TESTE pend',hoje-1), (bnu,b2,hoje-30,'TESTE pend',hoje), (bnu,b3,hoje-30,'TESTE pend',hoje+5);
   insert into patrimonio_movimentacoes(church_id,patrimonio_id,type,expected_return_date) values (bnu,b4,'emprestimo',hoje-2);
@@ -138,11 +142,11 @@ begin
   raise exception E'RESULTADO %', out;
 end $t$;
 
--- ESPERADO (execucao de 18/12/2026, depois da Migration pendencias_patrimonio_acentos; "inconsistencia" compara resumo x itens):
+-- ESPERADO (execucao de 18/12/2026, depois da Migration pendencias_sem_local; "inconsistencia" compara resumo x itens):
 -- ANON: resumo/itens=permissao_negada base=bloq tipo_invalido=permissao_negada
 -- VIEWER, OUTRA_IGREJA, VINCULO_DESATIVADO, PERFIL_DESATIVADO: resumo=0/0, todos os tipos=0, inconsistencia=0 base=bloq tipo_invalido=erro22023
--- OPERATOR: resumo=10/2 ez=1 eb=1 val=4(v1/h1/p1/s1) parado=1 pm=3(v1/h1/p1/s0) pdev=1 pprop=1 psn=5 psv=5 psl=6 msl=0 gsl=0 msv=0 csp=0 ph=0 integ=0 cad=0 inconsistencia=0 base=bloq tipo_invalido=erro22023
--- ADMIN_BNU: resumo=17/5 ez=1 eb=1 val=4(v1/h1/p1/s1) parado=1 pm=3(v1/h1/p1/s0) pdev=1 pprop=1 psn=5 psv=5 psl=6 msl=1 gsl=1 msv=1 csp=1 ph=1 integ=1 cad=1 inconsistencia=0 base=bloq tipo_invalido=erro22023
---   (psl=6: 5 bens sem nada + 1 bem que so falta o local; o bem completo nao aparece em nenhum dos tres)
+-- OPERATOR: resumo=10/2 ez=1 eb=1 val=4(v1/h1/p1/s1) parado=1 pm=3(v1/h1/p1/s0) pdev=1 pprop=1 psn=6 psv=5 psl=7 msl=0 gsl=0 msv=0 csp=0 ph=0 integ=0 cad=0 inconsistencia=0 base=bloq tipo_invalido=erro22023
+-- ADMIN_BNU: resumo=17/5 ez=1 eb=1 val=4(v1/h1/p1/s1) parado=1 pm=3(v1/h1/p1/s0) pdev=1 pprop=1 psn=6 psv=5 psl=7 msl=1 gsl=1 msv=1 csp=1 ph=1 integ=1 cad=1 inconsistencia=0 base=bloq tipo_invalido=erro22023
+--   (psn=6: 5 bens sem nada + b9 com strings vazias; psv=5; psl=7: 5 sem nada + b7 + b9. O bem completo (b6) e o bem com location_id (b8) nao aparecem em nenhum)
 -- ADMIN_BNU consultando TBO: resumo=0 itens=0 | p_church nulo: resumo=0 | textos_sem_acento=0
 -- exec_authenticated(resumo,itens)=2 exec_anon=0 exec_base_authenticated_ou_service=0 definer_stable_searchpath=3/3
