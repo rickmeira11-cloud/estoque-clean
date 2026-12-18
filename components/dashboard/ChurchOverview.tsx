@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import { misturaCriterios, tendenciaPresenca, CRITERIO_DATA } from '@/lib/presenca-tendencia'
 import { buscarItens, buscarResumo } from '@/lib/pendencias-api'
-import { nomesDosItens, nomesPtBr } from '@/lib/pendencias-dashboard'
+import { linhasCulto, nomesDosItens, nomesPtBr } from '@/lib/pendencias-dashboard'
 import type { PendenciaItem, ResumoRow } from '@/lib/pendencias'
 
 // Destaque do Dashboard: membros, pendências, agenda e ministérios/grupos.
@@ -27,7 +27,6 @@ type ChurchData = {
   ativos: number
   novosMes: number
   aniversariantes: { id: string; name: string; dia: string }[]
-  cultosSemPresenca: { id: string; name: string; date: string }[]
   ministerios: number
   grupos: number
   emMinisterio: number
@@ -95,10 +94,9 @@ async function loadChurch(churchId: string): Promise<ChurchData> {
   const minMembers = (mmRes.data || []) as any[]
   const grpMembers = (gmRes.data || []) as any[]
 
-  // Cultos sem presença: faltando qualquer campo numérico do tipo "culto"
+  // Presença nos cultos (a lista "Cultos sem presença" vem de pendencias_itens, não é calculada aqui)
   const cultoType = types.find(t => t.name.toLowerCase().includes('culto'))
   const cultos = cultoType ? past.filter(e => e.event_type_id === cultoType.id) : []
-  let cultosSemPresenca: ChurchData['cultosSemPresenca'] = []
   const presenca: ChurchData['presenca'] = { domingo: null, total: 0, adultosCriancas: 0, media: null, semanas: 0, variacao: null, domingoPendente: null, criterioMudou: false }
   if (cultos.length) {
     // Critério de presença mudou em 2026-12-15: "Adultos presentes" passou a ser só a congregação e quem serve
@@ -114,10 +112,6 @@ async function loadChurch(churchId: string): Promise<ChurchData> {
       const filled = new Map<string, number>((values.data || []).filter((v: any) => v.value_number != null)
         .map((v: any) => [`${v.event_id}:${v.field_id}`, Number(v.value_number)]))
       const completo = (id: string) => fieldIds.every(f => filled.has(`${id}:${f}`))
-
-      const limite = isoDay(addDays(hoje, -CULTOS_DIAS))
-      cultosSemPresenca = cultos.filter(c => c.event_date >= limite && c.event_date < isoDay(hoje) && !completo(c.id))
-        .map(c => ({ id: c.id, name: c.name, date: c.event_date }))
 
       // Público por domingo: soma de todos os cultos do dia. Domingo com culto
       // sem preenchimento fica de fora, para não parecer queda.
@@ -166,7 +160,6 @@ async function loadChurch(churchId: string): Promise<ChurchData> {
     aniversariantes: members.filter(m => m.birth_date && semana.includes(m.birth_date.slice(5, 10)))
       .sort((a, b) => semana.indexOf(a.birth_date.slice(5, 10)) - semana.indexOf(b.birth_date.slice(5, 10)))
       .map(m => ({ id: m.id, name: m.full_name, dia: brDay(m.birth_date) })),
-    cultosSemPresenca,
     presenca,
     possiveisLideres: members.filter(m => m.wants_to_host_group === 'Sim' && !lideresDeGrupo.has(m.id))
       .map(m => ({ id: m.id, name: m.full_name })).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')),
@@ -350,7 +343,7 @@ export default function ChurchOverview({ churchId, isAdmin }: { churchId: string
               <PendenciaLazy label="Ministérios sem líder" count={qtd('min_sem_lider')} carregar={listar('min_sem_lider')} href="/ministerios"/>
               <PendenciaLazy label="2ou+ sem líder" count={qtd('grupo_sem_lider')} carregar={listar('grupo_sem_lider')} href="/admin/grupos"/>
               <PendenciaLazy label="Membros sem ministério e sem 2ou+" count={qtd('membro_sem_vinculo')} carregar={listar('membro_sem_vinculo', nomesPtBr)} href="/relatorios?area=igreja"/>
-              <Pendencia label={`Cultos sem presença (últimos ${CULTOS_DIAS} dias)`} items={data.cultosSemPresenca.map(c => `${brDay(c.date)} · ${c.name}`)} href="/admin/eventos"/>
+              <PendenciaLazy label={`Cultos sem presença (últimos ${CULTOS_DIAS} dias)`} count={qtd('culto_sem_presenca')} carregar={listar('culto_sem_presenca', linhasCulto)} href="/admin/eventos"/>
             </div>
             {agenda}
           </div>
