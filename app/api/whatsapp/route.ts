@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { withCronLog } from '@/lib/cron-log'
 import { createClient } from '@supabase/supabase-js'
 import { APP_URL_PADRAO, enviarPush } from '@/lib/push-alert'
+import { hojeSaoPaulo, textoValidade } from '@/lib/validade-mensagem'
 
 const CHURCH_ID = '8db14705-9da8-4844-8b01-a73845297831'
 
@@ -37,6 +38,7 @@ export async function POST(request: Request) {
     const in7 = new Date(today)
     in7.setDate(today.getDate() + 7)
 
+    const hojeIso = hojeSaoPaulo()  // só para o texto da mensagem; a regra abaixo não muda
     const baixo    = products.filter(p => p.quantity <= p.min_stock)
     const vencendo = products.filter(p => {
       if (!p.expiration_date) return false
@@ -68,10 +70,7 @@ export async function POST(request: Request) {
       lines.push('')
       lines.push('\u23F0 *Validade proxima (7 dias):*')
       vencendo.forEach(p => {
-        const exp  = new Date(p.expiration_date + 'T12:00:00')
-        const diff = Math.ceil((exp.getTime() - today.getTime()) / (1000 * 60 * 60 * 24))
-        const icon = diff < 0 ? '\uD83D\uDD34' : '\uD83D\uDFE0'
-        const txt  = diff < 0 ? 'VENCIDO' : 'vence em ' + diff + ' dia(s)'
+        const { icon, txt } = textoValidade(p.expiration_date, hojeIso)
         lines.push(icon + ' ' + p.name + ' - ' + txt)
       })
     }
