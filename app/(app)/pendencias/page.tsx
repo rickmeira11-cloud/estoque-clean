@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { buscarItens, buscarResumo } from '@/lib/pendencias-api'
 import { useProfile } from '@/hooks/useProfile'
 import {
-  AVISO_GRUPO, LIMITE_ITENS, TIPOS, agruparPorFaixa, montarGrupos,
+  AVISO_GRUPO, LIMITE_ITENS, LIMITE_LISTA_POR_PENDENCIA, TIPOS, agruparPorFaixa, ehPorPendencia, montarGrupos, pendenciasDeBens, tiposParaCarregar,
   type GrupoResumo, type PendenciaItem, type ResumoRow,
 } from '@/lib/pendencias'
 
@@ -46,7 +46,7 @@ export default function PendenciasPage() {
   const carregarItens = useCallback(async (g: GrupoResumo) => {
     if (!churchId) return
     setItens(s => ({ ...s, [g.id]: { status: 'carregando' } }))
-    const respostas = await Promise.all(g.tipos.filter(t => t.qtd > 0).map(t => buscarItens(churchId, t.tipo)))
+    const respostas = await Promise.all(tiposParaCarregar(g.tipos).map(t => buscarItens(churchId, t.tipo)))
     if (respostas.some(r => r.erro)) { setItens(s => ({ ...s, [g.id]: { status: 'erro' } })); return }
     setItens(s => ({ ...s, [g.id]: { status: 'ok', itens: respostas.flatMap(r => r.itens) } }))
   }, [churchId])
@@ -106,7 +106,7 @@ export default function PendenciasPage() {
                 {g.qtd === 0 && <div style={{ fontSize: '13px', color: 'var(--text-3)' }}>Tudo em dia neste grupo.</div>}
                 {est?.status === 'carregando' && <div className="skeleton" style={{ height: '60px', borderRadius: '8px' }} />}
                 {est?.status === 'erro' && <div role="alert" style={{ fontSize: '13px', color: 'var(--empty)' }}>Não foi possível carregar os itens deste grupo.</div>}
-                {est?.status === 'ok' && agruparPorFaixa(est.itens).map(f => (
+                {est?.status === 'ok' && agruparPorFaixa(est.itens.filter(it => !ehPorPendencia(it.tipo))).map(f => (
                   <div key={f.faixa} style={{ marginBottom: '14px' }}>
                     <div style={{ fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: FAIXA_COR[f.faixa].fg, marginBottom: '4px' }}>{f.label} · {f.items.length}</div>
                     <div style={{ maxHeight: '320px', overflowY: 'auto' }}>
@@ -126,7 +126,28 @@ export default function PendenciasPage() {
                     </div>
                   </div>
                 ))}
-                {g.tipos.filter(t => t.qtd > LIMITE_ITENS).map(t => (
+                {pendenciasDeBens(g.tipos).length > 0 && (
+                  <div style={{ marginBottom: '14px' }}>
+                    <div style={{ fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--text-2)', marginBottom: '4px' }}>Bens a regularizar</div>
+                    {pendenciasDeBens(g.tipos).map((t, n) => {
+                      const lista = est?.status === 'ok' ? est.itens.filter(it => it.tipo === t.tipo) : []
+                      const listar = t.qtd <= LIMITE_LISTA_POR_PENDENCIA
+                      return (
+                        <div key={t.tipo} style={{ padding: '8px 0', borderTop: n ? '1px solid var(--border)' : 'none' }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', alignItems: 'baseline', fontSize: '13px' }}>
+                            <span style={{ color: 'var(--text-1)', fontWeight: 600 }}>{TIPOS[t.tipo].label} <span style={{ color: 'var(--text-3)', fontWeight: 500 }}>· {t.qtd} {t.qtd === 1 ? 'bem' : 'bens'}</span></span>
+                            <Link href={TIPOS[t.tipo].href} style={{ fontSize: '12px', color: 'var(--brand-light)', whiteSpace: 'nowrap', textDecoration: 'none' }}>Ver em Patrimônio →</Link>
+                          </div>
+                          {!listar && <div style={{ fontSize: '12px', color: 'var(--text-3)', marginTop: '2px' }}>São mais de {LIMITE_LISTA_POR_PENDENCIA} bens: veja a lista completa em Patrimônio.</div>}
+                          {listar && lista.map((it, i) => (
+                            <Link key={`${it.tipo}-${it.ref_id ?? 'x'}-${i}`} href={TIPOS[t.tipo].href} style={{ display: 'block', fontSize: '13px', color: 'var(--text-2)', textDecoration: 'none', padding: '3px 0 0 10px' }}>{it.titulo}</Link>
+                          ))}
+                        </div>
+                      )
+                    })}
+                  </div>
+                )}
+                {g.tipos.filter(t => t.qtd > LIMITE_ITENS && !ehPorPendencia(t.tipo)).map(t => (
                   <div key={t.tipo} style={{ fontSize: '12px', color: 'var(--text-3)' }}>
                     {TIPOS[t.tipo].label}: mostrando os {LIMITE_ITENS} primeiros de {t.qtd}. <Link href={TIPOS[t.tipo].href} style={{ color: 'var(--brand-light)' }}>Ver todos →</Link>
                   </div>

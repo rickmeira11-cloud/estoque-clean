@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { TIPOS, GRUPOS, FAIXAS, AVISO_GRUPO, contarMenu, montarGrupos, agruparPorFaixa, papelVePendencias, type ResumoRow, type PendenciaItem } from '@/lib/pendencias'
+import { TIPOS, GRUPOS, TIPOS_POR_PENDENCIA, LIMITE_LISTA_POR_PENDENCIA, ehPorPendencia, tiposParaCarregar, pendenciasDeBens, FAIXAS, AVISO_GRUPO, contarMenu, montarGrupos, agruparPorFaixa, papelVePendencias, type ResumoRow, type PendenciaItem } from '@/lib/pendencias'
 import { NAV_EXTRA } from '@/lib/nav'
 
 const row = (tipo: string, grupo: string, v = 0, h = 0, p = 0, s = 0): ResumoRow =>
@@ -51,7 +51,7 @@ describe('agruparPorFaixa', () => {
 })
 
 describe('catálogo', () => {
-  const tiposDoBanco = ['estoque_zerado','estoque_baixo','validade','estoque_parado','pat_manutencao','pat_devolucao','pat_proposta','pat_regularizar','min_sem_lider','grupo_sem_lider','membro_sem_vinculo','culto_sem_presenca','presenca_hoje','integracao','cadastro_pendente']
+  const tiposDoBanco = ['estoque_zerado','estoque_baixo','validade','estoque_parado','pat_manutencao','pat_devolucao','pat_proposta','pat_sem_nf','pat_sem_valor','pat_sem_local','min_sem_lider','grupo_sem_lider','membro_sem_vinculo','culto_sem_presenca','presenca_hoje','integracao','cadastro_pendente']
   it('todo tipo do banco tem rótulo e link interno', () => {
     expect(Object.keys(TIPOS).sort()).toEqual([...tiposDoBanco].sort())
     for (const t of Object.values(TIPOS)) expect(t.href.startsWith('/')).toBe(true)
@@ -70,5 +70,28 @@ describe('catálogo', () => {
   it('menu: item Pendências no primeiro nível, acesso operator', () => {
     const i = NAV_EXTRA.find(x => x.href === '/pendencias')
     expect(i?.access).toBe('operator')
+  })
+})
+
+describe('bens a regularizar (patrimônio)', () => {
+  const r = (tipo: string, qtd: number): ResumoRow => ({ tipo, grupo: 'patrimonio', qtd_vencido: 0, qtd_hoje: 0, qtd_7d: 0, qtd_sem_prazo: qtd, qtd })
+  it('as três pendências existem no catálogo e levam a /patrimonio', () => {
+    expect(TIPOS_POR_PENDENCIA).toEqual(['pat_sem_nf', 'pat_sem_valor', 'pat_sem_local'])
+    for (const t of TIPOS_POR_PENDENCIA) expect(TIPOS[t].href).toBe('/patrimonio')
+    expect(TIPOS.pat_sem_nf.label).toBe('Sem nota fiscal')
+    expect(TIPOS.pat_sem_valor.label).toBe('Sem valor de aquisição')
+    expect(TIPOS.pat_sem_local.label).toBe('Sem local')
+    expect(ehPorPendencia('pat_sem_nf')).toBe(true)
+    expect(ehPorPendencia('pat_manutencao')).toBe(false)
+  })
+  it('só lista os bens quando são 20 ou menos', () => {
+    expect(LIMITE_LISTA_POR_PENDENCIA).toBe(20)
+    const t = [r('pat_sem_nf', 20), r('pat_sem_valor', 21), r('pat_sem_local', 0), r('pat_manutencao', 500)]
+    expect(tiposParaCarregar(t).map(x => x.tipo)).toEqual(['pat_sem_nf', 'pat_manutencao'])
+  })
+  it('pendenciasDeBens: ordem nota, valor, local; omite as zeradas', () => {
+    const t = [r('pat_sem_local', 3), r('pat_sem_nf', 5), r('pat_sem_valor', 0), r('pat_proposta', 2)]
+    expect(pendenciasDeBens(t).map(x => [x.tipo, x.qtd])).toEqual([['pat_sem_nf', 5], ['pat_sem_local', 3]])
+    expect(pendenciasDeBens([r('pat_sem_nf', 0)])).toEqual([])
   })
 })

@@ -44,7 +44,9 @@ export const TIPOS: Record<string, { label: string; href: string }> = {
   pat_manutencao: { label: 'Manutenção de bens', href: '/patrimonio' },
   pat_devolucao: { label: 'Devolução de empréstimos', href: '/patrimonio' },
   pat_proposta: { label: 'Propostas da planilha', href: '/patrimonio' },
-  pat_regularizar: { label: 'Bens a regularizar', href: '/patrimonio' },
+  pat_sem_nf: { label: 'Sem nota fiscal', href: '/patrimonio' },
+  pat_sem_valor: { label: 'Sem valor de aquisição', href: '/patrimonio' },
+  pat_sem_local: { label: 'Sem local', href: '/patrimonio' },
   min_sem_lider: { label: 'Ministérios sem líder', href: '/ministerios' },
   grupo_sem_lider: { label: '2ou+ sem líder', href: '/admin/grupos' },
   membro_sem_vinculo: { label: 'Membros sem ministério e sem 2ou+', href: '/relatorios?area=igreja' },
@@ -95,3 +97,21 @@ export function agruparPorFaixa(items: PendenciaItem[]): { faixa: Faixa; label: 
 
 // A função devolve no máximo isto por tipo
 export const LIMITE_ITENS = 200
+
+// Bens a regularizar: uma pendência por tipo. Mostra a contagem de cada uma e só lista os bens quando são poucos.
+export const TIPOS_POR_PENDENCIA = ['pat_sem_nf', 'pat_sem_valor', 'pat_sem_local']
+export const LIMITE_LISTA_POR_PENDENCIA = 20
+
+export function ehPorPendencia(tipo: string): boolean {
+  return TIPOS_POR_PENDENCIA.includes(tipo)
+}
+
+// Tipos cujos itens vale buscar ao abrir o grupo: os com pendência, menos as pendências por tipo grandes demais para listar
+export function tiposParaCarregar(tipos: ResumoRow[]): ResumoRow[] {
+  return tipos.filter(t => t.qtd > 0 && (!ehPorPendencia(t.tipo) || t.qtd <= LIMITE_LISTA_POR_PENDENCIA))
+}
+
+// Pendências por tipo que têm bens, na ordem fixa (nota, valor, local)
+export function pendenciasDeBens(tipos: ResumoRow[]): ResumoRow[] {
+  return TIPOS_POR_PENDENCIA.map(id => tipos.find(t => t.tipo === id)).filter((t): t is ResumoRow => !!t && t.qtd > 0)
+}
