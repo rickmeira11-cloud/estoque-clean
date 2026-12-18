@@ -17,4 +17,9 @@ describe('mapeamento dos itens para o Dashboard', () => {
     const r = nomesPtBr([item('Zélia'), item('álvaro'), item('Ana'), item('Éder'), item('Bruno')])
     expect(r).toEqual(['álvaro', 'Ana', 'Bruno', 'Éder', 'Zélia'])
   })
+  it('nomesPtBr mantém homônimos e não altera a lista original', () => {
+    const itens = [item('Maria'), item('João'), item('Maria')]
+    expect(nomesPtBr(itens)).toEqual(['João', 'Maria', 'Maria'])
+    expect(itens.map(i => i.titulo)).toEqual(['Maria', 'João', 'Maria'])
+  })
 })

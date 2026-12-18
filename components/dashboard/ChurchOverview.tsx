@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import { misturaCriterios, tendenciaPresenca, CRITERIO_DATA } from '@/lib/presenca-tendencia'
 import { buscarItens, buscarResumo } from '@/lib/pendencias-api'
-import { nomesDosItens } from '@/lib/pendencias-dashboard'
+import { nomesDosItens, nomesPtBr } from '@/lib/pendencias-dashboard'
 import type { PendenciaItem, ResumoRow } from '@/lib/pendencias'
 
 // Destaque do Dashboard: membros, pendências, agenda e ministérios/grupos.
@@ -27,7 +27,6 @@ type ChurchData = {
   ativos: number
   novosMes: number
   aniversariantes: { id: string; name: string; dia: string }[]
-  semVinculo: Named[]
   cultosSemPresenca: { id: string; name: string; date: string }[]
   ministerios: number
   grupos: number
@@ -167,8 +166,6 @@ async function loadChurch(churchId: string): Promise<ChurchData> {
     aniversariantes: members.filter(m => m.birth_date && semana.includes(m.birth_date.slice(5, 10)))
       .sort((a, b) => semana.indexOf(a.birth_date.slice(5, 10)) - semana.indexOf(b.birth_date.slice(5, 10)))
       .map(m => ({ id: m.id, name: m.full_name, dia: brDay(m.birth_date) })),
-    semVinculo: members.filter(m => !emMinisterio.has(m.id) && !emGrupo.has(m.id))
-      .map(m => ({ id: m.id, name: m.full_name })).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')),
     cultosSemPresenca,
     presenca,
     possiveisLideres: members.filter(m => m.wants_to_host_group === 'Sim' && !lideresDeGrupo.has(m.id))
@@ -352,7 +349,7 @@ export default function ChurchOverview({ churchId, isAdmin }: { churchId: string
               <div style={title}><span>Pendências que pedem ação</span></div>
               <PendenciaLazy label="Ministérios sem líder" count={qtd('min_sem_lider')} carregar={listar('min_sem_lider')} href="/ministerios"/>
               <PendenciaLazy label="2ou+ sem líder" count={qtd('grupo_sem_lider')} carregar={listar('grupo_sem_lider')} href="/admin/grupos"/>
-              <Pendencia label="Membros sem ministério e sem 2ou+" items={data.semVinculo.map(m => m.name)} href="/relatorios?area=igreja"/>
+              <PendenciaLazy label="Membros sem ministério e sem 2ou+" count={qtd('membro_sem_vinculo')} carregar={listar('membro_sem_vinculo', nomesPtBr)} href="/relatorios?area=igreja"/>
               <Pendencia label={`Cultos sem presença (últimos ${CULTOS_DIAS} dias)`} items={data.cultosSemPresenca.map(c => `${brDay(c.date)} · ${c.name}`)} href="/admin/eventos"/>
             </div>
             {agenda}
