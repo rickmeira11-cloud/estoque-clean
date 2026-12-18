@@ -7,6 +7,8 @@
 --   Migration C: leitura = qualquer vinculo ativo (viewer/operator/admin); escrita admin: churches(update; insert so super), ministries, event_types/_fields/attachments/field_members/field_values,
 --   small_groups(+members), products delete; operator (admin/operator): products insert/update, stock_movements insert, ministry_schedules insert/update, physical_inventories(+items) insert/update.
 --   audit_log insert: qualquer vinculo ativo (viewer e operator tambem)   Store (store_sale_items, commission_tiers, commissions, sales_goals, product_variants): ninguem de sessao escreve.
+--   Migration E (store_*): leitura = qualquer vinculo ativo; store_orders/products/sales insert e orders/products update = operator (admin/operator); store_products delete = admin; demais store_* sem escrita de sessao.
+--   'ok(dup)' tambem cobre 23502/23503/23514 (a RLS deixou passar e a constraint barrou); DEL 'fk' = RLS permitiu e uma FK barrou.
 -- 'ok(dup)' = a RLS deixou passar e a unicidade barrou (conta como permitido). Qualquer 'ERRO' e falha do teste. Sem e-mails reais: o repositorio e publico.
 do $t$
 declare bnu uuid := '8db14705-9da8-4844-8b01-a73845297831'; tbo uuid;
@@ -14,7 +16,7 @@ declare bnu uuid := '8db14705-9da8-4844-8b01-a73845297831'; tbo uuid;
   v_prod uuid; v_loc uuid; v_et uuid; v_etf uuid; v_evt uuid; v_sg uuid; v_inv uuid; v_mem uuid; v_sched uuid; v_mm uuid; v_min uuid; sid uuid; k int; i int; n int;
   nomes text[] := array['ANON','VIEWER','OPERATOR','ADMIN_BNU','OUTRA_IGREJA','VINCULO_DESATIVADO','PERFIL_DESATIVADO'];
   uids uuid[]; out text := ''; sel text; ins text; upd text; del text; tab text;
-  tabs text[] := array['locations','ministry_schedule_members','events','product_categories','recurring_events','product_locations','audit_log','store_sale_items','store_commission_tiers','store_commissions','store_sales_goals','store_product_variants','churches','products','stock_movements','ministry_schedules','ministries','physical_inventories','physical_inventory_items','event_types','event_type_fields','event_attachments','event_field_members','event_field_values','small_groups','small_group_members'];
+  tabs text[] := array['locations','ministry_schedule_members','events','product_categories','recurring_events','product_locations','audit_log','store_sale_items','store_commission_tiers','store_commissions','store_sales_goals','store_product_variants','churches','products','stock_movements','ministry_schedules','ministries','physical_inventories','physical_inventory_items','event_types','event_type_fields','event_attachments','event_field_members','event_field_values','small_groups','small_group_members','store_account_movements','store_accounts','store_card_brands','store_card_rates','store_cash_closing','store_cash_movements','store_cash_sessions','store_order_items','store_orders','store_payable_items','store_payables','store_people','store_product_images','store_products','store_receivable_items','store_receivables','store_return_items','store_returns','store_sale_installments','store_sales','store_settings','store_stock_entries','store_stock_entry_items'];
   seeds text[]; inss text[]; upds text[]; sels text[]; sids uuid[] := array[]::uuid[];
 begin
   select id into tbo from churches where name='POIEMA TBO';
@@ -25,6 +27,7 @@ begin
   select p.id into pd from profiles p join user_churches uc on uc.user_id=p.id where p.role='admin' and p.is_active and uc.is_active and uc.church_id=bnu and (select count(*) from user_churches x where x.user_id=p.id and x.is_active)=1 and p.id not in (adm,vw,op,vd) order by p.id limit 1;
   select p.id into outra from profiles p join user_churches uc on uc.user_id=p.id where p.role='admin' and p.is_active and uc.is_active and uc.church_id=tbo and p.id not in (adm,vw,op,vd,pd) limit 1;
   update user_churches set is_active=false where user_id=outra and church_id=bnu;
+  update profiles set church_id=tbo where id=outra; -- perfil simulado da OUTRA_IGREJA aponta para a propria igreja
   update profiles set role='viewer' where id=vw;
   update profiles set role='operator' where id=op;
   update user_churches set is_active=false where user_id=vd and church_id=bnu;
@@ -67,7 +70,30 @@ begin
     format($f$insert into event_field_members(event_id,field_id,member_id) values (%L,%L,%L) returning id$f$, v_evt, v_etf, v_mem),
     format($f$insert into event_field_values(event_id,field_id) values (%L,%L) returning id$f$, v_evt, v_etf),
     format($f$insert into small_groups(church_id,name,weekday,time) values (%L,'TESTE seed 2','quarta','19:00') returning id$f$, bnu),
-    format($f$insert into small_group_members(small_group_id,member_id) values (%L,%L) returning id$f$, v_sg, v_mem)];
+    format($f$insert into small_group_members(small_group_id,member_id) values (%L,%L) returning id$f$, v_sg, v_mem),
+    format($f$select id from public.store_account_movements where church_id=%L limit 1$f$, bnu),
+    format($f$select id from public.store_accounts where church_id=%L limit 1$f$, bnu),
+    format($f$select id from public.store_card_brands where church_id=%L limit 1$f$, bnu),
+    format($f$select id from public.store_card_rates where church_id=%L limit 1$f$, bnu),
+    format($f$select id from public.store_cash_closing where church_id=%L limit 1$f$, bnu),
+    format($f$select id from public.store_cash_movements where church_id=%L limit 1$f$, bnu),
+    format($f$select id from public.store_cash_sessions where church_id=%L limit 1$f$, bnu),
+    format($f$select id from public.store_order_items where church_id=%L limit 1$f$, bnu),
+    format($f$select id from public.store_orders where church_id=%L limit 1$f$, bnu),
+    format($f$select id from public.store_payable_items where church_id=%L limit 1$f$, bnu),
+    format($f$select id from public.store_payables where church_id=%L limit 1$f$, bnu),
+    format($f$select id from public.store_people where church_id=%L limit 1$f$, bnu),
+    format($f$select id from public.store_product_images where church_id=%L limit 1$f$, bnu),
+    format($f$select id from public.store_products where church_id=%L limit 1$f$, bnu),
+    format($f$select id from public.store_receivable_items where church_id=%L limit 1$f$, bnu),
+    format($f$select id from public.store_receivables where church_id=%L limit 1$f$, bnu),
+    format($f$select id from public.store_return_items where church_id=%L limit 1$f$, bnu),
+    format($f$select id from public.store_returns where church_id=%L limit 1$f$, bnu),
+    format($f$select id from public.store_sale_installments where church_id=%L limit 1$f$, bnu),
+    format($f$select id from public.store_sales where church_id=%L limit 1$f$, bnu),
+    format($f$select id from public.store_settings where church_id=%L limit 1$f$, bnu),
+    format($f$select id from public.store_stock_entries where church_id=%L limit 1$f$, bnu),
+    format($f$select id from public.store_stock_entry_items where church_id=%L limit 1$f$, bnu)];
   inss := array[
     format($f$insert into locations(church_id,name) values (%L,'TESTE ins')$f$, bnu),
     format($f$insert into ministry_schedule_members(schedule_id,member_id) values (%L,%L)$f$, v_sched, v_mm),
@@ -94,7 +120,30 @@ begin
     format($f$insert into event_field_members(event_id,field_id,member_id) values (%L,%L,%L)$f$, v_evt, v_etf, v_mem),
     format($f$insert into event_field_values(event_id,field_id) values (%L,%L)$f$, v_evt, v_etf),
     format($f$insert into small_groups(church_id,name,weekday,time) values (%L,'TESTE ins','quarta','19:00')$f$, bnu),
-    format($f$insert into small_group_members(small_group_id,member_id) values (%L,%L)$f$, v_sg, v_mem)];
+    format($f$insert into small_group_members(small_group_id,member_id) values (%L,%L)$f$, v_sg, v_mem),
+    format($f$insert into public.store_account_movements(church_id) values (%L)$f$, bnu),
+    format($f$insert into public.store_accounts(church_id) values (%L)$f$, bnu),
+    format($f$insert into public.store_card_brands(church_id) values (%L)$f$, bnu),
+    format($f$insert into public.store_card_rates(church_id) values (%L)$f$, bnu),
+    format($f$insert into public.store_cash_closing(church_id) values (%L)$f$, bnu),
+    format($f$insert into public.store_cash_movements(church_id) values (%L)$f$, bnu),
+    format($f$insert into public.store_cash_sessions(church_id) values (%L)$f$, bnu),
+    format($f$insert into public.store_order_items(church_id) values (%L)$f$, bnu),
+    format($f$insert into public.store_orders(church_id) values (%L)$f$, bnu),
+    format($f$insert into public.store_payable_items(church_id) values (%L)$f$, bnu),
+    format($f$insert into public.store_payables(church_id) values (%L)$f$, bnu),
+    format($f$insert into public.store_people(church_id) values (%L)$f$, bnu),
+    format($f$insert into public.store_product_images(church_id) values (%L)$f$, bnu),
+    format($f$insert into public.store_products(church_id) values (%L)$f$, bnu),
+    format($f$insert into public.store_receivable_items(church_id) values (%L)$f$, bnu),
+    format($f$insert into public.store_receivables(church_id) values (%L)$f$, bnu),
+    format($f$insert into public.store_return_items(church_id) values (%L)$f$, bnu),
+    format($f$insert into public.store_returns(church_id) values (%L)$f$, bnu),
+    format($f$insert into public.store_sale_installments(church_id) values (%L)$f$, bnu),
+    format($f$insert into public.store_sales(church_id) values (%L)$f$, bnu),
+    format($f$insert into public.store_settings(church_id) values (%L)$f$, bnu),
+    format($f$insert into public.store_stock_entries(church_id) values (%L)$f$, bnu),
+    format($f$insert into public.store_stock_entry_items(church_id) values (%L)$f$, bnu)];
   -- linhas da BNU visiveis / alteraveis (as tabelas sem church_id passam pelo pai)
   sels := array[
     format('select count(*) from public.locations where church_id=%L', bnu),
@@ -122,7 +171,30 @@ begin
     format('select count(*) from public.event_field_members where event_id=%L', v_evt),
     format('select count(*) from public.event_field_values where event_id=%L', v_evt),
     format('select count(*) from public.small_groups where church_id=%L', bnu),
-    format('select count(*) from public.small_group_members where small_group_id=%L', v_sg)];
+    format('select count(*) from public.small_group_members where small_group_id=%L', v_sg),
+    format('select count(*) from public.store_account_movements where church_id=%L', bnu),
+    format('select count(*) from public.store_accounts where church_id=%L', bnu),
+    format('select count(*) from public.store_card_brands where church_id=%L', bnu),
+    format('select count(*) from public.store_card_rates where church_id=%L', bnu),
+    format('select count(*) from public.store_cash_closing where church_id=%L', bnu),
+    format('select count(*) from public.store_cash_movements where church_id=%L', bnu),
+    format('select count(*) from public.store_cash_sessions where church_id=%L', bnu),
+    format('select count(*) from public.store_order_items where church_id=%L', bnu),
+    format('select count(*) from public.store_orders where church_id=%L', bnu),
+    format('select count(*) from public.store_payable_items where church_id=%L', bnu),
+    format('select count(*) from public.store_payables where church_id=%L', bnu),
+    format('select count(*) from public.store_people where church_id=%L', bnu),
+    format('select count(*) from public.store_product_images where church_id=%L', bnu),
+    format('select count(*) from public.store_products where church_id=%L', bnu),
+    format('select count(*) from public.store_receivable_items where church_id=%L', bnu),
+    format('select count(*) from public.store_receivables where church_id=%L', bnu),
+    format('select count(*) from public.store_return_items where church_id=%L', bnu),
+    format('select count(*) from public.store_returns where church_id=%L', bnu),
+    format('select count(*) from public.store_sale_installments where church_id=%L', bnu),
+    format('select count(*) from public.store_sales where church_id=%L', bnu),
+    format('select count(*) from public.store_settings where church_id=%L', bnu),
+    format('select count(*) from public.store_stock_entries where church_id=%L', bnu),
+    format('select count(*) from public.store_stock_entry_items where church_id=%L', bnu)];
   upds := array[
     format('update public.locations set church_id=church_id where church_id=%L', bnu),
     format('update public.ministry_schedule_members set schedule_id=schedule_id where schedule_id=%L', v_sched),
@@ -149,7 +221,30 @@ begin
     format('update public.event_field_members set event_id=event_id where event_id=%L', v_evt),
     format('update public.event_field_values set event_id=event_id where event_id=%L', v_evt),
     format('update public.small_groups set church_id=church_id where church_id=%L', bnu),
-    format('update public.small_group_members set small_group_id=small_group_id where small_group_id=%L', v_sg)];
+    format('update public.small_group_members set small_group_id=small_group_id where small_group_id=%L', v_sg),
+    format('update public.store_account_movements set church_id=church_id where church_id=%L', bnu),
+    format('update public.store_accounts set church_id=church_id where church_id=%L', bnu),
+    format('update public.store_card_brands set church_id=church_id where church_id=%L', bnu),
+    format('update public.store_card_rates set church_id=church_id where church_id=%L', bnu),
+    format('update public.store_cash_closing set church_id=church_id where church_id=%L', bnu),
+    format('update public.store_cash_movements set church_id=church_id where church_id=%L', bnu),
+    format('update public.store_cash_sessions set church_id=church_id where church_id=%L', bnu),
+    format('update public.store_order_items set church_id=church_id where church_id=%L', bnu),
+    format('update public.store_orders set church_id=church_id where church_id=%L', bnu),
+    format('update public.store_payable_items set church_id=church_id where church_id=%L', bnu),
+    format('update public.store_payables set church_id=church_id where church_id=%L', bnu),
+    format('update public.store_people set church_id=church_id where church_id=%L', bnu),
+    format('update public.store_product_images set church_id=church_id where church_id=%L', bnu),
+    format('update public.store_products set church_id=church_id where church_id=%L', bnu),
+    format('update public.store_receivable_items set church_id=church_id where church_id=%L', bnu),
+    format('update public.store_receivables set church_id=church_id where church_id=%L', bnu),
+    format('update public.store_return_items set church_id=church_id where church_id=%L', bnu),
+    format('update public.store_returns set church_id=church_id where church_id=%L', bnu),
+    format('update public.store_sale_installments set church_id=church_id where church_id=%L', bnu),
+    format('update public.store_sales set church_id=church_id where church_id=%L', bnu),
+    format('update public.store_settings set church_id=church_id where church_id=%L', bnu),
+    format('update public.store_stock_entries set church_id=church_id where church_id=%L', bnu),
+    format('update public.store_stock_entry_items set church_id=church_id where church_id=%L', bnu)];
 
   for k in 1..array_length(tabs,1) loop
     if seeds[k] is not null then execute seeds[k] into sid; sids := sids || sid; else sids := sids || gen_random_uuid(); end if;
@@ -161,9 +256,9 @@ begin
       if uids[i] is null then perform set_config('request.jwt.claims','{}',true); set local role anon;
       else perform set_config('request.jwt.claims', json_build_object('sub',uids[i],'role','authenticated')::text, true); set local role authenticated; end if;
       begin execute sels[k] into n; sel := n::text; exception when others then sel := 'bloq'; end;
-      begin execute inss[k]; ins := 'ok'; exception when others then ins := case when sqlstate='42501' then 'bloq' when sqlstate='23505' then 'ok(dup)' else 'ERRO'||sqlstate end; end;
+      begin execute inss[k]; ins := 'ok'; exception when others then ins := case when sqlstate='42501' then 'bloq' when sqlstate in ('23505','23502','23503','23514') then 'ok(dup)' else 'ERRO'||sqlstate end; end;
       begin execute upds[k]; get diagnostics n = row_count; upd := case when n>1 then '>=1' else n::text end; exception when others then upd := 'bloq'; end;
-      begin execute format('delete from public.%I where id=%L', tab, sids[k]); get diagnostics n = row_count; del := n::text; exception when others then del := 'bloq'; end;
+      begin execute format('delete from public.%I where id=%L', tab, sids[k]); get diagnostics n = row_count; del := n::text; exception when others then del := case when sqlstate='23503' then 'fk' else 'bloq' end; end;
       reset role;
       out := out || ' ' || nomes[i] || '=' || sel || '/' || ins || '/' || upd || '/' || del;
       -- reposicao da semente apagada, para a proxima persona
@@ -173,5 +268,8 @@ begin
   -- Migration D: nenhuma politica pode ficar TO public (esperado 0); e anon sem privilegio em nenhuma tabela
   select count(*) into n from pg_policies where schemaname='public' and 'public' = any(roles);
   out := out || E'\npoliticas_public=' || n;
+  -- Migration E: nenhuma politica de store_* pode depender de get_my_profile()/profiles (esperado 0)
+  select count(*) into n from pg_policies where schemaname='public' and tablename like 'store\_%' and (qual ilike '%get_my_profile%' or with_check ilike '%get_my_profile%' or qual ilike '%profiles%' or with_check ilike '%profiles%');
+  out := out || E'\nstore_policies_get_my_profile=' || n;
   raise exception E'RESULTADO %', out;
 end $t$;
