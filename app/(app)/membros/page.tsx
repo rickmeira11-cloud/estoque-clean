@@ -9,7 +9,7 @@ import StatusBadge, { ActiveBadge } from '@/components/ui/StatusBadge'
 import { useEffect, useState, useMemo } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useProfile } from '@/hooks/useProfile'
-import { changedFields, mergeLocked, unlockField, memberOrigin, filterMembers, distinctValues, splitMinistries, NO_FILTERS, type MemberFilters } from '@/lib/members-gestao'
+import { changedFields, auditFieldNames, filledFieldNames, mergeLocked, unlockField, memberOrigin, filterMembers, distinctValues, splitMinistries, NO_FILTERS, type MemberFilters } from '@/lib/members-gestao'
 
 type Member = {
   id: string
@@ -272,12 +272,7 @@ export default function MembrosPage() {
       return
     }
 
-    // Diff para audit_log
-    const changed: Record<string, { de: unknown; para: unknown }> = {}
-    for (const key of changedKeys) {
-      changed[key] = { de: selected[key as keyof Member] ?? null, para: (payload as Record<string, unknown>)[key] ?? null }
-    }
-
+    // Auditoria só com os nomes dos campos alterados (sem valores)
     {
       const { error: logErr } = await sb.from('audit_log').insert({
         church_id: profile.church_id,
@@ -286,8 +281,8 @@ export default function MembrosPage() {
         entity: 'members',
         entity_id: selected.id,
         description: `Editou membro ${selected.full_name}`,
-        old_data: Object.fromEntries(Object.entries(changed).map(([k, v]) => [k, v.de])),
-        new_data: Object.fromEntries(Object.entries(changed).map(([k, v]) => [k, v.para])),
+        old_data: null,
+        new_data: auditFieldNames(changedKeys),
       })
       if (logErr) setLogWarn('A edição foi salva, mas o registro no histórico (audit_log) falhou. Avise o responsável pelo sistema.')
     }
@@ -391,7 +386,7 @@ export default function MembrosPage() {
         entity_id: inserted!.id,
         description: `Cadastrou manualmente o membro ${name}`,
         old_data: null,
-        new_data: payload,
+        new_data: auditFieldNames(filledFieldNames(payload)),
       })
       if (logErr) setLogWarn('O membro foi cadastrado, mas o registro no histórico (audit_log) falhou. Avise o responsável pelo sistema.')
     }

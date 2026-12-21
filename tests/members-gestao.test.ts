@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { changedFields, mergeLocked, unlockField, lockableOnly, memberOrigin, filterMembers, distinctValues, NO_FILTERS } from '@/lib/members-gestao'
+import { changedFields, mergeLocked, unlockField, lockableOnly, memberOrigin, filterMembers, distinctValues, NO_FILTERS, auditFieldNames, filledFieldNames } from '@/lib/members-gestao'
 
 describe('campos travados', () => {
   it('detecta só o que mudou, tratando vazio e nulo como iguais', () => {
@@ -43,4 +43,16 @@ describe('filtros', () => {
   it('sem vínculo exclui quem tem vínculo ativo', () => expect(ids({ semVinculo: true }, ['1', '3'])).toEqual(['2']))
   it('filtros combinam', () => expect(ids({ status: 'ativos', bairro: 'centro', ministerio: 'Louvor' })).toEqual(['1']))
   it('distinctValues junta variações de caixa', () => expect(distinctValues(['Centro', 'centro ', null, 'Vila'])).toEqual(['Centro', 'Vila']))
+})
+
+describe('auditoria sem valores', () => {
+  it('só nomes dos campos, ordenados', () => expect(auditFieldNames(['phone', 'city'])).toEqual({ fields: ['city', 'phone'] }))
+  it('cadastro novo: nomes dos campos preenchidos, sem controle nem vazios', () => {
+    const p = { church_id: 'x', source_row_id: null, submitted_at: 't', email: 'a@example.invalid', full_name: 'Fulano', phone: '', city: null, is_active: true }
+    expect(filledFieldNames(p)).toEqual(['email', 'full_name', 'is_active'])
+  })
+  it('nenhum valor aparece no resultado', () => {
+    const out = JSON.stringify(auditFieldNames(filledFieldNames({ full_name: 'Fulano Secreto', phone: '999' })))
+    expect(out).not.toContain('Secreto'); expect(out).not.toContain('999')
+  })
 })

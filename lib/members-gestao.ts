@@ -69,3 +69,14 @@ export function distinctValues(values: (string | null | undefined)[]): string[] 
   for (const v of values) { const t = (v ?? '').trim(); if (t && !seen.has(norm(t))) seen.set(norm(t), t) }
   return [...seen.values()].sort((a, b) => a.localeCompare(b, 'pt-BR'))
 }
+
+// Auditoria sem valores: o log guarda só QUAIS campos mudaram/foram preenchidos, nunca o conteúdo.
+export function auditFieldNames(fields: string[]): { fields: string[] } {
+  return { fields: [...fields].sort() }
+}
+
+// Campos preenchidos num cadastro novo (nomes apenas); ignora chaves de controle
+const CONTROL_KEYS = new Set(['church_id', 'source_row_id', 'submitted_at', 'updated_at'])
+export function filledFieldNames(payload: Row): string[] {
+  return Object.keys(payload).filter(k => !CONTROL_KEYS.has(k) && payload[k] !== null && payload[k] !== undefined && payload[k] !== '')
+}
