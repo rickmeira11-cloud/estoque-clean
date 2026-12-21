@@ -157,7 +157,6 @@ export default function MovimentacoesPage() {
         destination_location_id: (type === 'out' || type === 'transfer') ? (destLocationId || null) : null,
         ministry_id:             (type === 'out') ? (ministryId || null) : null,
         event_id:                (type === 'out') ? (eventId || null) : null,
-        event_id:                (type === 'out') ? (eventId || null) : null,
         supplier:                (type === 'in') ? (supplier || null) : null,
         unit_cost:               (type === 'in' && unitCost) ? parseFloat(unitCost) : null,
       })

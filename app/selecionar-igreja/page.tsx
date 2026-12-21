@@ -5,6 +5,13 @@ import Image from 'next/image'
 
 const ACTIVE_CHURCH_KEY = 'gestoque_active_church'
 
+// Relacao many-to-one: o PostgREST devolve um objeto (nao lista) em `church`.
+type UserChurchRow = {
+  church_id: string
+  role: string
+  church: { id: string; name: string; city: string | null; state: string | null; logo_url: string | null; is_active: boolean } | null
+}
+
 export default function SelecionarIgrejaPage() {
   const [churches, setChurches] = useState([])
   const [loading,  setLoading]  = useState(true)
@@ -24,6 +31,7 @@ export default function SelecionarIgrejaPage() {
         .select('church_id, role, church:churches(id,name,city,state,logo_url,is_active)')
         .eq('user_id', user.id)
         .eq('is_active', true)
+        .returns<UserChurchRow[]>()
 
       const active = (data || []).filter(d => d.church?.is_active)
 
@@ -37,10 +45,10 @@ export default function SelecionarIgrejaPage() {
 
       setChurches(active.map(d => ({
         id: d.church_id,
-        name: d.church.name,
-        city: d.church.city,
-        state: d.church.state,
-        logo_url: d.church.logo_url,
+        name: d.church!.name,
+        city: d.church!.city,
+        state: d.church!.state,
+        logo_url: d.church!.logo_url,
         role: d.role,
       })))
     } catch (e) {
