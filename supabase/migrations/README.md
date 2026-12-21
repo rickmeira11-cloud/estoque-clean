@@ -33,3 +33,23 @@ pois reabriria a leitura de `members` para `anon`. Ao reordenar ou renumerar arq
 Em 18/12/2026 o historico foi alinhado: as versoes do banco passaram a ser os prefixos dos arquivos
 (50 migrations), as de inspecao (`inspect_members_table`, `get_members_columns`, `check_members_indexes`)
 sairam do historico, e 7 migrations aplicadas fora do repositorio ganharam arquivo (idempotentes).
+
+## Lista de bloqueio de membros anonimizados (`members_bloqueados`)
+
+A migration `20261217000027_members_anonimizar` cria `public.members_bloqueados` (`church_id` + sha256 do e-mail
+normalizado). Quando um membro e anonimizado (`anonymize_member`), o e-mail dele entra nessa lista e o sync e o
+cadastro manual passam a recusa-lo (o sync ignora a linha e registra so a contagem; a trigger `members_bloqueio_email`
+barra qualquer INSERT/UPDATE de e-mail bloqueado).
+
+**Desbloquear exige SQL manual, de proposito.** A tabela nao tem policy de INSERT, UPDATE nem DELETE para ninguem de
+sessao (nem admin); so a funcao `anonymize_member` grava. Para liberar um e-mail (por exemplo, se o titular pedir para
+voltar), rode como dono, no SQL Editor, depois de conferir com quem pediu:
+
+```sql
+delete from public.members_bloqueados
+where church_id = '<id da igreja>'
+  and email_hash = encode(extensions.digest(lower(btrim('<e-mail>')), 'sha256'), 'hex');
+```
+
+Isso so libera o e-mail; os dados anonimizados NAO voltam (a anonimizacao nao e reversivel). Nao coloque e-mails reais
+em arquivos versionados: o repositorio e publico.
