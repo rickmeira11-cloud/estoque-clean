@@ -132,6 +132,9 @@ function FormField({ label, children, half }: { label: string; children: React.R
   )
 }
 
+// Filtros lado a lado: cada select divide o espaço e só quebra de linha quando não cabe
+const SEL = { flex: '1 1 150px', width: 'auto', minWidth: 0 } as const
+
 export default function MembrosPage() {
   const { profile, isAdmin } = useProfile()
   const [members,  setMembers]  = useState<Member[]>([])
@@ -506,27 +509,27 @@ export default function MembrosPage() {
       </div>
 
       {/* Filtros */}
-      <div className="ui-input-row ui-mb" style={{ flexWrap: 'wrap' }}>
-        <select aria-label="Status" value={filters.status} onChange={e => setFilter('status', e.target.value as MemberFilters['status'])}>
+      <div className="ui-input-row ui-mb" style={{ flexWrap: 'wrap', alignItems: 'center' }}>
+        <select style={SEL} aria-label="Status" value={filters.status} onChange={e => setFilter('status', e.target.value as MemberFilters['status'])}>
           <option value="todos">Todos os status</option>
           <option value="ativos">Ativos</option>
           <option value="inativos">Inativos</option>
         </select>
-        <select aria-label="Bairro" value={filters.bairro} onChange={e => setFilter('bairro', e.target.value)}>
+        <select style={SEL} aria-label="Bairro" value={filters.bairro} onChange={e => setFilter('bairro', e.target.value)}>
           <option value="">Todos os bairros</option>
           {bairros.map(b => <option key={b} value={b}>{b}</option>)}
         </select>
-        <select aria-label="2ou+" value={filters.grupo} onChange={e => setFilter('grupo', e.target.value)}>
+        <select style={SEL} aria-label="2ou+" value={filters.grupo} onChange={e => setFilter('grupo', e.target.value)}>
           <option value="">Todos os 2ou+</option>
           <option value="__sem__">Sem 2ou+</option>
           {grupos.map(g => <option key={g} value={g}>{g}</option>)}
         </select>
-        <select aria-label="Ministério" value={filters.ministerio} onChange={e => setFilter('ministerio', e.target.value)}>
+        <select style={SEL} aria-label="Ministério" value={filters.ministerio} onChange={e => setFilter('ministerio', e.target.value)}>
           <option value="">Todos os ministérios</option>
           {ministerios.map(g => <option key={g} value={g}>{g}</option>)}
         </select>
-        <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px' }}>
-          <input type="checkbox" checked={filters.semVinculo} onChange={e => setFilter('semVinculo', e.target.checked)} />
+        <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', whiteSpace: 'nowrap', flexShrink: 0 }}>
+          <input type="checkbox" style={{ width: 'auto', flex: 'none' }} checked={filters.semVinculo} onChange={e => setFilter('semVinculo', e.target.checked)} />
           Sem vínculo
         </label>
         {filtering && <Button size="sm" icon="close" onClick={() => setFilters(NO_FILTERS)}>Limpar filtros</Button>}
