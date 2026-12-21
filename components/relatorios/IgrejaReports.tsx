@@ -214,7 +214,7 @@ export default function IgrejaReports() {
     return activeGroups.map(g => {
       const memberIds = [...new Set(groupMembers.filter(gm => gm.small_group_id === g.id).map(gm => gm.member_id))]
       const rows = memberIds
-        .map(id => ({ id, name: memberNameById[id] || id, phone: memberById[id]?.phone || null }))
+        .map(id => ({ id, name: memberNameById[id] || id, phone: exportPhone(memberById[id]) }))
         .sort((a, b) => a.name.localeCompare(b.name))
       return { id: g.id, name: g.name, count: memberIds.length, rows }
     }).sort((a, b) => b.count - a.count)

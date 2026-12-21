@@ -60,12 +60,15 @@ describe('auditoria sem valores', () => {
 })
 
 describe('telefone em relatório', () => {
-  it('só sai se aceitou comunicação', () => {
+  it('só sai se aceitou comunicação; senão mostra o aviso', () => {
     expect(exportPhone({ phone: '111', accepts_communication: true })).toBe('111')
-    expect(exportPhone({ phone: '111', accepts_communication: false })).toBeNull()
-    expect(exportPhone({ phone: '111', accepts_communication: null })).toBeNull()
-    expect(exportPhone({ phone: '', accepts_communication: true })).toBeNull()
-    expect(exportPhone(undefined)).toBeNull()
+    expect(exportPhone({ phone: '111', accepts_communication: false })).toBe('sem autorização de contato')
+    expect(exportPhone({ phone: '111', accepts_communication: null })).toBe('sem autorização de contato')
+    expect(exportPhone(undefined)).toBe('sem autorização de contato')
+  })
+  it('aceitou mas sem telefone: "—", diferente de quem não autorizou', () => {
+    expect(exportPhone({ phone: '', accepts_communication: true })).toBe('—')
+    expect(exportPhone({ phone: null, accepts_communication: true })).toBe('—')
   })
 })
 

@@ -81,9 +81,12 @@ export function filledFieldNames(payload: Row): string[] {
   return Object.keys(payload).filter(k => !CONTROL_KEYS.has(k) && payload[k] !== null && payload[k] !== undefined && payload[k] !== '')
 }
 
-// Telefone só sai em relatório/exportação se o membro aceitou comunicação (LGPD). Nulo = não aceitou.
-export function exportPhone(m: { phone?: string | null; accepts_communication?: boolean | null } | null | undefined): string | null {
-  return m?.accepts_communication === true ? (m.phone || null) : null
+// Telefone em relatório/exportação (LGPD): só aparece para quem aceitou comunicação.
+// Quem não aceitou mostra o aviso abaixo, diferente de quem aceitou mas não tem telefone ('—').
+export const SEM_AUTORIZACAO = 'sem autorização de contato'
+export function exportPhone(m: { phone?: string | null; accepts_communication?: boolean | null } | null | undefined): string {
+  if (m?.accepts_communication !== true) return SEM_AUTORIZACAO
+  return m.phone || '—'
 }
 
 // "Voltar ao valor da planilha": o sheet_snapshot já guarda o valor normalizado pelo mapeamento do sync
