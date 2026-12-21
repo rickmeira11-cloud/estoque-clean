@@ -85,3 +85,17 @@ export function filledFieldNames(payload: Row): string[] {
 export function exportPhone(m: { phone?: string | null; accepts_communication?: boolean | null } | null | undefined): string | null {
   return m?.accepts_communication === true ? (m.phone || null) : null
 }
+
+// "Voltar ao valor da planilha": o sheet_snapshot já guarda o valor normalizado pelo mapeamento do sync
+// (mapRowMembro/toSnapshot: data ISO, texto aparado, vazio = null, consentimento booleano). Basta regravá-lo.
+// Colunas NOT NULL não aceitam null: consentimento cai em false; nome vazio não é restaurado.
+export function restoreFromSnapshot(
+  snapshot: Record<string, unknown> | null | undefined, field: string,
+): { ok: true; value: unknown } | { ok: false; reason: 'sem_snapshot' | 'campo_invalido' | 'valor_invalido' } {
+  if (!snapshot) return { ok: false, reason: 'sem_snapshot' }
+  if (!LOCKABLE.includes(field) || !(field in snapshot)) return { ok: false, reason: 'campo_invalido' }
+  const v = snapshot[field] ?? null
+  if (field === 'accepts_communication') return { ok: true, value: v === true }
+  if (field === 'full_name' && (typeof v !== 'string' || !v.trim())) return { ok: false, reason: 'valor_invalido' }
+  return { ok: true, value: v }
+}

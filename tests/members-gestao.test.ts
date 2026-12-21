@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest'
-import { changedFields, mergeLocked, unlockField, lockableOnly, memberOrigin, filterMembers, distinctValues, NO_FILTERS, auditFieldNames, filledFieldNames, exportPhone } from '@/lib/members-gestao'
+import { mapRowMembro } from '@/lib/members-planilha'
+import { toSnapshot } from '@/lib/members-sync'
+import { changedFields, mergeLocked, unlockField, lockableOnly, memberOrigin, filterMembers, distinctValues, NO_FILTERS, auditFieldNames, filledFieldNames, exportPhone, restoreFromSnapshot } from '@/lib/members-gestao'
 
 describe('campos travados', () => {
   it('detecta só o que mudou, tratando vazio e nulo como iguais', () => {
@@ -65,4 +67,21 @@ describe('telefone em relatório', () => {
     expect(exportPhone({ phone: '', accepts_communication: true })).toBeNull()
     expect(exportPhone(undefined)).toBeNull()
   })
+})
+
+describe('voltar ao valor da planilha (regrava do sheet_snapshot)', () => {
+  const linha = {
+    'Carimbo de data/hora': '15/12/2026 21:30:00', 'Endereço de e-mail': 'ana@example.invalid', 'Nome completo': ' Ana Souza ',
+    'Data de nascimento (dd/mm/aaaa)': '05/03/1990', 'Seu Número de telefone/WhatsApp (com ddd)': ' (14) 99999-0000 ', 'Cidade': '',
+    'Você aceita receber comunicação (e-mail/whatsapp) por parte da igreja sobre eventos, ações e demais atividades?': 'Sim',
+  }
+  const snap = toSnapshot(mapRowMembro(linha)!) as Record<string, unknown>
+  it('data: volta no formato ISO que o banco usa', () => expect(restoreFromSnapshot(snap, 'birth_date')).toEqual({ ok: true, value: '1990-03-05' }))
+  it('telefone: volta aparado, como o sync grava', () => expect(restoreFromSnapshot(snap, 'phone')).toEqual({ ok: true, value: '(14) 99999-0000' }))
+  it('campo vazio na planilha: volta null', () => expect(restoreFromSnapshot(snap, 'city')).toEqual({ ok: true, value: null }))
+  it('consentimento volta booleano', () => expect(restoreFromSnapshot(snap, 'accepts_communication')).toEqual({ ok: true, value: true }))
+  it('consentimento ausente vira false (coluna não aceita null)', () => expect(restoreFromSnapshot({ accepts_communication: null }, 'accepts_communication')).toEqual({ ok: true, value: false }))
+  it('nome vazio não é restaurado', () => expect(restoreFromSnapshot({ full_name: '' }, 'full_name')).toEqual({ ok: false, reason: 'valor_invalido' }))
+  it('membro só do app (sem snapshot) não tem valor a restaurar', () => expect(restoreFromSnapshot(null, 'city')).toEqual({ ok: false, reason: 'sem_snapshot' }))
+  it('campo fora da planilha é recusado', () => { expect(restoreFromSnapshot(snap, 'is_active')).toEqual({ ok: false, reason: 'campo_invalido' }); expect(restoreFromSnapshot(snap, 'email')).toEqual({ ok: false, reason: 'campo_invalido' }) })
 })

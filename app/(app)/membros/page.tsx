@@ -9,7 +9,7 @@ import StatusBadge, { ActiveBadge } from '@/components/ui/StatusBadge'
 import { useEffect, useState, useMemo } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useProfile } from '@/hooks/useProfile'
-import { changedFields, auditFieldNames, filledFieldNames, mergeLocked, unlockField, memberOrigin, filterMembers, distinctValues, splitMinistries, NO_FILTERS, type MemberFilters } from '@/lib/members-gestao'
+import { restoreFromSnapshot, changedFields, auditFieldNames, filledFieldNames, mergeLocked, unlockField, memberOrigin, filterMembers, distinctValues, splitMinistries, NO_FILTERS, type MemberFilters } from '@/lib/members-gestao'
 
 type Member = {
   id: string
@@ -293,23 +293,30 @@ export default function MembrosPage() {
     await load()
   }
 
-  // "Voltar ao valor da planilha": remove a trava do campo. O sync volta a poder escrever nele
-  // (só quando a planilha mudar em relação à última cópia, como em qualquer campo).
+  // "Voltar ao valor da planilha": remove a trava e regrava o valor do sheet_snapshot (já normalizado pelo sync).
+  // Sem snapshot (membro só do app) não há valor da planilha: só a trava é removida ("Destravar campo").
   async function handleUnlock(field: string) {
     if (!selected || !profile) return
     const label = FIELD_LABEL[field] || field
-    if (!window.confirm(`Remover a trava de "${label}"? O sync volta a atualizar este campo pela planilha.`)) return
+    const restore = restoreFromSnapshot(selected.sheet_snapshot as Record<string, unknown> | null, field)
+    const msg = restore.ok
+      ? `Voltar "${label}" ao valor da planilha? O valor atual será substituído e a trava removida.`
+      : `Remover a trava de "${label}"? O valor atual é mantido; o sync volta a poder atualizar este campo.`
+    if (!window.confirm(msg)) return
     const sb = createClient()
     const next = unlockField(selected.app_locked_fields, field)
-    const { error } = await sb.from('members').update({ app_locked_fields: next }).eq('id', selected.id)
+    const { error } = await sb.from('members')
+      .update({ app_locked_fields: next, ...(restore.ok ? { [field]: restore.value, updated_at: new Date().toISOString() } : {}) })
+      .eq('id', selected.id)
     if (error) { setSaveErr(error.message); return }
     const { error: logErr } = await sb.from('audit_log').insert({
       church_id: profile.church_id, user_id: profile.id, action: 'member_unlocked', entity: 'members',
-      entity_id: selected.id, description: `Removeu a trava de campo: ${field}`, new_data: { fields: [field] },
+      entity_id: selected.id, description: `Removeu a trava de campo: ${field}${restore.ok ? ' (valor da planilha restaurado)' : ''}`,
+      new_data: { fields: [field] },
     })
     if (logErr) setLogWarn('A trava foi removida, mas o registro no histórico (audit_log) falhou. Avise o responsável pelo sistema.')
-    setSelected({ ...selected, app_locked_fields: next })
     await load()
+    setSelected(null)
   }
 
   function openCreate() {
@@ -596,7 +603,7 @@ export default function MembrosPage() {
                           <div key={f} style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px' }}>
                             <StatusBadge tone="warning">editado no app</StatusBadge>
                             <span style={{ flex: 1 }}>{FIELD_LABEL[f] || f}</span>
-                            {isAdmin && <Button size="sm" onClick={() => handleUnlock(f)}>Voltar ao valor da planilha</Button>}
+                            {isAdmin && <Button size="sm" onClick={() => handleUnlock(f)}>{memberOrigin(selected) === 'so_app' ? 'Destravar campo' : 'Voltar ao valor da planilha'}</Button>}
                           </div>
                         ))}
                       </div>
