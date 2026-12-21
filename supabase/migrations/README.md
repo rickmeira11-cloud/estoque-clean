@@ -19,6 +19,15 @@ O `Supabase Preview` falha quando banco e arquivos divergem.
    ```
 
    Confirme: `select version, name from supabase_migrations.schema_migrations order by version desc limit 3;`
+
+   Se o `update` falhar com `duplicate key` (`schema_migrations_pkey`), ja existe uma linha com o prefixo certo
+   (acontece quando a migration foi registrada antes). Nao force: confira as duas linhas e **apague a duplicata**
+   com o carimbo de data e hora, mantendo a de prefixo certo. Foi o caso das migrations `20261221000001` e `20261221000002`:
+
+   ```sql
+   delete from supabase_migrations.schema_migrations
+   where version = '20261221174306' and name = 'stock_movements_integridade';
+   ```
 5. **Regenere os tipos do banco.** O cliente do navegador usa `lib/supabase/database.types.ts` (tipo `Database`).
    Toda migration que cria/altera tabela, coluna, tipo ou funcao precisa regenerar esse arquivo **no mesmo commit**:
    `npx supabase gen types typescript --project-id lggbgqqnguoacuilbugm --schema public > lib/supabase/database.types.ts`
@@ -39,6 +48,14 @@ pois reabriria a leitura de `members` para `anon`. Ao reordenar ou renumerar arq
 Em 18/12/2026 o historico foi alinhado: as versoes do banco passaram a ser os prefixos dos arquivos
 (50 migrations), as de inspecao (`inspect_members_table`, `get_members_columns`, `check_members_indexes`)
 sairam do historico, e 7 migrations aplicadas fora do repositorio ganharam arquivo (idempotentes).
+
+## Estoque: gatilhos de `stock_movements` e view de saldo
+
+Desde 21/12/2026 as funcoes e os gatilhos de `public.stock_movements` estao versionados
+(`20261221000001_stock_movements_integridade` e `20261221000002_stock_movements_gatilhos`): integridade entre igrejas,
+checagem de saldo, auditoria, ultimo valor de compra e **um unico dono do saldo** (`fn_update_product_quantity`).
+A view `public.product_location_balance` e `security_invoker` (`20261221000003_view_saldo_security_invoker`): respeita o RLS
+de quem consulta. Mudancas nesses gatilhos ou na view entram por migration, com teste em `supabase/tests/` (rollback).
 
 ## Lista de bloqueio de membros anonimizados (`members_bloqueados`)
 
