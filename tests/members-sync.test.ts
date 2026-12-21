@@ -54,6 +54,42 @@ describe('mergeMember (planilha x edições feitas no app)', () => {
   })
 })
 
+describe('mergeMember com campos travados no app (app_locked_fields)', () => {
+  const base = { ...snap0(), sheet_snapshot: snap0() }
+  function snap0() { return toSnapshot(mapRowMembro(linha)!) }
+  it('campo travado: planilha mudou, não grava, não gera conflito e informa só o nome', () => {
+    const r = mergeMember({ ...base, city: 'Editada no app', app_locked_fields: ['city'] }, { ...snap0(), city: 'Nova' })
+    expect(r.changes).toEqual({})
+    expect(r.conflict).toBeNull()
+    expect(r.ignored).toEqual(['city'])
+    expect(r.snapshotChanged).toBe(true) // o snapshot continua sendo atualizado
+    expect(r.dataChanged).toBe(false)
+  })
+  it('campo não travado: grava normalmente, mesmo havendo outro travado', () => {
+    const r = mergeMember({ ...base, app_locked_fields: ['phone'] }, { ...snap0(), city: 'Nova' })
+    expect(r.changes).toEqual({ city: 'Nova' })
+    expect(r.ignored).toEqual([])
+  })
+  it('conflito: travado é pulado e o não travado, editado nos dois lados, ainda vira conflito', () => {
+    const r = mergeMember(
+      { ...base, city: 'App', neighborhood: 'Bairro app', app_locked_fields: ['city'] },
+      { ...snap0(), city: 'Planilha', neighborhood: 'Bairro planilha' },
+    )
+    expect(r.changes).toEqual({ neighborhood: 'Bairro planilha' })
+    expect(r.ignored).toEqual(['city'])
+    expect(r.conflict).toEqual({ old_data: { neighborhood: 'Bairro app' }, new_data: { neighborhood: 'Bairro planilha' } })
+  })
+  it('travado mas a planilha não mudou: nada a ignorar', () => {
+    const r = mergeMember({ ...base, city: 'Editada no app', app_locked_fields: ['city'] }, snap0())
+    expect(r.ignored).toEqual([])
+    expect(r.changes).toEqual({})
+  })
+  it('valores nunca aparecem em ignored', () => {
+    const r = mergeMember({ ...base, city: 'SEGREDO', app_locked_fields: ['city'] }, { ...snap0(), city: 'Nova' })
+    expect(JSON.stringify(r.ignored)).not.toContain('SEGREDO')
+  })
+})
+
 describe('membro criado manualmente (sem sheet_snapshot) e depois visto na planilha', () => {
   const manual = { full_name: 'Maria', phone: '999', birth_date: null, sheet_snapshot: null, submitted_at: '2026-12-16T10:00:00Z' }
   const linha = { full_name: 'Maria Souza', phone: '111', birth_date: '1990-01-02', submitted_at: '2026-12-10T10:00:00+00:00', source_row_id: 'x' }

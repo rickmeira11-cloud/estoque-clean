@@ -92,6 +92,7 @@ export async function POST(request: Request) {
     let updated   = 0
     let unchanged = 0
     let conflicts = 0
+    let locked_members = 0
     let skipped_no_email = 0
     let skipped_error    = 0
     // Sem nome nem e-mail: a resposta não pode expor dados pessoais de membros
@@ -155,7 +156,7 @@ export async function POST(request: Request) {
         continue
       }
 
-      const { changes, snapshotChanged, dataChanged, conflict } = mergeMember(current, snapshot)
+      const { changes, snapshotChanged, dataChanged, conflict, ignored } = mergeMember(current, snapshot)
       if (!snapshotChanged) { unchanged++; continue }
 
       // O valor substituído é registrado ANTES de gravar: sem registro, não sobrescreve
@@ -185,6 +186,21 @@ export async function POST(request: Request) {
       if (dataChanged) updated++
       else unchanged++
       if (conflict) conflicts++
+
+      // Campos que a planilha quis mudar mas estão travados no app: só os nomes vão para o log
+      if (ignored.length) {
+        locked_members++
+        const { error: lockLogError } = await sb.from('audit_log').insert({
+          church_id:   CHURCH_ID,
+          user_id:     userId,
+          action:      'member_sync_locked',
+          entity:      'members',
+          entity_id:   current.id,
+          description: `Sync ignorou campos travados no app: ${ignored.join(', ')}`,
+          new_data:    { fields: ignored },
+        })
+        if (lockLogError) console.error('[members/sync] falha ao registrar campos travados:', lockLogError.message)
+      }
     }
 
     const { count } = await sb
@@ -203,8 +219,8 @@ export async function POST(request: Request) {
         user_id: userId,
         action: 'members_synced',
         entity: 'members',
-        description: `Sincronização de membros${userId ? '' : ' (automática)'}: ${inserted} novo(s), ${updated} atualizado(s), ${unchanged} sem mudança, ${conflicts} conflito(s), ${skipped} pulado(s)`,
-        new_data: { inserted, updated, unchanged, conflicts, skipped_no_email, skipped_error, total },
+        description: `Sincronização de membros${userId ? '' : ' (automática)'}: ${inserted} novo(s), ${updated} atualizado(s), ${unchanged} sem mudança, ${conflicts} conflito(s), ${locked_members} com campo travado, ${skipped} pulado(s)`,
+        new_data: { inserted, updated, unchanged, conflicts, locked_members, skipped_no_email, skipped_error, total },
       })
       if (logError) console.error('[members/sync] falha ao registrar execução:', logError.message)
     }
@@ -215,6 +231,7 @@ export async function POST(request: Request) {
       updated,
       unchanged,
       conflicts,
+      locked_members,
       skipped,
       skipped_no_email,
       skipped_error,

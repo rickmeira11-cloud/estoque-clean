@@ -4,6 +4,10 @@
 // Um campo só é gravado quando o valor da planilha mudou em relação a essa cópia;
 // assim, edições feitas no app sobrevivem. Se app e planilha mudaram o mesmo
 // campo, a planilha vence e o valor substituído vira um conflito a registrar.
+//
+// Campos listados em members.app_locked_fields (editados no app) são pulados: a
+// planilha não os sobrescreve, mas o sheet_snapshot continua sendo atualizado. Os
+// nomes dos campos pulados voltam em `ignored` (só nomes, nunca valores).
 
 import type { LinhaMembro } from '@/lib/members-planilha'
 
@@ -40,7 +44,9 @@ export function latestByEmail<T extends LinhaMembro>(rows: T[]): T[] {
   return [...byEmail.values()]
 }
 
-export function mergeMember(db: Values & { sheet_snapshot?: Snapshot | null }, sheet: Snapshot) {
+export function mergeMember(db: Values & { sheet_snapshot?: Snapshot | null; app_locked_fields?: string[] | null }, sheet: Snapshot) {
+  const locked = new Set(db.app_locked_fields ?? [])
+  const ignored: string[] = []
   const changes: Values = {}
   const replaced: Values = {}
   const applied: Values = {}
@@ -55,6 +61,8 @@ export function mergeMember(db: Values & { sheet_snapshot?: Snapshot | null }, s
       const isData = (DATA_FIELDS as readonly string[]).includes(f)
       // submitted_at volta do banco em outro formato; é metadado, grava direto
       if (same(db[f], sheet[f])) continue
+      // Travado no app: a planilha não escreve (nem gera conflito); o snapshot segue atualizado
+      if (isData && locked.has(f)) { ignored.push(f); continue }
       changes[f] = sheet[f] ?? null
       if (isData && !same(db[f], previous[f])) {
         replaced[f] = db[f] ?? null
@@ -66,6 +74,7 @@ export function mergeMember(db: Values & { sheet_snapshot?: Snapshot | null }, s
   return {
     changes,
     snapshotChanged,
+    ignored,
     dataChanged: Object.keys(changes).some(f => (DATA_FIELDS as readonly string[]).includes(f)),
     conflict: Object.keys(replaced).length ? { old_data: replaced, new_data: applied } : null,
   }
