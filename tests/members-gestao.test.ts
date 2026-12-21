@@ -99,3 +99,25 @@ describe('confirmação de destravar', () => {
     expect(o.message).toContain('mantido'); expect(o.confirmLabel).toBe('Destravar')
   })
 })
+
+import { isAnonymized, nameMatches, anonymizeErrorMessage, NOME_ANONIMIZADO } from '@/lib/members-gestao'
+describe('anonimização (helpers)', () => {
+  it('isAnonymized usa anonymized_at', () => {
+    expect(isAnonymized({ anonymized_at: '2026-12-21T10:00:00Z' })).toBe(true)
+    expect(isAnonymized({ anonymized_at: null })).toBe(false)
+    expect(isAnonymized({})).toBe(false)
+  })
+  it('nameMatches ignora caixa e espaços, como o banco', () => {
+    expect(nameMatches('  fulano   DE tal ', 'Fulano de Tal')).toBe(true)
+    expect(nameMatches('Fulano', 'Fulano de Tal')).toBe(false)
+    expect(nameMatches('', '')).toBe(false)
+  })
+  it('traduz cada recusa do banco', () => {
+    expect(anonymizeErrorMessage('Ha uma conta de acesso ativa com este e-mail. Desative...')).toContain('Desative a conta')
+    expect(anonymizeErrorMessage('O nome digitado nao confere')).toContain('não confere')
+    expect(anonymizeErrorMessage('Membro ja anonimizado')).toContain('já foi anonimizado')
+    expect(anonymizeErrorMessage('Membro nao encontrado ou sem permissao')).toContain('sem permissão')
+    expect(anonymizeErrorMessage('boom')).toContain('Nada foi alterado')
+    expect(NOME_ANONIMIZADO).toBe('Membro anonimizado')
+  })
+})

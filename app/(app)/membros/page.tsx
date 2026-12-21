@@ -10,7 +10,7 @@ import { useEffect, useState, useMemo } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useProfile } from '@/hooks/useProfile'
 import { confirmDialog } from '@/components/ConfirmDialog'
-import { unlockConfirmOptions, restoreFromSnapshot, changedFields, auditFieldNames, filledFieldNames, mergeLocked, unlockField, memberOrigin, filterMembers, distinctValues, splitMinistries, NO_FILTERS, type MemberFilters } from '@/lib/members-gestao'
+import { unlockConfirmOptions, restoreFromSnapshot, changedFields, auditFieldNames, filledFieldNames, mergeLocked, unlockField, memberOrigin, isAnonymized, filterMembers, distinctValues, splitMinistries, NO_FILTERS, type MemberFilters } from '@/lib/members-gestao'
 
 type Member = {
   id: string
@@ -35,6 +35,7 @@ type Member = {
   updated_at: string
   app_locked_fields: string[] | null
   sheet_snapshot: unknown | null
+  anonymized_at: string | null
 }
 
 type EditForm = {
@@ -531,7 +532,7 @@ export default function MembrosPage() {
             { header: 'Bairro', sortValue: m => m.neighborhood || '', cell: m => m.neighborhood || '—' },
             { header: 'Telefone', cell: m => m.phone || '—' },
             { header: 'Ministério', sortValue: m => m.serves_in_ministry || '', cell: m => m.serves_in_ministry ? m.serves_in_ministry.split(',')[0].trim() : '—' },
-            { header: 'Status', align: 'center', cell: m => <ActiveBadge active={m.is_active} /> },
+            { header: 'Status', align: 'center', cell: m => isAnonymized(m) ? <StatusBadge tone="neutral">Anonimizado</StatusBadge> : <ActiveBadge active={m.is_active} /> },
             { header: 'Ações', kind: 'actions', cell: m => <Button size="sm" onClick={() => { setSelected(m); setEditing(false); setSaveErr(null) }}>Ver</Button> },
           ]}
         />
@@ -555,7 +556,7 @@ export default function MembrosPage() {
                 </div>
               </div>
               <div style={{ display: 'flex', gap: '8px', flexShrink: 0 }}>
-                {isAdmin && !editing && (
+                {isAdmin && !editing && !isAnonymized(selected) && (
                   <Button variant="primary" size="sm" icon="edit" onClick={() => openEdit(selected)}>Editar</Button>
                 )}
                 <Button size="sm" icon="close" aria-label="Fechar" onClick={() => !saving && (setSelected(null), setEditing(false))} />
@@ -590,8 +591,11 @@ export default function MembrosPage() {
                   </div>
                   <div style={{ marginTop: '12px', display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                     {selected.accepts_communication && <StatusBadge tone="info">Aceita comunicação</StatusBadge>}
-                    <ActiveBadge active={selected.is_active} />
+                    {isAnonymized(selected) ? <StatusBadge tone="neutral">Anonimizado em {fmtDate(selected.anonymized_at)}</StatusBadge> : <ActiveBadge active={selected.is_active} />}
                   </div>
+                  {isAnonymized(selected) && (
+                    <div style={{ marginTop: '10px', fontSize: '12px', color: 'var(--text-3)' }}>Os dados pessoais foram apagados e o e-mail está bloqueado para novos cadastros e para o sync. Não é possível editar.</div>
+                  )}
                   {(selected.app_locked_fields?.length ?? 0) > 0 && (
                     <div style={{ marginTop: '14px', paddingTop: '12px', borderTop: '1px solid var(--border)' }}>
                       <div className="ui-sub-title" style={{ marginBottom: 'var(--space-2)' }}>Editado no app</div>
@@ -601,7 +605,7 @@ export default function MembrosPage() {
                           <div key={f} style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px' }}>
                             <StatusBadge tone="warning">editado no app</StatusBadge>
                             <span style={{ flex: 1 }}>{FIELD_LABEL[f] || f}</span>
-                            {isAdmin && <Button size="sm" onClick={() => handleUnlock(f)}>{memberOrigin(selected) === 'so_app' ? 'Destravar campo' : 'Voltar ao valor da planilha'}</Button>}
+                            {isAdmin && !isAnonymized(selected) && <Button size="sm" onClick={() => handleUnlock(f)}>{memberOrigin(selected) === 'so_app' ? 'Destravar campo' : 'Voltar ao valor da planilha'}</Button>}
                           </div>
                         ))}
                       </div>

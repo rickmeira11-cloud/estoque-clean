@@ -109,3 +109,29 @@ export function unlockConfirmOptions(label: string, restores: boolean) {
     ? { title: 'Voltar ao valor da planilha', message: `Voltar "${label}" ao valor da planilha? O valor atual será substituído e a trava removida.`, confirmLabel: 'Voltar ao valor', danger: true }
     : { title: 'Destravar campo', message: `Remover a trava de "${label}"? O valor atual é mantido; o sync volta a poder atualizar este campo.`, confirmLabel: 'Destravar', danger: false }
 }
+
+// ---- Anonimização ----
+export const NOME_ANONIMIZADO = 'Membro anonimizado'
+
+export function isAnonymized(m: { anonymized_at?: string | null }): boolean {
+  return !!m.anonymized_at
+}
+
+// Mesma regra do banco: ignora caixa e espaços repetidos/nas pontas.
+function normName(s: string): string { return s.trim().replace(/\s+/g, ' ').toLowerCase() }
+export function nameMatches(typed: string, fullName: string): boolean {
+  const t = normName(typed)
+  return t !== '' && t === normName(fullName)
+}
+
+// Mensagem em português para cada recusa da função anonymize_member.
+export function anonymizeErrorMessage(message: string | null | undefined): string {
+  const m = (message || '').toLowerCase()
+  if (m.includes('conta de acesso ativa')) return 'Há uma conta de acesso ativa com este e-mail. Desative a conta antes de anonimizar o membro.'
+  if (m.includes('nome digitado')) return 'O nome digitado não confere com o do membro.'
+  if (m.includes('ja anonimizado')) return 'Este membro já foi anonimizado.'
+  if (m.includes('nao encontrado') || m.includes('sem permissao')) return 'Membro não encontrado ou sem permissão para anonimizar.'
+  return 'Não foi possível anonimizar o membro. Nada foi alterado.'
+}
+
+export type AnonymizePreview = { profiles_ativos: number; profiles_total: number; store_people: number }
