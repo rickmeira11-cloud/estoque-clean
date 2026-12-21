@@ -3,6 +3,7 @@ import Table from '@/components/ui/Table'
 import PageHeader from '@/components/ui/PageHeader'
 import Button from '@/components/ui/Button'
 import Card from '@/components/ui/Card'
+import Modal from '@/components/ui/Modal'
 import Icon from '@/components/ui/Icon'
 import SearchInput from '@/components/ui/SearchInput'
 import StatusBadge, { ActiveBadge } from '@/components/ui/StatusBadge'
@@ -10,7 +11,7 @@ import { useEffect, useState, useMemo } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useProfile } from '@/hooks/useProfile'
 import { confirmDialog } from '@/components/ConfirmDialog'
-import { unlockConfirmOptions, restoreFromSnapshot, changedFields, auditFieldNames, filledFieldNames, mergeLocked, unlockField, memberOrigin, isAnonymized, filterMembers, distinctValues, splitMinistries, NO_FILTERS, type MemberFilters } from '@/lib/members-gestao'
+import { unlockConfirmOptions, restoreFromSnapshot, changedFields, auditFieldNames, filledFieldNames, mergeLocked, unlockField, memberOrigin, isAnonymized, nameMatches, anonymizeErrorMessage, type AnonymizePreview, filterMembers, distinctValues, splitMinistries, NO_FILTERS, type MemberFilters } from '@/lib/members-gestao'
 
 type Member = {
   id: string
@@ -157,6 +158,13 @@ export default function MembrosPage() {
   const [linksErr,  setLinksErr]  = useState(false)
   // Falha ao gravar o log de auditoria: a edição foi salva, mas o registro não
   const [logWarn,   setLogWarn]   = useState<string | null>(null)
+  // Anonimizar membro (só admin da igreja; o banco confere de novo)
+  const [anonTarget,  setAnonTarget]  = useState<Member | null>(null)
+  const [anonPreview, setAnonPreview] = useState<AnonymizePreview | null>(null)
+  const [anonPrevErr, setAnonPrevErr] = useState(false)
+  const [anonName,    setAnonName]    = useState('')
+  const [anonBusy,    setAnonBusy]    = useState(false)
+  const [anonErr,     setAnonErr]     = useState<string | null>(null)
 
   useEffect(() => { if (profile?.church_id) load() }, [profile?.church_id])
   useEffect(() => { if (selected) loadLinks(selected.id); else { setMinistryLinks([]); setGroupLinks([]) } }, [selected?.id])
@@ -316,6 +324,23 @@ export default function MembrosPage() {
     if (logErr) setLogWarn('A trava foi removida, mas o registro no histórico (audit_log) falhou. Avise o responsável pelo sistema.')
     await load()
     setSelected(null)
+  }
+
+  async function openAnonymize(m: Member) {
+    setAnonTarget(m); setAnonName(''); setAnonErr(null); setAnonPreview(null); setAnonPrevErr(false)
+    const { data, error } = await createClient().rpc('members_anonymize_preview', { p_member_id: m.id })
+    if (error || !data) setAnonPrevErr(true)
+    else setAnonPreview(data as AnonymizePreview)
+  }
+
+  async function handleAnonymize() {
+    if (!anonTarget) return
+    setAnonBusy(true); setAnonErr(null)
+    const { error } = await createClient().rpc('anonymize_member', { p_member_id: anonTarget.id, p_confirm_name: anonName })
+    setAnonBusy(false)
+    if (error) { setAnonErr(anonymizeErrorMessage(error.message)); return }
+    setAnonTarget(null); setSelected(null); setEditing(false)
+    await load()
   }
 
   function openCreate() {
@@ -558,6 +583,9 @@ export default function MembrosPage() {
               <div style={{ display: 'flex', gap: '8px', flexShrink: 0 }}>
                 {isAdmin && !editing && !isAnonymized(selected) && (
                   <Button variant="primary" size="sm" icon="edit" onClick={() => openEdit(selected)}>Editar</Button>
+                )}
+                {isAdmin && !editing && !isAnonymized(selected) && (
+                  <Button variant="danger" size="sm" onClick={() => openAnonymize(selected)}>Anonimizar</Button>
                 )}
                 <Button size="sm" icon="close" aria-label="Fechar" onClick={() => !saving && (setSelected(null), setEditing(false))} />
               </div>
@@ -825,6 +853,32 @@ export default function MembrosPage() {
         </div>
       )}
 
+
+      {/* Modal de anonimização */}
+      {anonTarget && (
+        <Modal title="Anonimizar membro" subtitle={anonTarget.full_name} maxWidth="560px" busy={anonBusy} onClose={() => setAnonTarget(null)}
+          footer={<>
+            <Button onClick={() => setAnonTarget(null)} disabled={anonBusy}>Cancelar</Button>
+            <Button variant="danger" onClick={handleAnonymize} disabled={anonBusy || !nameMatches(anonName, anonTarget.full_name)}>{anonBusy ? 'Anonimizando...' : 'Anonimizar definitivamente'}</Button>
+          </>}>
+          <div className="ui-alert ui-alert-danger" role="alert"><Icon name="error" />Não dá para desfazer.</div>
+          <div style={{ fontSize: '13px', color: 'var(--text-1)', marginBottom: '12px' }}>
+            <strong>O que será apagado:</strong> nome, e-mail, telefone, endereço, bairro, cidade, nascimento, naturalidade, cônjuge, filhos, 2ou+, ministérios informados, o valor da planilha guardado (snapshot) e as travas de campo; a foto e a biografia nos ministérios; e os valores gravados no histórico (audit_log) deste membro. A aceitação de comunicação e o status ativo passam a &quot;não&quot;.
+          </div>
+          <div style={{ fontSize: '13px', color: 'var(--text-1)', marginBottom: '12px' }}>
+            <strong>O que continua:</strong> o registro em si (id, igreja, data de criação), os vínculos com ministérios e 2ou+ (sem nome) e, no histórico, só a ação e a data. O e-mail entra numa lista de bloqueio (guardado só como código), para o sync e o cadastro manual não recriarem o membro.
+          </div>
+          <div className="ui-alert ui-alert-warning" role="status"><Icon name="error" />A linha deste membro na planilha NÃO é apagada pelo app. Apague-a manualmente na planilha, fora do app.</div>
+          <div style={{ fontSize: '12px', color: 'var(--text-3)', marginBottom: '12px' }}>
+            {anonPrevErr ? 'Não foi possível conferir contas de acesso e cadastros da loja com o mesmo e-mail.'
+              : !anonPreview ? 'Conferindo contas de acesso e cadastros da loja com o mesmo e-mail...'
+              : <>Com o mesmo e-mail: {anonPreview.profiles_ativos} conta(s) de acesso ativa(s) (de {anonPreview.profiles_total}) e {anonPreview.store_people} cadastro(s) da loja. Estes não são alterados.{anonPreview.profiles_ativos > 0 && <> <strong>Desative a conta de acesso antes de anonimizar.</strong></>}</>}
+          </div>
+          <label className="ui-label" htmlFor="anon-nome">Digite o nome completo do membro para confirmar</label>
+          <input id="anon-nome" value={anonName} onChange={e => setAnonName(e.target.value)} autoComplete="off" disabled={anonBusy} />
+          {anonErr && <div className="ui-alert ui-alert-danger" role="alert" style={{ marginTop: '12px' }}><Icon name="error" />{anonErr}</div>}
+        </Modal>
+      )}
     </div>
   )
 }
