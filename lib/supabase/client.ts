@@ -1,6 +1,6 @@
-﻿import { createClient as createSupabaseClient } from '@supabase/supabase-js'
+﻿import { createClient as createSupabaseClient, type SupabaseClient } from '@supabase/supabase-js'
 
-let client: ReturnType<typeof createSupabaseClient> | null = null
+let client: SupabaseClient<any, 'public', any> | null = null
 
 export function createClient() {
   if (client) return client
