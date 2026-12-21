@@ -1,4 +1,5 @@
 'use client'
+import { exportPhone } from '@/lib/members-gestao'
 import { useEffect, useState, useMemo, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useProfile } from '@/hooks/useProfile'
@@ -158,7 +159,7 @@ export default function IgrejaReports() {
         const month = parseInt(m.birth_date.slice(5, 7), 10)
         return month === birthMonth
       })
-      .map(m => ({ ...m, day: parseInt(m.birth_date!.slice(8, 10), 10) }))
+      .map(m => ({ ...m, phone: exportPhone(m), day: parseInt(m.birth_date!.slice(8, 10), 10) }))
       .sort((a, b) => a.day - b.day)
   }, [activeMembers, birthMonth])
 
@@ -174,7 +175,7 @@ export default function IgrejaReports() {
   const activeMinistryMemberIds = useMemo(() => new Set(ministryMembers.map(m => m.member_id)), [ministryMembers])
   const activeGroupMemberIds = useMemo(() => new Set(groupMembers.map(m => m.member_id)), [groupMembers])
 
-  const membersWithoutMinistry = useMemo(() => activeMembers.filter(m => !activeMinistryMemberIds.has(m.id)), [activeMembers, activeMinistryMemberIds])
+  const membersWithoutMinistry = useMemo(() => activeMembers.filter(m => !activeMinistryMemberIds.has(m.id)).map(m => ({ ...m, phone: exportPhone(m) })), [activeMembers, activeMinistryMemberIds])
   const membersWithoutGroup    = useMemo(() => activeMembers.filter(m => !activeGroupMemberIds.has(m.id)), [activeMembers, activeGroupMemberIds])
 
   const memberNameById = useMemo(() => {
@@ -195,7 +196,7 @@ export default function IgrejaReports() {
       .map(m => {
         const memberIds = [...new Set(ministryMembers.filter(mm => mm.ministry_id === m.id).map(mm => mm.member_id))]
         const rows = memberIds
-          .map(id => ({ id, name: memberNameById[id] || id, phone: memberById[id]?.phone || null }))
+          .map(id => ({ id, name: memberNameById[id] || id, phone: exportPhone(memberById[id]) }))
           .sort((a, b) => a.name.localeCompare(b.name))
         return { id: m.id, name: m.name, value: memberIds.length, rows }
       })

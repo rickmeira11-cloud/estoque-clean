@@ -80,3 +80,8 @@ const CONTROL_KEYS = new Set(['church_id', 'source_row_id', 'submitted_at', 'upd
 export function filledFieldNames(payload: Row): string[] {
   return Object.keys(payload).filter(k => !CONTROL_KEYS.has(k) && payload[k] !== null && payload[k] !== undefined && payload[k] !== '')
 }
+
+// Telefone só sai em relatório/exportação se o membro aceitou comunicação (LGPD). Nulo = não aceitou.
+export function exportPhone(m: { phone?: string | null; accepts_communication?: boolean | null } | null | undefined): string | null {
+  return m?.accepts_communication === true ? (m.phone || null) : null
+}

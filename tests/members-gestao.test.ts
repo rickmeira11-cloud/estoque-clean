@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { changedFields, mergeLocked, unlockField, lockableOnly, memberOrigin, filterMembers, distinctValues, NO_FILTERS, auditFieldNames, filledFieldNames } from '@/lib/members-gestao'
+import { changedFields, mergeLocked, unlockField, lockableOnly, memberOrigin, filterMembers, distinctValues, NO_FILTERS, auditFieldNames, filledFieldNames, exportPhone } from '@/lib/members-gestao'
 
 describe('campos travados', () => {
   it('detecta só o que mudou, tratando vazio e nulo como iguais', () => {
@@ -54,5 +54,15 @@ describe('auditoria sem valores', () => {
   it('nenhum valor aparece no resultado', () => {
     const out = JSON.stringify(auditFieldNames(filledFieldNames({ full_name: 'Fulano Secreto', phone: '999' })))
     expect(out).not.toContain('Secreto'); expect(out).not.toContain('999')
+  })
+})
+
+describe('telefone em relatório', () => {
+  it('só sai se aceitou comunicação', () => {
+    expect(exportPhone({ phone: '111', accepts_communication: true })).toBe('111')
+    expect(exportPhone({ phone: '111', accepts_communication: false })).toBeNull()
+    expect(exportPhone({ phone: '111', accepts_communication: null })).toBeNull()
+    expect(exportPhone({ phone: '', accepts_communication: true })).toBeNull()
+    expect(exportPhone(undefined)).toBeNull()
   })
 })
