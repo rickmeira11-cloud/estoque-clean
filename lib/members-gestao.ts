@@ -102,3 +102,10 @@ export function restoreFromSnapshot(
   if (field === 'full_name' && (typeof v !== 'string' || !v.trim())) return { ok: false, reason: 'valor_invalido' }
   return { ok: true, value: v }
 }
+
+// Texto da confirmação do botão de destravar (confirmDialog). Com snapshot, o valor atual é substituído.
+export function unlockConfirmOptions(label: string, restores: boolean) {
+  return restores
+    ? { title: 'Voltar ao valor da planilha', message: `Voltar "${label}" ao valor da planilha? O valor atual será substituído e a trava removida.`, confirmLabel: 'Voltar ao valor', danger: true }
+    : { title: 'Destravar campo', message: `Remover a trava de "${label}"? O valor atual é mantido; o sync volta a poder atualizar este campo.`, confirmLabel: 'Destravar', danger: false }
+}

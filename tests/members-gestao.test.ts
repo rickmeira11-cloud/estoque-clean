@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { mapRowMembro } from '@/lib/members-planilha'
 import { toSnapshot } from '@/lib/members-sync'
-import { changedFields, mergeLocked, unlockField, lockableOnly, memberOrigin, filterMembers, distinctValues, NO_FILTERS, auditFieldNames, filledFieldNames, exportPhone, restoreFromSnapshot } from '@/lib/members-gestao'
+import { changedFields, mergeLocked, unlockField, lockableOnly, memberOrigin, filterMembers, distinctValues, NO_FILTERS, auditFieldNames, filledFieldNames, exportPhone, restoreFromSnapshot, unlockConfirmOptions } from '@/lib/members-gestao'
 
 describe('campos travados', () => {
   it('detecta só o que mudou, tratando vazio e nulo como iguais', () => {
@@ -87,4 +87,15 @@ describe('voltar ao valor da planilha (regrava do sheet_snapshot)', () => {
   it('nome vazio não é restaurado', () => expect(restoreFromSnapshot({ full_name: '' }, 'full_name')).toEqual({ ok: false, reason: 'valor_invalido' }))
   it('membro só do app (sem snapshot) não tem valor a restaurar', () => expect(restoreFromSnapshot(null, 'city')).toEqual({ ok: false, reason: 'sem_snapshot' }))
   it('campo fora da planilha é recusado', () => { expect(restoreFromSnapshot(snap, 'is_active')).toEqual({ ok: false, reason: 'campo_invalido' }); expect(restoreFromSnapshot(snap, 'email')).toEqual({ ok: false, reason: 'campo_invalido' }) })
+})
+
+describe('confirmação de destravar', () => {
+  it('com snapshot avisa que o valor atual será substituído', () => {
+    const o = unlockConfirmOptions('Cidade', true)
+    expect(o.message).toContain('"Cidade"'); expect(o.message).toContain('substituído'); expect(o.danger).toBe(true)
+  })
+  it('sem snapshot só remove a trava e mantém o valor', () => {
+    const o = unlockConfirmOptions('Cidade', false)
+    expect(o.message).toContain('mantido'); expect(o.confirmLabel).toBe('Destravar')
+  })
 })

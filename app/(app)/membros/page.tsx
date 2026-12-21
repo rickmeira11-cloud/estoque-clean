@@ -9,7 +9,8 @@ import StatusBadge, { ActiveBadge } from '@/components/ui/StatusBadge'
 import { useEffect, useState, useMemo } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useProfile } from '@/hooks/useProfile'
-import { restoreFromSnapshot, changedFields, auditFieldNames, filledFieldNames, mergeLocked, unlockField, memberOrigin, filterMembers, distinctValues, splitMinistries, NO_FILTERS, type MemberFilters } from '@/lib/members-gestao'
+import { confirmDialog } from '@/components/ConfirmDialog'
+import { unlockConfirmOptions, restoreFromSnapshot, changedFields, auditFieldNames, filledFieldNames, mergeLocked, unlockField, memberOrigin, filterMembers, distinctValues, splitMinistries, NO_FILTERS, type MemberFilters } from '@/lib/members-gestao'
 
 type Member = {
   id: string
@@ -299,10 +300,7 @@ export default function MembrosPage() {
     if (!selected || !profile) return
     const label = FIELD_LABEL[field] || field
     const restore = restoreFromSnapshot(selected.sheet_snapshot as Record<string, unknown> | null, field)
-    const msg = restore.ok
-      ? `Voltar "${label}" ao valor da planilha? O valor atual será substituído e a trava removida.`
-      : `Remover a trava de "${label}"? O valor atual é mantido; o sync volta a poder atualizar este campo.`
-    if (!window.confirm(msg)) return
+    if (!(await confirmDialog(unlockConfirmOptions(label, restore.ok)))) return
     const sb = createClient()
     const next = unlockField(selected.app_locked_fields, field)
     const { error } = await sb.from('members')
