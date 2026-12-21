@@ -23,6 +23,8 @@ jobs:
       - run: npm ci
       - name: Testes
         run: npm test
+      - name: Tipos (tsc)
+        run: npx tsc --noEmit
       - name: Build
         run: npm run build
         env:
