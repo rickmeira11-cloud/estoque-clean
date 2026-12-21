@@ -10,7 +10,7 @@ export type Profile = {
   church_id: string | null
   is_active: boolean
   must_change_password: boolean
-  theme_preference: 'light' | 'dark'
+  theme_preference: string | null
   church?: { id: string; name: string; city: string | null; state: string | null; logo_url: string | null } | null
   churches?: { id: string; name: string; city: string | null; role: string }[]
 }
@@ -49,7 +49,7 @@ export function useProfile() {
     if (!prof) { setLoading(false); return }
 
     // Aplica preferência de tema do perfil (sobrescreve localStorage se diferente)
-    const dbTheme: 'light' | 'dark' = prof.theme_preference || 'light'
+    const dbTheme: 'light' | 'dark' = prof.theme_preference === 'dark' ? 'dark' : 'light'
     try {
       const localTheme = localStorage.getItem(THEME_KEY) as 'light' | 'dark' | null
       // profiles.theme_preference tem prioridade sobre localStorage

@@ -9,6 +9,7 @@ import SearchInput from '@/components/ui/SearchInput'
 import StatusBadge, { ActiveBadge } from '@/components/ui/StatusBadge'
 import { useEffect, useState, useMemo } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import type { Json } from '@/lib/supabase/database.types'
 import { useProfile } from '@/hooks/useProfile'
 import { confirmDialog } from '@/components/ConfirmDialog'
 import { unlockConfirmOptions, restoreFromSnapshot, changedFields, auditFieldNames, filledFieldNames, mergeLocked, unlockField, memberOrigin, isAnonymized, nameMatches, anonymizeErrorMessage, type AnonymizePreview, filterMembers, distinctValues, splitMinistries, NO_FILTERS, type MemberFilters } from '@/lib/members-gestao'
@@ -35,7 +36,7 @@ type Member = {
   submitted_at: string | null
   updated_at: string
   app_locked_fields: string[] | null
-  sheet_snapshot: unknown | null
+  sheet_snapshot: Json | null
   anonymized_at: string | null
 }
 

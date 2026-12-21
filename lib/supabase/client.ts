@@ -1,6 +1,7 @@
 ﻿import { createClient as createSupabaseClient, type SupabaseClient } from '@supabase/supabase-js'
+import type { Database } from './database.types'
 
-let client: SupabaseClient<any, 'public', any> | null = null
+let client: SupabaseClient<Database> | null = null
 
 export function createClient() {
   if (client) return client

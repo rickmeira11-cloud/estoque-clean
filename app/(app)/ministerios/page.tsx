@@ -9,6 +9,7 @@ import SearchInput from '@/components/ui/SearchInput'
 import StatusBadge, { ActiveBadge } from '@/components/ui/StatusBadge'
 import { useEffect, useState, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import type { TablesUpdate } from '@/lib/supabase/database.types'
 import { REGRAS_UPLOAD, mensagemErroUpload } from '@/lib/upload-storage'
 import { useProfile } from '@/hooks/useProfile'
 
@@ -17,6 +18,9 @@ const ROLE_LABEL: Record<MemberRole, string> = { lider: 'Líder', lider_assisten
 const ROLE_ORDER: Record<MemberRole, number> = { lider: 0, lider_assistente: 1, membro: 2 }
 
 type MinMember = { id: string; name: string; role: MemberRole; photo_url: string | null; bio: string | null; phone: string | null; email: string | null; is_active: boolean; member_id: string }
+type MinUpdate =
+  | { table: 'ministries'; values: TablesUpdate<'ministries'> }
+  | { table: 'ministry_members'; values: TablesUpdate<'ministry_members'> }
 type Ministry = { id: string; name: string; description: string | null; meeting_schedule: string | null; location: string | null; cover_image_url: string | null; is_active: boolean; members?: MinMember[] }
 type RegisteredMember = { id: string; full_name: string }
 
@@ -84,7 +88,7 @@ export default function MinisteriosAdminPage() {
     const { data: mins } = await sb.from('ministries').select('*').eq('church_id', profile!.church_id).order('name')
     if (mins) {
       const withMembers = await Promise.all(mins.map(async m => {
-        const { data: members } = await sb.from('ministry_members').select('*').eq('ministry_id', m.id).order('role')
+        const { data: members } = await sb.from('ministry_members').select('*').eq('ministry_id', m.id).order('role').returns<MinMember[]>()
         return { ...m, members: (members || []).sort((a: MinMember, b: MinMember) => ROLE_ORDER[a.role] - ROLE_ORDER[b.role]) }
       }))
       setMinistries(withMembers)
@@ -121,9 +125,12 @@ export default function MinisteriosAdminPage() {
 
   // Update só conta como feito se o banco devolver a linha: um bloqueio por RLS
   // não gera erro, apenas não altera nada
-  async function confirmedUpdate(table: 'ministries' | 'ministry_members', id: string, values: Record<string, unknown>, what: string) {
+  async function confirmedUpdate(alvo: MinUpdate, id: string, what: string) {
     setError(null)
-    const { data, error: err } = await createClient().from(table).update(values).eq('id', id).select('id')
+    const sb = createClient()
+    const { data, error: err } = alvo.table === 'ministries'
+      ? await sb.from('ministries').update(alvo.values).eq('id', id).select('id')
+      : await sb.from('ministry_members').update(alvo.values).eq('id', id).select('id')
     if (!err && data?.length) return true
     setError(`${what}: ${err?.message || 'o banco não confirmou a alteração.'}`)
     return false
@@ -131,7 +138,7 @@ export default function MinisteriosAdminPage() {
 
   async function toggleMinActive(m: Ministry) {
     if (m.is_active && !(await confirmDialog({ title: 'Desativar ministério', message: `Desativar o ministério "${m.name}"?`, confirmLabel: 'Desativar' }))) return
-    if (await confirmedUpdate('ministries', m.id, { is_active: !m.is_active }, m.is_active ? 'Não foi possível desativar o ministério' : 'Não foi possível ativar o ministério')) await load()
+    if (await confirmedUpdate({ table: 'ministries', values: { is_active: !m.is_active } }, m.id, m.is_active ? 'Não foi possível desativar o ministério' : 'Não foi possível ativar o ministério')) await load()
   }
 
   // ── Busca de membro ──
@@ -224,7 +231,7 @@ export default function MinisteriosAdminPage() {
 
   async function removeMem(id: string) {
     if (!(await confirmDialog({ title: 'Remover do ministério', message: 'Remover este membro do ministério?', confirmLabel: 'Remover' }))) return
-    if (!(await confirmedUpdate('ministry_members', id, { is_active: false }, 'Não foi possível remover o membro'))) return
+    if (!(await confirmedUpdate({ table: 'ministry_members', values: { is_active: false } }, id, 'Não foi possível remover o membro'))) return
     await load()
     flash('Membro removido.')
   }
@@ -238,7 +245,7 @@ export default function MinisteriosAdminPage() {
     const { error: upErr } = await sb.storage.from('ministry-photos').upload(path, file, { upsert: true })
     if (upErr) { setError(mensagemErroUpload(upErr, REGRAS_UPLOAD.foto)); setUploading(false); return }
     const { data: urlData } = sb.storage.from('ministry-photos').getPublicUrl(path)
-    const saved = await confirmedUpdate('ministry_members', memberId, { photo_url: urlData.publicUrl }, 'Não foi possível gravar a foto')
+    const saved = await confirmedUpdate({ table: 'ministry_members', values: { photo_url: urlData.publicUrl } }, memberId, 'Não foi possível gravar a foto')
     if (saved) await load()
     setUploading(false)
     if (saved) flash('Foto atualizada!')

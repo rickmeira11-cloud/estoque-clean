@@ -11,6 +11,7 @@ import SearchInput from '@/components/ui/SearchInput'
 import ViewToggle from '@/components/ui/ViewToggle'
 import { useEffect, useRef, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import type { TablesInsert } from '@/lib/supabase/database.types'
 import { REGRAS_UPLOAD, contentTypeNfe, mensagemErroUpload } from '@/lib/upload-storage'
 import { BUCKET_NFE, abrirAnexo, removerArquivoAnexo } from '@/lib/anexos-evento'
 import { useProfile } from '@/hooks/useProfile'
@@ -1077,7 +1078,7 @@ function PatrimonioDetalhe({ item, ministries, onBack, onEdit, isAdmin, profile 
   }
 
   // Empréstimo e devolução são duas gravações: se o status falhar, desfaz a movimentação
-  async function registrarMovimentacao(mov: Record<string, unknown>, novo: Patrimonio['status']): Promise<string | null> {
+  async function registrarMovimentacao(mov: Omit<TablesInsert<'patrimonio_movimentacoes'>, 'patrimonio_id' | 'church_id' | 'created_by'>, novo: Patrimonio['status']): Promise<string | null> {
     const sb = createClient()
     const res = await sb.from('patrimonio_movimentacoes')
       .insert({ patrimonio_id: item.id, church_id: profile.church_id, created_by: profile.id, ...mov })

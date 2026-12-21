@@ -19,7 +19,13 @@ O `Supabase Preview` falha quando banco e arquivos divergem.
    ```
 
    Confirme: `select version, name from supabase_migrations.schema_migrations order by version desc limit 3;`
-5. Rode `npm test` e `npm run build`, faca o commit e confira o CI (`testes-e-build` e `Supabase Preview`).
+5. **Regenere os tipos do banco.** O cliente do navegador usa `lib/supabase/database.types.ts` (tipo `Database`).
+   Toda migration que cria/altera tabela, coluna, tipo ou funcao precisa regenerar esse arquivo **no mesmo commit**:
+   `npx supabase gen types typescript --project-id lggbgqqnguoacuilbugm --schema public > lib/supabase/database.types.ts`
+   (ou `generate_typescript_types` do conector Supabase, gravando o resultado no mesmo arquivo). Depois rode `npx tsc --noEmit`.
+   Sem isso o tipo fica desatualizado e o `tsc` aponta coluna inexistente ou faltando. O arquivo so descreve estrutura (sem dados).
+
+6. Rode `npm test` e `npm run build`, faca o commit e confira o CI (`testes-e-build` e `Supabase Preview`).
 
 ## Ordem importa: members_edit_permissions x revoke_anon_gestoque
 

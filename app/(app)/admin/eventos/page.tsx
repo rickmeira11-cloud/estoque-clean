@@ -405,7 +405,7 @@ export default function EventosPage() {
       const sb = createClient()
       const comDados = new Set<string>()
       for (const part of chunks(targets.map(e => e.id))) {
-        for (const table of ['event_field_values', 'event_field_members', 'event_attachments', 'stock_movements']) {
+        for (const table of ['event_field_values', 'event_field_members', 'event_attachments', 'stock_movements'] as const) {
           const { data, error: err } = await (sb.from(table) as any).select('event_id').in('event_id', part)
           if (err) throw new Error('Não foi possível verificar os dados dos eventos: ' + err.message)
           ;(data || []).forEach((r: any) => r.event_id && comDados.add(r.event_id))
