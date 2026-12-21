@@ -25,3 +25,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# dados pessoais e arquivos locais (repositorio publico: nunca versionar)
+ministry_members_backup_*.csv
+.claude/
+supabase/.temp/
