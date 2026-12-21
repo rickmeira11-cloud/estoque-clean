@@ -9,6 +9,7 @@ import StatusBadge, { ActiveBadge } from '@/components/ui/StatusBadge'
 import { useEffect, useState, useMemo } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useProfile } from '@/hooks/useProfile'
+import { changedFields, mergeLocked, unlockField, memberOrigin, filterMembers, distinctValues, splitMinistries, NO_FILTERS, type MemberFilters } from '@/lib/members-gestao'
 
 type Member = {
   id: string
@@ -31,6 +32,8 @@ type Member = {
   is_active: boolean
   submitted_at: string | null
   updated_at: string
+  app_locked_fields: string[] | null
+  sheet_snapshot: unknown | null
 }
 
 type EditForm = {
@@ -63,6 +66,13 @@ const BLANK_CREATE_FORM: CreateForm = {
 
 function isValidEmail(v: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim())
+}
+
+const FIELD_LABEL: Record<string, string> = {
+  full_name: 'Nome', birth_date: 'Nascimento', birth_state: 'Naturalidade', spouse_name: 'Cônjuge',
+  children_info: 'Filhos', address_street: 'Endereço', address_complement: 'Complemento', neighborhood: 'Bairro',
+  city: 'Cidade', phone: 'Telefone', small_group: '2ou+', wants_to_host_group: 'Anfitrião de 2ou+',
+  serves_in_ministry: 'Ministra em', wants_to_serve_other_ministry: 'Deseja servir em', accepts_communication: 'Aceita comunicação',
 }
 
 const MINISTRY_ROLE_LABEL: Record<string, string> = { lider: 'Líder', lider_assistente: 'Líder de Equipe', membro: 'Membro' }
@@ -140,6 +150,11 @@ export default function MembrosPage() {
   const [ministryLinks, setMinistryLinks] = useState<MinistryLink[]>([])
   const [groupLinks,    setGroupLinks]    = useState<GroupLink[]>([])
   const [linksLoading,  setLinksLoading]  = useState(false)
+  const [filters,   setFilters]   = useState<MemberFilters>(NO_FILTERS)
+  const [linkedIds, setLinkedIds] = useState<Set<string>>(new Set())
+  const [linksErr,  setLinksErr]  = useState(false)
+  // Falha ao gravar o log de auditoria: a edição foi salva, mas o registro não
+  const [logWarn,   setLogWarn]   = useState<string | null>(null)
 
   useEffect(() => { if (profile?.church_id) load() }, [profile?.church_id])
   useEffect(() => { if (selected) loadLinks(selected.id); else { setMinistryLinks([]); setGroupLinks([]) } }, [selected?.id])
@@ -178,6 +193,14 @@ export default function MembrosPage() {
       .order('created_at', { ascending: false })
       .limit(1)
     setLastSync(runs?.[0]?.created_at ?? null)
+
+    // Quem tem vínculo ativo em ministério ou 2ou+ (para o filtro "sem vínculo")
+    const [mm, gm] = await Promise.all([
+      sb.from('ministry_members').select('member_id').eq('is_active', true),
+      sb.from('small_group_members').select('member_id'),
+    ])
+    setLinksErr(!!(mm.error || gm.error))
+    setLinkedIds(new Set([...(mm.data || []), ...(gm.data || [])].map((r: any) => r.member_id)))
     setLoading(false)
   }
 
@@ -234,7 +257,14 @@ export default function MembrosPage() {
       updated_at: new Date().toISOString(),
     }
 
-    const { error } = await sb.from('members').update(payload).eq('id', selected.id)
+    // Campos alterados entram em app_locked_fields: o sync deixa de sobrescrevê-los
+    const changedKeys = changedFields(selected as unknown as Record<string, unknown>, payload as Record<string, unknown>)
+    const locked = mergeLocked(selected.app_locked_fields, changedKeys)
+    const lockChanged = locked.join() !== (selected.app_locked_fields ?? []).join()
+
+    const { error } = await sb.from('members')
+      .update(lockChanged ? { ...payload, app_locked_fields: locked } : payload)
+      .eq('id', selected.id)
 
     if (error) {
       setSaveErr(error.message)
@@ -244,17 +274,12 @@ export default function MembrosPage() {
 
     // Diff para audit_log
     const changed: Record<string, { de: unknown; para: unknown }> = {}
-    for (const key of Object.keys(payload) as (keyof typeof payload)[]) {
-      if (key === 'updated_at') continue
-      const oldVal = selected[key as keyof Member]
-      const newVal = payload[key]
-      if (String(oldVal ?? '') !== String(newVal ?? '')) {
-        changed[key] = { de: oldVal ?? null, para: newVal ?? null }
-      }
+    for (const key of changedKeys) {
+      changed[key] = { de: selected[key as keyof Member] ?? null, para: (payload as Record<string, unknown>)[key] ?? null }
     }
 
-    try {
-      await sb.from('audit_log').insert({
+    {
+      const { error: logErr } = await sb.from('audit_log').insert({
         church_id: profile.church_id,
         user_id: profile.id,
         action: 'member_updated',
@@ -264,11 +289,31 @@ export default function MembrosPage() {
         old_data: Object.fromEntries(Object.entries(changed).map(([k, v]) => [k, v.de])),
         new_data: Object.fromEntries(Object.entries(changed).map(([k, v]) => [k, v.para])),
       })
-    } catch (_) {}
+      if (logErr) setLogWarn('A edição foi salva, mas o registro no histórico (audit_log) falhou. Avise o responsável pelo sistema.')
+    }
 
     setSaving(false)
     setEditing(false)
     setSelected(null)
+    await load()
+  }
+
+  // "Voltar ao valor da planilha": remove a trava do campo. O sync volta a poder escrever nele
+  // (só quando a planilha mudar em relação à última cópia, como em qualquer campo).
+  async function handleUnlock(field: string) {
+    if (!selected || !profile) return
+    const label = FIELD_LABEL[field] || field
+    if (!window.confirm(`Remover a trava de "${label}"? O sync volta a atualizar este campo pela planilha.`)) return
+    const sb = createClient()
+    const next = unlockField(selected.app_locked_fields, field)
+    const { error } = await sb.from('members').update({ app_locked_fields: next }).eq('id', selected.id)
+    if (error) { setSaveErr(error.message); return }
+    const { error: logErr } = await sb.from('audit_log').insert({
+      church_id: profile.church_id, user_id: profile.id, action: 'member_unlocked', entity: 'members',
+      entity_id: selected.id, description: `Removeu a trava de campo: ${field}`, new_data: { fields: [field] },
+    })
+    if (logErr) setLogWarn('A trava foi removida, mas o registro no histórico (audit_log) falhou. Avise o responsável pelo sistema.')
+    setSelected({ ...selected, app_locked_fields: next })
     await load()
   }
 
@@ -337,8 +382,8 @@ export default function MembrosPage() {
       return
     }
 
-    try {
-      await sb.from('audit_log').insert({
+    {
+      const { error: logErr } = await sb.from('audit_log').insert({
         church_id: profile.church_id,
         user_id: profile.id,
         action: 'member_created',
@@ -348,7 +393,8 @@ export default function MembrosPage() {
         old_data: null,
         new_data: payload,
       })
-    } catch (_) {}
+      if (logErr) setLogWarn('O membro foi cadastrado, mas o registro no histórico (audit_log) falhou. Avise o responsável pelo sistema.')
+    }
 
     setCreating(false)
     setShowCreate(false)
@@ -378,13 +424,19 @@ export default function MembrosPage() {
 
   const filtered = useMemo(() => {
     const q = search.toLowerCase().trim()
-    return members.filter(m =>
+    return filterMembers(members, filters, linkedIds).filter(m =>
       !q ||
       m.full_name.toLowerCase().includes(q) ||
       (m.neighborhood || '').toLowerCase().includes(q) ||
       (m.serves_in_ministry || '').toLowerCase().includes(q)
     )
-  }, [members, search])
+  }, [members, search, filters, linkedIds])
+
+  const bairros = useMemo(() => distinctValues(members.map(m => m.neighborhood)), [members])
+  const grupos = useMemo(() => distinctValues(members.map(m => m.small_group)), [members])
+  const ministerios = useMemo(() => distinctValues(members.flatMap(m => splitMinistries(m.serves_in_ministry))), [members])
+  const filtering = JSON.stringify(filters) !== JSON.stringify(NO_FILTERS)
+  const setFilter = <K extends keyof MemberFilters>(k: K, v: MemberFilters[K]) => setFilters(f => ({ ...f, [k]: v }))
 
   const activeCount = members.filter(m => m.is_active).length
 
@@ -412,10 +464,47 @@ export default function MembrosPage() {
         </div>
       )}
 
+      {logWarn && (
+        <div className="ui-alert ui-alert-danger" role="alert">
+          <Icon name="error" />
+          {logWarn}
+          <Button size="sm" onClick={() => setLogWarn(null)}>Ok</Button>
+        </div>
+      )}
+      {linksErr && <div className="ui-alert ui-alert-danger" role="alert">Não foi possível ler os vínculos: o filtro "sem vínculo" pode estar incompleto.</div>}
+
       {/* Busca */}
       <div className="ui-input-row ui-mb">
         <SearchInput value={search} onChange={setSearch} placeholder="Buscar por nome, bairro ou ministério..." />
         {search && <Button icon="close" aria-label="Limpar busca" onClick={() => setSearch('')} />}
+      </div>
+
+      {/* Filtros */}
+      <div className="ui-input-row ui-mb" style={{ flexWrap: 'wrap' }}>
+        <select aria-label="Status" value={filters.status} onChange={e => setFilter('status', e.target.value as MemberFilters['status'])}>
+          <option value="todos">Todos os status</option>
+          <option value="ativos">Ativos</option>
+          <option value="inativos">Inativos</option>
+        </select>
+        <select aria-label="Bairro" value={filters.bairro} onChange={e => setFilter('bairro', e.target.value)}>
+          <option value="">Todos os bairros</option>
+          {bairros.map(b => <option key={b} value={b}>{b}</option>)}
+        </select>
+        <select aria-label="2ou+" value={filters.grupo} onChange={e => setFilter('grupo', e.target.value)}>
+          <option value="">Todos os 2ou+</option>
+          <option value="__sem__">Sem 2ou+</option>
+          {grupos.map(g => <option key={g} value={g}>{g}</option>)}
+        </select>
+        <select aria-label="Ministério" value={filters.ministerio} onChange={e => setFilter('ministerio', e.target.value)}>
+          <option value="">Todos os ministérios</option>
+          {ministerios.map(g => <option key={g} value={g}>{g}</option>)}
+        </select>
+        <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px' }}>
+          <input type="checkbox" checked={filters.semVinculo} onChange={e => setFilter('semVinculo', e.target.checked)} />
+          Sem vínculo
+        </label>
+        {filtering && <Button size="sm" icon="close" onClick={() => setFilters(NO_FILTERS)}>Limpar filtros</Button>}
+        {!loading && <span style={{ fontSize: '12px', color: 'var(--text-3)' }}>{filtered.length} de {members.length}</span>}
       </div>
 
       {/* Erro de leitura */}
@@ -428,7 +517,7 @@ export default function MembrosPage() {
         </div>
       ) : filtered.length === 0 ? (
         <Card className="ui-empty">
-          {search ? `Nenhum resultado para "${search}".` : 'Nenhum membro cadastrado. Clique em "Sincronizar agora" para importar.'}
+          {search || filtering ? 'Nenhum membro com esses filtros.' : 'Nenhum membro cadastrado. Clique em "Sincronizar agora" para importar.'}
         </Card>
       ) : (
         <Table
@@ -438,7 +527,7 @@ export default function MembrosPage() {
           onRowClick={m => { setSelected(m); setEditing(false); setSaveErr(null) }}
           columns={[
             { header: 'Foto', kind: 'avatar', cell: m => <Avatar name={m.full_name} size={32} inactive={!m.is_active}/> },
-            { header: 'Nome', kind: 'primary', sortValue: m => m.full_name, cell: m => <>{m.full_name}{m.email && <div style={{ fontSize: '11px', fontWeight: 400, color: 'var(--text-3)' }}>{m.email}</div>}</> },
+            { header: 'Nome', kind: 'primary', sortValue: m => m.full_name, cell: m => <>{m.full_name}{memberOrigin(m) === 'so_app' && <> <StatusBadge tone="neutral">só no app</StatusBadge></>}{m.email && <div style={{ fontSize: '11px', fontWeight: 400, color: 'var(--text-3)' }}>{m.email}</div>}</> },
             { header: 'Bairro', sortValue: m => m.neighborhood || '', cell: m => m.neighborhood || '—' },
             { header: 'Telefone', cell: m => m.phone || '—' },
             { header: 'Ministério', sortValue: m => m.serves_in_ministry || '', cell: m => m.serves_in_ministry ? m.serves_in_ministry.split(',')[0].trim() : '—' },
@@ -462,6 +551,7 @@ export default function MembrosPage() {
                 <div style={{ fontSize: '12px', color: 'var(--text-3)', marginTop: '2px' }}>
                   {selected.email}
                   {selected.submitted_at && <> · Cadastro: {fmtDate(selected.submitted_at)}</>}
+                  {memberOrigin(selected) === 'so_app' && <> · Origem: só no app (nunca veio da planilha)</>}
                 </div>
               </div>
               <div style={{ display: 'flex', gap: '8px', flexShrink: 0 }}>
@@ -502,6 +592,21 @@ export default function MembrosPage() {
                     {selected.accepts_communication && <StatusBadge tone="info">Aceita comunicação</StatusBadge>}
                     <ActiveBadge active={selected.is_active} />
                   </div>
+                  {(selected.app_locked_fields?.length ?? 0) > 0 && (
+                    <div style={{ marginTop: '14px', paddingTop: '12px', borderTop: '1px solid var(--border)' }}>
+                      <div className="ui-sub-title" style={{ marginBottom: 'var(--space-2)' }}>Editado no app</div>
+                      <div style={{ fontSize: '11px', color: 'var(--text-3)', marginBottom: '6px' }}>A planilha não sobrescreve estes campos.</div>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                        {selected.app_locked_fields!.map(f => (
+                          <div key={f} style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px' }}>
+                            <StatusBadge tone="warning">editado no app</StatusBadge>
+                            <span style={{ flex: 1 }}>{FIELD_LABEL[f] || f}</span>
+                            {isAdmin && <Button size="sm" onClick={() => handleUnlock(f)}>Voltar ao valor da planilha</Button>}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                   <div style={{ marginTop: '12px', fontSize: '11px', color: 'var(--text-3)' }}>Atualizado {timeAgo(selected.updated_at)}</div>
 
                   {/* Vínculos atuais (somente leitura) */}

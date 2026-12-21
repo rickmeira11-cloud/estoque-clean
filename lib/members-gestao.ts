@@ -1,0 +1,71 @@
+// Regras da tela de Membros: campos travados no app, origem e filtros.
+// Sem acesso a banco: tudo aqui é função pura (testada em tests/members-gestao.test.ts).
+
+import { DATA_FIELDS } from '@/lib/members-sync'
+
+type Row = Record<string, unknown>
+
+const LOCKABLE = DATA_FIELDS as readonly string[]
+
+// Campos que mudaram entre o registro atual e o que vai ser gravado.
+// Compara como texto ('' e null são iguais), igual ao diff que já existia na tela.
+export function changedFields(before: Row, after: Row): string[] {
+  return Object.keys(after).filter(k => k !== 'updated_at' && String(before[k] ?? '') !== String(after[k] ?? ''))
+}
+
+// Só campos que a planilha também preenche podem ser travados (is_active, por exemplo, nunca é).
+export function lockableOnly(fields: string[]): string[] {
+  return fields.filter(f => LOCKABLE.includes(f))
+}
+
+export function mergeLocked(current: string[] | null | undefined, changed: string[]): string[] {
+  return [...new Set([...(current ?? []), ...lockableOnly(changed)])].sort()
+}
+
+export function unlockField(current: string[] | null | undefined, field: string): string[] {
+  return (current ?? []).filter(f => f !== field)
+}
+
+// sheet_snapshot nulo = o membro nunca apareceu na planilha (cadastro só no app)
+export function memberOrigin(m: { sheet_snapshot?: unknown }): 'so_app' | 'planilha' {
+  return m.sheet_snapshot ? 'planilha' : 'so_app'
+}
+
+export type MemberFilters = {
+  status: 'todos' | 'ativos' | 'inativos'
+  bairro: string      // '' = todos
+  grupo: string       // '' = todos, '__sem__' = sem 2ou+, ou o nome do grupo
+  ministerio: string  // '' = todos, ou o nome do ministério
+  semVinculo: boolean
+}
+
+export const NO_FILTERS: MemberFilters = { status: 'todos', bairro: '', grupo: '', ministerio: '', semVinculo: false }
+
+const norm = (s: string | null | undefined) => (s ?? '').trim().toLowerCase()
+export const splitMinistries = (s: string | null | undefined) =>
+  (s ?? '').split(',').map(x => x.trim()).filter(Boolean)
+
+type Filterable = {
+  id: string; is_active: boolean; neighborhood: string | null
+  small_group: string | null; serves_in_ministry: string | null
+}
+
+// linkedIds: membros com vínculo ativo em algum ministério ou 2ou+ (tabelas de vínculo)
+export function filterMembers<T extends Filterable>(members: T[], f: MemberFilters, linkedIds: Set<string>): T[] {
+  return members.filter(m => {
+    if (f.status === 'ativos' && !m.is_active) return false
+    if (f.status === 'inativos' && m.is_active) return false
+    if (f.bairro && norm(m.neighborhood) !== norm(f.bairro)) return false
+    if (f.grupo === '__sem__' ? norm(m.small_group) !== '' : f.grupo && norm(m.small_group) !== norm(f.grupo)) return false
+    if (f.ministerio && !splitMinistries(m.serves_in_ministry).some(x => norm(x) === norm(f.ministerio))) return false
+    if (f.semVinculo && linkedIds.has(m.id)) return false
+    return true
+  })
+}
+
+// Valores distintos (sem diferenciar maiúsculas) para montar as listas de filtro
+export function distinctValues(values: (string | null | undefined)[]): string[] {
+  const seen = new Map<string, string>()
+  for (const v of values) { const t = (v ?? '').trim(); if (t && !seen.has(norm(t))) seen.set(norm(t), t) }
+  return [...seen.values()].sort((a, b) => a.localeCompare(b, 'pt-BR'))
+}

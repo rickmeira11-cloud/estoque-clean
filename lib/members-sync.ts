@@ -11,7 +11,7 @@
 
 import type { LinhaMembro } from '@/lib/members-planilha'
 
-const DATA_FIELDS = [
+export const DATA_FIELDS = [
   'full_name', 'birth_date', 'birth_state', 'spouse_name', 'children_info',
   'address_street', 'address_complement', 'neighborhood', 'city', 'phone',
   'small_group', 'wants_to_host_group', 'serves_in_ministry',
