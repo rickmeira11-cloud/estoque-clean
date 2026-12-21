@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { mapRowMembro } from '@/lib/members-planilha'
-import { mergeMember, latestByEmail, toSnapshot } from '@/lib/members-sync'
+import { mergeMember, latestByEmail, toSnapshot, emailBlockHash, splitBlocked } from '@/lib/members-sync'
 
 const linha = {
   'Carimbo de data/hora': '15/12/2026 21:30:00', 'Endereço de e-mail': 'ana@example.com', 'Nome completo': 'Ana Souza',
@@ -99,5 +99,27 @@ describe('membro criado manualmente (sem sheet_snapshot) e depois visto na plani
     expect(r.changes).toEqual({})
     expect(r.dataChanged).toBe(false)
     expect(r.conflict).toBeNull()
+  })
+})
+
+describe('lista de bloqueio (membros anonimizados)', () => {
+  it('hash igual ao do banco: sha256 de lower(btrim(email)) (vetor medido no Postgres)', () => {
+    expect(emailBlockHash(' A@Example.invalid ')).toBe('2f761a0ba6fc6541787d69b3833f6979dadb036ef2c610f73e3ecb0ad843eb76')
+    expect(emailBlockHash('a@example.invalid')).toBe(emailBlockHash('A@EXAMPLE.INVALID'))
+  })
+  const rows = [{ email: 'bloqueado@example.invalid', n: 1 }, { email: 'livre@example.invalid', n: 2 }, { email: null, n: 3 }]
+  const blocked = new Set([emailBlockHash('Bloqueado@Example.invalid')])
+  it('ignora o e-mail bloqueado (qualquer caixa) e conta só quantos foram', () => {
+    const r = splitBlocked(rows, blocked)
+    expect(r.blockedCount).toBe(1)
+    expect(r.allowed.map(x => x.n)).toEqual([2, 3])
+  })
+  it('sem bloqueios, nada é removido', () => {
+    const r = splitBlocked(rows, new Set())
+    expect(r.blockedCount).toBe(0); expect(r.allowed).toHaveLength(3)
+  })
+  it('o resultado não carrega o e-mail bloqueado', () => {
+    const r = splitBlocked(rows, blocked)
+    expect(JSON.stringify(r)).not.toContain('bloqueado@')
   })
 })

@@ -3,7 +3,7 @@ import { withCronLog } from '@/lib/cron-log'
 import { createClient } from '@supabase/supabase-js'
 import { requireAdmin } from '@/lib/api-auth'
 import { mapRowMembro, type LinhaMembro } from '@/lib/members-planilha'
-import { latestByEmail, mergeMember, toSnapshot } from '@/lib/members-sync'
+import { latestByEmail, mergeMember, splitBlocked, toSnapshot } from '@/lib/members-sync'
 import { appsScriptConfigFromEnv, fetchAppsScriptCsv, AppsScriptError } from '@/lib/apps-script-sheet'
 import { credentialsFromEnv, readSheetRows, SheetsError } from '@/lib/google-sheets'
 
@@ -93,6 +93,7 @@ export async function POST(request: Request) {
     let unchanged = 0
     let conflicts = 0
     let locked_members = 0
+    let blocked_skipped = 0
     let skipped_no_email = 0
     let skipped_error    = 0
     // Sem nome nem e-mail: a resposta não pode expor dados pessoais de membros
@@ -134,7 +135,19 @@ export async function POST(request: Request) {
       if (!data || data.length < 1000) break
     }
 
-    for (const m of latestByEmail(valid)) {
+    // Lista de bloqueio (membros anonimizados). Sem conseguir ler, nao sincroniza: melhor falhar do que recriar o membro.
+    const blocked = new Set<string>()
+    {
+      const { data, error } = await sb.from('members_bloqueados').select('email_hash').eq('church_id', CHURCH_ID)
+      if (error) {
+        return NextResponse.json({ ok: false, error: 'Falha ao ler a lista de bloqueio: ' + error.message }, { status: 500 })
+      }
+      for (const r of data || []) blocked.add(r.email_hash)
+    }
+    const split = splitBlocked(latestByEmail(valid), blocked)
+    blocked_skipped = split.blockedCount // so a contagem: nem e-mail nem nome entram no log
+
+    for (const m of split.allowed) {
       const fail = (reason: string) => {
         skipped_error++
         console.error('[members/sync] linha', m.row, reason) // o detalhe fica só no log do servidor
@@ -219,8 +232,8 @@ export async function POST(request: Request) {
         user_id: userId,
         action: 'members_synced',
         entity: 'members',
-        description: `Sincronização de membros${userId ? '' : ' (automática)'}: ${inserted} novo(s), ${updated} atualizado(s), ${unchanged} sem mudança, ${conflicts} conflito(s), ${locked_members} com campo travado, ${skipped} pulado(s)`,
-        new_data: { inserted, updated, unchanged, conflicts, locked_members, skipped_no_email, skipped_error, total },
+        description: `Sincronização de membros${userId ? '' : ' (automática)'}: ${inserted} novo(s), ${updated} atualizado(s), ${unchanged} sem mudança, ${conflicts} conflito(s), ${locked_members} com campo travado, ${blocked_skipped} bloqueado(s), ${skipped} pulado(s)`,
+        new_data: { inserted, updated, unchanged, conflicts, locked_members, blocked_skipped, skipped_no_email, skipped_error, total },
       })
       if (logError) console.error('[members/sync] falha ao registrar execução:', logError.message)
     }
@@ -232,6 +245,7 @@ export async function POST(request: Request) {
       unchanged,
       conflicts,
       locked_members,
+      blocked_skipped,
       skipped,
       skipped_no_email,
       skipped_error,

@@ -9,6 +9,7 @@
 // planilha não os sobrescreve, mas o sheet_snapshot continua sendo atualizado. Os
 // nomes dos campos pulados voltam em `ignored` (só nomes, nunca valores).
 
+import { createHash } from 'crypto'
 import type { LinhaMembro } from '@/lib/members-planilha'
 
 export const DATA_FIELDS = [
@@ -78,4 +79,21 @@ export function mergeMember(db: Values & { sheet_snapshot?: Snapshot | null; app
     dataChanged: Object.keys(changes).some(f => (DATA_FIELDS as readonly string[]).includes(f)),
     conflict: Object.keys(replaced).length ? { old_data: replaced, new_data: applied } : null,
   }
+}
+
+// Lista de bloqueio (members_bloqueados): sha256 hex de lower(btrim(email)). Mesma regra de public.email_block_hash no banco.
+export function emailBlockHash(email: string): string {
+  return createHash('sha256').update(email.trim().toLowerCase()).digest('hex')
+}
+
+// Separa as linhas da planilha cujo e-mail esta bloqueado (membro anonimizado). So devolve a contagem:
+// nada do bloqueado (nem o e-mail) segue adiante, e o sync nao cria nem atualiza essas linhas.
+export function splitBlocked<T extends { email?: string | null }>(rows: T[], blocked: ReadonlySet<string>) {
+  const allowed: T[] = []
+  let blockedCount = 0
+  for (const r of rows) {
+    if (r.email && blocked.has(emailBlockHash(r.email))) blockedCount++
+    else allowed.push(r)
+  }
+  return { allowed, blockedCount }
 }
