@@ -1,0 +1,23 @@
+-- product_location_balance passa a respeitar o RLS de quem consulta (security_invoker).
+--
+-- Problema: a view roda com os privilegios do dono (postgres), que ignora o RLS de products, locations e stock_movements.
+-- Medido: qualquer usuario autenticado le TODAS as linhas de saldo da BNU pela view, mesmo sem vinculo com a igreja
+-- (usuario so da TBO e autenticado sem vinculo viam 36 de 36 linhas). Os filtros eq('church_id', ...) das telas rodam no
+-- navegador e nao protegem nada.
+--
+-- Com security_invoker = true a view aplica as policies de SELECT de products, locations e stock_movements
+-- (is_church_member(church_id) OU super_admin) ao usuario que consulta:
+--   membro da igreja (qualquer papel) : mesmas linhas de hoje
+--   super_admin                       : todas
+--   autenticado sem vinculo / de outra igreja : nenhuma linha da igreja alheia
+--   anon                              : continua sem acesso (sem GRANT)
+--
+-- Telas do estoque-clean que leem a view (todas so com .select() e .eq('church_id', igreja ativa)): estoque,
+-- inventario (carga do saldo e mensagem de saldo insuficiente), movimentacoes, relatorios (2 leituras). Para membros nada muda.
+-- O poiema-store nao le essa view (so store_* e profiles).
+-- fn_check_stock_balance e SECURITY DEFINER (roda como postgres, ignora RLS): a checagem de saldo nao muda.
+--
+-- ROLLBACK:
+--   alter view public.product_location_balance reset (security_invoker);
+
+alter view public.product_location_balance set (security_invoker = true);
