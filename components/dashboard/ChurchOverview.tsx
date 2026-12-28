@@ -176,14 +176,15 @@ async function loadChurch(churchId: string): Promise<ChurchData> {
 const panel: React.CSSProperties = { background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', padding: '20px', minWidth: 0 }
 const title: React.CSSProperties = { fontSize: '13px', fontWeight: 600, color: 'var(--text-1)', marginBottom: '14px', display: 'flex', justifyContent: 'space-between', gap: '8px' }
 const muted: React.CSSProperties = { fontSize: '12px', color: 'var(--text-3)' }
-const link: React.CSSProperties = { fontSize: '12px', fontWeight: 500, color: 'var(--brand-light)', textDecoration: 'none' }
+const verLink: React.CSSProperties = { fontSize: '12px', fontWeight: 500, color: 'var(--brand)' }
+const link: React.CSSProperties = { display: 'inline-block', padding: '10px 0', margin: '-10px 0', fontSize: '12px', fontWeight: 500, color: 'var(--brand-light)', textDecoration: 'none' }
 const grid = (min: number): React.CSSProperties => ({ display: 'grid', gridTemplateColumns: `repeat(auto-fit, minmax(min(100%, ${min}px), 1fr))`, gap: '14px', marginBottom: '14px' })
 
 function BigNumber({ label, value, sub, href, children }: { label: string; value: number; sub?: string; href: string; children?: ReactNode }) {
   return (
     <div style={{ ...panel, borderTop: '3px solid var(--brand)' }}>
       <Link href={href} style={{ textDecoration: 'none' }}>
-        <div style={{ fontSize: '11px', fontWeight: 600, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{label}</div>
+        <div style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{label}</div>
         <div style={{ fontSize: '38px', fontWeight: 700, color: 'var(--text-1)', lineHeight: 1.2, fontFamily: 'var(--font-mono)' }}>{value}</div>
         {sub && <div style={muted}>{sub}</div>}
       </Link>
@@ -199,14 +200,14 @@ function Presenca({ p }: { p: ChurchData['presenca'] }) {
   return (
     <div style={{ ...panel, borderTop: '3px solid var(--brand)' }}>
       <Link href="/relatorios?area=igreja" style={{ textDecoration: 'none' }}>
-        <div style={{ fontSize: '11px', fontWeight: 600, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Presença nos cultos</div>
+        <div style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Presença nos cultos</div>
         <div style={{ fontSize: '38px', fontWeight: 700, color: 'var(--text-1)', lineHeight: 1.2, fontFamily: 'var(--font-mono)' }}>{p.domingo ? p.total : '—'}</div>
         <div style={muted}>{p.domingo ? `domingo ${brDay(p.domingo)} · adultos + crianças` : 'nenhum domingo preenchido'}</div>
         {trend && v != null && (
           <div style={{ fontSize: '12px', color: trend.cor, fontWeight: 600, marginTop: '4px' }}>
             {trend.seta} {trend.texto} {v > 0 ? '+' : ''}{Math.round(v)}%
             <span style={{ ...muted, fontWeight: 400 }}> vs média {Math.round(p.media!)} ({p.semanas} {p.semanas === 1 ? 'domingo' : 'domingos'})</span>
-            {p.criterioMudou && <span title={`Até ${CRITERIO_DATA.split('-').reverse().join('/')}, adultos incluía quem servia`} style={{ marginLeft: '6px', padding: '1px 6px', borderRadius: '99px', fontSize: '10px', fontWeight: 600, background: 'var(--low-dim)', color: 'var(--low)' }}>critério mudou</span>}
+            {p.criterioMudou && <span title={`Até ${CRITERIO_DATA.split('-').reverse().join('/')}, adultos incluía quem servia`} style={{ marginLeft: '6px', padding: '1px 6px', borderRadius: '99px', fontSize: '11px', fontWeight: 600, background: 'var(--low-dim)', color: 'var(--low)' }}>critério mudou</span>}
           </div>
         )}
         {p.domingo && v == null && <div style={muted}>sem domingos anteriores para comparar</div>}
@@ -223,7 +224,7 @@ function Pendencia({ label, items, href, action = 'Resolver', tone = 'alerta' }:
       <summary style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '10px 0', cursor: n ? 'pointer' : 'default', listStyle: 'none' }}>
         <span style={{ minWidth: '34px', textAlign: 'center', padding: '2px 8px', borderRadius: '99px', fontSize: '12px', fontWeight: 700, background: tone === 'oportunidade' ? 'var(--brand-dim)' : n ? 'var(--low-dim)' : 'var(--ok-dim)', color: tone === 'oportunidade' ? 'var(--brand-light)' : n ? 'var(--low)' : 'var(--ok)' }}>{n || (tone === 'alerta' ? '✓' : 0)}</span>
         <span style={{ fontSize: '13px', color: 'var(--text-1)', flex: 1 }}>{label}</span>
-        {n > 0 && <span style={muted}>ver ▾</span>}
+        {n > 0 && <span style={verLink}>ver ▾</span>}
       </summary>
       {n > 0 && (
         <div style={{ padding: '0 0 10px 44px' }}>
@@ -252,7 +253,7 @@ function PendenciaLazy({ label, count, carregar, href, action = 'Resolver' }: { 
       <summary style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '10px 0', cursor: n ? 'pointer' : 'default', listStyle: 'none' }}>
         <span style={{ minWidth: '34px', textAlign: 'center', padding: '2px 8px', borderRadius: '99px', fontSize: '12px', fontWeight: 700, background: count === null ? 'var(--bg-3)' : n ? 'var(--low-dim)' : 'var(--ok-dim)', color: count === null ? 'var(--text-3)' : n ? 'var(--low)' : 'var(--ok)' }}>{count === null ? '…' : n || '✓'}</span>
         <span style={{ fontSize: '13px', color: 'var(--text-1)', flex: 1 }}>{label}</span>
-        {n > 0 && <span style={muted}>ver ▾</span>}
+        {n > 0 && <span style={verLink}>ver ▾</span>}
       </summary>
       {n > 0 && (
         <div style={{ padding: '0 0 10px 44px' }}>
@@ -305,7 +306,7 @@ export default function ChurchOverview({ churchId, isAdmin }: { churchId: string
             <div key={ev.id} style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '8px 0', borderTop: '1px solid var(--border)' }}>
               <div style={{ textAlign: 'center', minWidth: '40px' }}>
                 <div style={{ fontSize: '14px', fontWeight: 700, color: 'var(--brand-light)', fontFamily: 'var(--font-mono)' }}>{brDay(ev.event_date)}</div>
-                <div style={{ fontSize: '10px', color: 'var(--text-3)', textTransform: 'uppercase' }}>{DIAS[new Date(ev.event_date + 'T12:00:00').getDay()]}</div>
+                <div style={{ fontSize: '11px', color: 'var(--text-3)', textTransform: 'uppercase' }}>{DIAS[new Date(ev.event_date + 'T12:00:00').getDay()]}</div>
               </div>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontSize: '13px', color: 'var(--text-1)' }}>{ev.name}</div>

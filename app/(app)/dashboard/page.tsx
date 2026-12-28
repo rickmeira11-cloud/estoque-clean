@@ -65,11 +65,11 @@ function Card({ label, value, sub, color, icon, href }: {
       onMouseEnter={e => { if (href) (e.currentTarget as HTMLElement).style.transform = 'translateY(-1px)' }}
       onMouseLeave={e => { if (href) (e.currentTarget as HTMLElement).style.transform = 'translateY(0)' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
-        <div style={{ fontSize: '10px', color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: '600' }}>{label}</div>
+        <div style={{ fontSize: '12px', color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: '600' }}>{label}</div>
         <div style={{ fontSize: '18px' }}>{icon}</div>
       </div>
       <div style={{ fontSize: '26px', fontWeight: '700', color: 'var(--text-1)', lineHeight: 1, fontFamily: 'var(--font-mono)' }}>{value}</div>
-      {sub && <div style={{ fontSize: '11px', color: 'var(--text-3)', marginTop: '6px' }}>{sub}</div>}
+      {sub && <div style={{ fontSize: '12px', color: 'var(--text-3)', marginTop: '6px' }}>{sub}</div>}
     </div>
   )
   return href ? <Link href={href} style={{ textDecoration: 'none' }}>{inner}</Link> : inner
@@ -335,9 +335,9 @@ export default function DashboardPage() {
 
       {/* ═══════════ SEÇÃO SECUNDÁRIA — ESTOQUE E PATRIMÔNIO ═══════════ */}
       <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', margin: '28px 0 12px' }}>
-        <span style={{ fontSize: '11px', fontWeight: '600', color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>Estoque e patrimônio</span>
+        <span style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>Estoque e patrimônio</span>
         <span style={{ flex: 1, height: '1px', background: 'var(--border)' }}/>
-        <button onClick={() => setStockOpen(!showStock)} aria-expanded={showStock} style={{ padding: '5px 12px', borderRadius: '99px', fontSize: '12px', cursor: 'pointer', background: 'transparent', color: 'var(--text-2)', border: '1px solid var(--border)' }}>
+        <button onClick={() => setStockOpen(!showStock)} aria-expanded={showStock} style={{ padding: '10px 14px', margin: '-5px 0', borderRadius: '99px', fontSize: '12px', cursor: 'pointer', background: 'transparent', color: 'var(--text-2)', border: '1px solid var(--border)' }}>
           {showStock ? 'Ocultar detalhes ▴' : 'Ver detalhes ▾'}
         </button>
       </div>
@@ -463,7 +463,7 @@ export default function DashboardPage() {
         <div style={panelStyle}>
           <div style={panelHeader}>
             <span style={panelTitle}>Últimas movimentações</span>
-            <Link href="/movimentacoes" style={{ fontSize: '11px', color: 'var(--brand-light)', textDecoration: 'none' }}>+ Nova →</Link>
+            <Link href="/movimentacoes" style={{ display: 'inline-block', padding: '10px 0', margin: '-10px 0', fontSize: '12px', color: 'var(--brand-light)', textDecoration: 'none' }}>+ Nova →</Link>
           </div>
           {recent.length === 0 ? (
             <div style={{ fontSize: '13px', color: 'var(--text-3)', textAlign: 'center', padding: '20px 0' }}>Nenhuma movimentação</div>
