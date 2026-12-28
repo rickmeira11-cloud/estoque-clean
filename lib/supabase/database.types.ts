@@ -3665,27 +3665,8 @@ export type Database = {
         Returns: Json
       }
       can_manage_profile: { Args: { target: string }; Returns: boolean }
-      create_user_saas: {
-        Args: {
-          church: string
-          email: string
-          password: string
-          user_name: string
-          user_role: string
-        }
-        Returns: string
-      }
       custom_access_token_hook: { Args: { event: Json }; Returns: Json }
-      decrement_stock: {
-        Args: { pid: string; qty: number }
-        Returns: undefined
-      }
       email_block_hash: { Args: { p_email: string }; Returns: string }
-      generate_random_user_number: {
-        Args: Record<PropertyKey, never>
-        Returns: number
-      }
-      get_my_church: { Args: Record<PropertyKey, never>; Returns: string }
       get_my_church_id: { Args: Record<PropertyKey, never>; Returns: string }
       get_my_profile: {
         Args: Record<PropertyKey, never>
@@ -3695,10 +3676,6 @@ export type Database = {
         }[]
       }
       get_my_role: { Args: Record<PropertyKey, never>; Returns: string }
-      increment_stock: {
-        Args: { pid: string; qty: number }
-        Returns: undefined
-      }
       integracoes_status: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -3707,7 +3684,6 @@ export type Database = {
           status: string
         }[]
       }
-      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_church_admin: { Args: { p_church: string }; Returns: boolean }
       is_church_member: { Args: { p_church: string }; Returns: boolean }
       is_church_operator: { Args: { p_church: string }; Returns: boolean }

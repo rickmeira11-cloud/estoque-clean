@@ -1,7 +1,8 @@
 -- Teste: anon sem privilegio em tabelas e funcoes de public (migrations 07-10); logado/service_role continuam funcionando.
 -- Tudo e desfeito (raise exception no fim). Para testar ANTES de aplicar, cole as migrations 07-10 antes do bloco (mesma chamada).
 -- Esperado: anon_tabelas=0 anon_funcoes=0 politicas_sem_exec=[] anon_permitido=[ ] ; admin members>0 ministry>0 uc>0 integracoes=ok;
---           viewer members=0 ministry=0; service members>0; signup profile=1; estoque_auth=true. 'PERMITIDO' ou lista nao vazia = falha.
+--           viewer members=0 ministry=0; service members>0; signup profile=1. 'PERMITIDO' ou lista nao vazia = falha.
+-- (28/12/2026: is_admin, get_my_church, increment_stock e decrement_stock foram removidas na migration 20261228000002; as checagens delas sairam daqui.)
 -- patrimonio*: anon bloqueado; admin e viewer leem (patrimonio>0, leitura por vinculo ativo); service ve tudo; is_church_member nao executavel por anon.
 -- Exclui do teste de funcoes o grupo unaccent* (dono supabase_admin; nao revogavel pelo postgres).
 -- Nao use e-mails reais: o repositorio e publico.
@@ -27,10 +28,8 @@ begin
     exception when insufficient_privilege then null; end;
   end loop;
   begin perform public.get_my_profile(); ruim := ruim || ' fn:get_my_profile'; exception when insufficient_privilege then null; end;
-  begin perform public.is_admin(); ruim := ruim || ' fn:is_admin'; exception when insufficient_privilege then null; end;
   begin perform public.is_church_member(gen_random_uuid()); ruim := ruim || ' fn:is_church_member'; exception when insufficient_privilege then null; end;
   begin perform public.is_church_operator(gen_random_uuid()); ruim := ruim || ' fn:is_church_operator'; exception when insufficient_privilege then null; end;
-  begin perform public.increment_stock(gen_random_uuid(), 1); ruim := ruim || ' fn:increment_stock'; exception when insufficient_privilege then null; end;
   reset role;
   out := out || ' anon_permitido=[' || ruim || ' ]';
 
@@ -42,8 +41,7 @@ begin
   select count(*) into n from user_churches; out := out || ' uc=' || n;
   select count(*) into n from patrimonio; out := out || ' patrimonio=' || n;
   begin perform public.integracoes_status(); out := out || ' integracoes=ok'; exception when others then out := out || ' integracoes=ERRO ' || sqlstate; end;
-  begin perform public.get_my_profile(), public.get_my_role(), public.get_my_church_id(), public.get_my_church(), public.is_admin(), public.is_church_member(bnu); out := out || ' helpers=ok'; exception when others then out := out || ' helpers=ERRO ' || sqlstate; end;
-  begin perform public.decrement_stock(gen_random_uuid(), 0); out := out || ' estoque_auth=ok'; exception when others then out := out || ' estoque_auth=ERRO ' || sqlstate; end;
+  begin perform public.get_my_profile(), public.get_my_role(), public.get_my_church_id(), public.is_church_member(bnu); out := out || ' helpers=ok'; exception when others then out := out || ' helpers=ERRO ' || sqlstate; end;
   reset role;
 
   -- viewer simulado: rebaixa o perfil dentro da transacao
@@ -60,7 +58,6 @@ begin
   set local role service_role;
   select count(*) into n from members; out := out || ' | service members=' || n;
   select count(*) into n from patrimonio; out := out || ' patrimonio=' || n;
-  begin perform public.decrement_stock(gen_random_uuid(), 0); out := out || ' estoque_svc=ok'; exception when others then out := out || ' estoque_svc=ERRO ' || sqlstate; end;
   reset role;
 
   -- signup: gatilho handle_new_user continua criando o perfil
