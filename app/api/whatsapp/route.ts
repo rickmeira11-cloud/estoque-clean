@@ -10,7 +10,7 @@ const CHURCH_ID = '8db14705-9da8-4844-8b01-a73845297831'
 // Vercel Cron chama com GET e Authorization: Bearer CRON_SECRET; o POST valida o secret.
 export async function GET(request: Request) {
   if (request.headers.get('Authorization')) return POST(request)
-  return Response.json({ ok: true, message: 'API de WhatsApp da Gestão Poiema Bnu ativa. Use POST para enviar alertas.' })
+  return Response.json({ ok: true, message: 'API de WhatsApp da Gestão Poiema ativa. Use POST para enviar alertas.' })
 }
 
 export async function POST(request: Request) {
@@ -55,7 +55,7 @@ export async function POST(request: Request) {
     })
 
     const lines: string[] = []
-    lines.push('\uD83D\uDCE6 *Gestão Poiema Bnu - Alertas de Estoque*')
+    lines.push('\uD83D\uDCE6 *Gestão Poiema - Alertas de Estoque*')
     lines.push('_' + dataHoje + '_')
     lines.push('')
 
