@@ -30,3 +30,6 @@ next-env.d.ts
 ministry_members_backup_*.csv
 .claude/
 supabase/.temp/
+
+# Notas locais do Claude Code
+CLAUDE.local.md
