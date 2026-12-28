@@ -522,8 +522,8 @@ export default function EventosPage() {
 
       {showForm && (
         <Modal title={editId ? 'Editar evento' : 'Novo evento'} maxWidth="760px" busy={saving} dirty={formDirty} onClose={() => setShowForm(false)}
-          footer={<>
-            <Button onClick={() => setShowForm(false)} disabled={saving}>Cancelar</Button>
+          footer={close => <>
+            <Button onClick={close} disabled={saving}>Cancelar</Button>
             <Button variant="primary" onClick={handleSave} disabled={saving || formLoading || typeLoading || loadFailed}>{saving ? 'Salvando...' : formLoading || typeLoading ? 'Carregando...' : 'Salvar'}</Button>
           </>}>
           {error && <div ref={el => el?.scrollIntoView({ block: 'nearest' })} className="ui-alert ui-alert-danger" role="alert"><Icon name="error" />{error}</div>}

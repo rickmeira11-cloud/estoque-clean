@@ -7,10 +7,11 @@ import Modal from '@/components/ui/Modal'
 import Icon from '@/components/ui/Icon'
 import SearchInput from '@/components/ui/SearchInput'
 import StatusBadge, { ActiveBadge } from '@/components/ui/StatusBadge'
-import { useEffect, useState, useMemo } from 'react'
+import { useEffect, useState, useMemo, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import type { Json } from '@/lib/supabase/database.types'
 import { useProfile } from '@/hooks/useProfile'
+import { useConfirmClose } from '@/hooks/useConfirmClose'
 import { confirmDialog } from '@/components/ConfirmDialog'
 import { unlockConfirmOptions, restoreFromSnapshot, changedFields, auditFieldNames, filledFieldNames, mergeLocked, unlockField, memberOrigin, isAnonymized, nameMatches, anonymizeErrorMessage, type AnonymizePreview, filterMembers, distinctValues, splitMinistries, NO_FILTERS, type MemberFilters } from '@/lib/members-gestao'
 
@@ -218,8 +219,15 @@ export default function MembrosPage() {
     setLoading(false)
   }
 
+  const editSnap = useRef('')
+  const createDirty = showCreate && JSON.stringify(createForm) !== JSON.stringify(BLANK_CREATE_FORM)
+  const editDirty = editing && !!form && JSON.stringify(form) !== editSnap.current
+  const closeCreate = useConfirmClose({ dirty: createDirty, busy: creating, active: showCreate, onClose: () => setShowCreate(false) })
+  const closeDetail = useConfirmClose({ dirty: editDirty, busy: saving, active: !!selected && !anonTarget, onClose: () => { setSelected(null); setEditing(false) } })
+  const cancelEdit = useConfirmClose({ dirty: editDirty, busy: saving, active: false, onClose: () => setEditing(false) })
+
   function openEdit(m: Member) {
-    setForm({
+    const initial: EditForm = {
       full_name: m.full_name,
       birth_date: isoToBr(m.birth_date || ''),
       phone: m.phone || '',
@@ -236,7 +244,9 @@ export default function MembrosPage() {
       wants_to_serve_other_ministry: m.wants_to_serve_other_ministry || '',
       accepts_communication: m.accepts_communication,
       is_active: m.is_active,
-    })
+    }
+    editSnap.current = JSON.stringify(initial)
+    setForm(initial)
     setEditing(true)
     setSaveErr(null)
   }
@@ -570,7 +580,7 @@ export default function MembrosPage() {
       {/* Modal de detalhe / edição */}
       {selected && (
         <div style={{ position: 'fixed', inset: 0, background: 'var(--overlay)', backdropFilter: 'blur(8px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100, padding: '20px' }}
-          onClick={e => e.target === e.currentTarget && !saving && (setSelected(null), setEditing(false))}>
+          onMouseDown={e => { if (e.target === e.currentTarget) closeDetail() }}>
           <Card className="ui-modal">
 
             {/* Header do modal */}
@@ -591,7 +601,7 @@ export default function MembrosPage() {
                 {isAdmin && !editing && !isAnonymized(selected) && (
                   <Button variant="danger" size="sm" onClick={() => openAnonymize(selected)}>Anonimizar</Button>
                 )}
-                <Button size="sm" icon="close" aria-label="Fechar" onClick={() => !saving && (setSelected(null), setEditing(false))} />
+                <Button size="sm" icon="close" aria-label="Fechar" onClick={closeDetail} />
               </div>
             </div>
 
@@ -757,7 +767,7 @@ export default function MembrosPage() {
             {/* Footer do modal (modo edição) */}
             {editing && form && (
               <div className="ui-actions ui-modal-foot">
-                <Button onClick={() => setEditing(false)} disabled={saving}>Cancelar</Button>
+                <Button onClick={cancelEdit} disabled={saving}>Cancelar</Button>
                 <Button variant="primary" onClick={handleSave} disabled={saving || !form.full_name.trim()}>{saving ? 'Salvando...' : 'Salvar alterações'}</Button>
               </div>
             )}
@@ -768,7 +778,7 @@ export default function MembrosPage() {
       {/* Modal de cadastro manual */}
       {showCreate && (
         <div style={{ position: 'fixed', inset: 0, background: 'var(--overlay)', backdropFilter: 'blur(8px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100, padding: '20px' }}
-          onClick={e => e.target === e.currentTarget && !creating && setShowCreate(false)}>
+          onMouseDown={e => { if (e.target === e.currentTarget) closeCreate() }}>
           <Card className="ui-modal">
 
             <div className="ui-modal-head">
@@ -776,7 +786,7 @@ export default function MembrosPage() {
                 <div style={{ fontSize: '16px', fontWeight: '700', color: 'var(--text-1)' }}>Novo membro</div>
                 <div style={{ fontSize: '12px', color: 'var(--text-3)', marginTop: '2px' }}>Cadastro manual (fora da sincronização de planilha)</div>
               </div>
-              <Button size="sm" icon="close" aria-label="Fechar" onClick={() => !creating && setShowCreate(false)} />
+              <Button size="sm" icon="close" aria-label="Fechar" onClick={closeCreate} />
             </div>
 
             <div className="ui-modal-body">
@@ -850,7 +860,7 @@ export default function MembrosPage() {
             </div>
 
             <div className="ui-actions ui-modal-foot">
-              <Button onClick={() => setShowCreate(false)} disabled={creating}>Cancelar</Button>
+              <Button onClick={closeCreate} disabled={creating}>Cancelar</Button>
               <Button variant="primary" onClick={handleCreate} disabled={creating || !createForm.full_name.trim() || !createForm.email.trim()}>{creating ? 'Salvando...' : 'Cadastrar membro'}</Button>
             </div>
           </Card>

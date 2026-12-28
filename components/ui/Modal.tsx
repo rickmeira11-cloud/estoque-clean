@@ -17,8 +17,9 @@ type Props = {
   dirty?: boolean
   maxWidth?: string
   children: ReactNode
-  /** Rodapé fixo (botões); sem ele, o conteúdo deve trazer os próprios botões */
-  footer?: ReactNode
+  /** Rodapé fixo (botões); sem ele, o conteúdo deve trazer os próprios botões.
+   *  Como função, recebe `close`: use no botão Cancelar para passar pela mesma confirmação do X e do Esc */
+  footer?: ReactNode | ((close: () => void) => ReactNode)
 }
 
 export default function Modal({ title, subtitle, onClose, busy = false, dirty = false, maxWidth, children, footer }: Props) {
@@ -57,7 +58,7 @@ export default function Modal({ title, subtitle, onClose, busy = false, dirty = 
           <Button size="sm" icon="close" aria-label="Fechar" onClick={requestClose} disabled={busy} />
         </div>
         <div className="ui-modal-body">{children}</div>
-        {footer && <div className="ui-actions ui-modal-foot">{footer}</div>}
+        {footer && <div className="ui-actions ui-modal-foot">{typeof footer === 'function' ? footer(requestClose) : footer}</div>}
       </Card>
     </div>
   )

@@ -73,8 +73,8 @@ export default function CrudPage<T extends { id: string }>({
       {showForm && (
         <Modal title={formTitle ? formTitle(isEditing) : isEditing ? 'Editar' : 'Novo'} busy={saving} dirty={JSON.stringify(form) !== snapshot.current}
           onClose={() => { setShowForm(false); setEditId(null) }}
-          footer={<>
-            <Button onClick={() => { setShowForm(false); setEditId(null) }} disabled={saving}>Cancelar</Button>
+          footer={close => <>
+            <Button onClick={close} disabled={saving}>Cancelar</Button>
             <Button variant="primary" onClick={handleSave} disabled={saving}>{saving ? 'Salvando...' : isEditing ? 'Atualizar' : 'Criar'}</Button>
           </>}>
           <div className="ui-form-grid">

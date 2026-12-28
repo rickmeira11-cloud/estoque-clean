@@ -150,6 +150,8 @@ export default function GruposPage() {
     setMemResults([])
   }
 
+  const memDirty = showMemForm && (!!memForm.member_id || memSearch.trim() !== '' || memForm.role !== 'member')
+
   function openMemForm() {
     setMemForm({ member_id: '', role: 'member' })
     setMemSearch(''); setSelectedName(''); setMemResults([]); setShowDrop(false)
@@ -228,9 +230,9 @@ export default function GruposPage() {
 
                 {/* Form adicionar membro */}
                 {showMemForm && (
-                  <Modal title="Adicionar membro ao 2ou+" busy={memSaving} onClose={() => setShowMemForm(false)}
-                    footer={<>
-                      <Button onClick={() => setShowMemForm(false)}>Cancelar</Button>
+                  <Modal title="Adicionar membro ao 2ou+" busy={memSaving} dirty={memDirty} onClose={() => setShowMemForm(false)}
+                    footer={close => <>
+                      <Button onClick={close} disabled={memSaving}>Cancelar</Button>
                       <Button variant="primary" onClick={saveMem} disabled={memSaving}>{memSaving ? 'Salvando…' : 'Adicionar'}</Button>
                     </>}>
                     {memError && <div className="ui-alert ui-alert-danger" role="alert">{memError}</div>}

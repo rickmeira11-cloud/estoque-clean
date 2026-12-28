@@ -1,5 +1,6 @@
 'use client'
 import { confirmDialog } from '@/components/ConfirmDialog'
+import { useConfirmClose } from '@/hooks/useConfirmClose'
 import Table from '@/components/ui/Table'
 import PageHeader from '@/components/ui/PageHeader'
 import Button from '@/components/ui/Button'
@@ -109,8 +110,13 @@ export default function MinisteriosAdminPage() {
   function flash(msg: string) { setSuccess(msg); setTimeout(() => setSuccess(null), 3000) }
 
   // ── Ministérios ──
-  function openNewMin() { setEditMinId(null); setMinForm(blankMin); setError(null); setShowMinForm(true); setTimeout(() => { (formRef.current as any)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); firstRef.current?.focus() }, 100) }
-  function openEditMin(m: Ministry) { setEditMinId(m.id); setMinForm({ name: m.name, description: m.description || '', meeting_schedule: m.meeting_schedule || '', location: m.location || '' }); setError(null); setShowMinForm(true); setTimeout(() => { (formRef.current as any)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); firstRef.current?.focus() }, 100) }
+  const minSnap = useRef(JSON.stringify(blankMin))
+  const memSnap = useRef(JSON.stringify(blankMem))
+  const closeMin = useConfirmClose({ dirty: showMinForm && JSON.stringify(minForm) !== minSnap.current, busy: saving, active: showMinForm, onClose: () => setShowMinForm(false) })
+  const closeMem = useConfirmClose({ dirty: showMemForm && JSON.stringify(memForm) !== memSnap.current, busy: saving, active: showMemForm, onClose: () => setShowMemForm(false) })
+
+  function openNewMin() { minSnap.current = JSON.stringify(blankMin); setEditMinId(null); setMinForm(blankMin); setError(null); setShowMinForm(true); setTimeout(() => { (formRef.current as any)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); firstRef.current?.focus() }, 100) }
+  function openEditMin(m: Ministry) { const initial = { name: m.name, description: m.description || '', meeting_schedule: m.meeting_schedule || '', location: m.location || '' }; minSnap.current = JSON.stringify(initial); setEditMinId(m.id); setMinForm(initial); setError(null); setShowMinForm(true); setTimeout(() => { (formRef.current as any)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); firstRef.current?.focus() }, 100) }
 
   async function saveMin() {
     if (!minForm.name.trim()) { setError('Nome obrigatório'); return }
@@ -162,6 +168,7 @@ export default function MinisteriosAdminPage() {
 
   // ── Membros de ministério ──
   function openNewMem() {
+    memSnap.current = JSON.stringify(blankMem)
     setEditMemId(null)
     setMemForm(blankMem)
     setMemberSearch('')
@@ -174,8 +181,10 @@ export default function MinisteriosAdminPage() {
   }
 
   function openEditMem(mem: MinMember) {
+    const initial = { member_id: mem.member_id, role: mem.role, bio: mem.bio || '', photo_url: mem.photo_url }
+    memSnap.current = JSON.stringify(initial)
     setEditMemId(mem.id)
-    setMemForm({ member_id: mem.member_id, role: mem.role, bio: mem.bio || '', photo_url: mem.photo_url })
+    setMemForm(initial)
     const found = memberOptions.find(o => o.id === mem.member_id)
     setMemberSearch(found?.full_name || mem.name)
     setSelectedMemberName(found?.full_name || mem.name)
@@ -439,11 +448,11 @@ export default function MinisteriosAdminPage() {
 
       {/* Modal — Ministério */}
       {showMinForm && (
-        <div ref={formRef} className="ui-overlay" onClick={e => e.target === e.currentTarget && setShowMinForm(false)}>
+        <div ref={formRef} className="ui-overlay" onMouseDown={e => { if (e.target === e.currentTarget) closeMin() }}>
           <Card className="ui-modal fade-up" style={{ maxWidth: '440px' }}>
             <div className="ui-modal-head">
               <h2 className="ui-section-title" style={{ flex: 1, margin: 0 }}>{editMinId ? 'Editar' : 'Novo'} ministério</h2>
-              <Button size="sm" icon="close" aria-label="Fechar" onClick={() => setShowMinForm(false)} />
+              <Button size="sm" icon="close" aria-label="Fechar" onClick={closeMin} />
             </div>
             <div className="ui-modal-body" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
               <div><label className="ui-label">Nome *</label><input ref={firstRef} value={minForm.name} onChange={e => setMinForm(f => ({ ...f, name: e.target.value }))} placeholder="Ex: Ministério de Louvor"/></div>
@@ -453,7 +462,7 @@ export default function MinisteriosAdminPage() {
               {error && <div className="ui-alert ui-alert-danger" role="alert" style={{ margin: 0 }}>{error}</div>}
             </div>
             <div className="ui-actions ui-modal-foot">
-              <Button onClick={() => setShowMinForm(false)}>Cancelar</Button>
+              <Button onClick={closeMin}>Cancelar</Button>
               <Button variant="primary" onClick={saveMin} disabled={saving}>{saving ? 'Salvando...' : editMinId ? 'Salvar' : 'Criar ministério'}</Button>
             </div>
           </Card>
@@ -462,11 +471,11 @@ export default function MinisteriosAdminPage() {
 
       {/* Modal — Membro */}
       {showMemForm && (
-        <div className="ui-overlay" onClick={e => e.target === e.currentTarget && setShowMemForm(false)}>
+        <div className="ui-overlay" onMouseDown={e => { if (e.target === e.currentTarget) closeMem() }}>
           <Card className="ui-modal fade-up" style={{ maxWidth: '480px' }}>
             <div className="ui-modal-head">
               <h2 className="ui-section-title" style={{ flex: 1, margin: 0 }}>{editMemId ? 'Editar' : 'Adicionar'} membro</h2>
-              <Button size="sm" icon="close" aria-label="Fechar" onClick={() => setShowMemForm(false)} />
+              <Button size="sm" icon="close" aria-label="Fechar" onClick={closeMem} />
             </div>
             <div className="ui-modal-body">
 
@@ -548,7 +557,7 @@ export default function MinisteriosAdminPage() {
             {error && <div className="ui-alert ui-alert-danger" role="alert" style={{ margin: 'var(--space-3) 0 0' }}>{error}</div>}
             </div>
             <div className="ui-actions ui-modal-foot">
-              <Button onClick={() => setShowMemForm(false)}>Cancelar</Button>
+              <Button onClick={closeMem}>Cancelar</Button>
               <Button variant="primary" onClick={saveMem} disabled={saving}>{saving ? 'Salvando...' : editMemId ? 'Salvar' : 'Adicionar'}</Button>
             </div>
           </Card>

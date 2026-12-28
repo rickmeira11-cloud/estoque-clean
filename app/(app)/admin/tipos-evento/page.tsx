@@ -8,7 +8,7 @@ import Table from '@/components/ui/Table'
 import Icon from '@/components/ui/Icon'
 import CrudPage from '@/components/ui/CrudPage'
 import { ActiveBadge } from '@/components/ui/StatusBadge'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useProfile } from '@/hooks/useProfile'
 import type { FieldDef } from '@/components/ui/crud-types'
@@ -96,7 +96,11 @@ export default function TiposEventoPage() {
   }
 
   // ── Campos personalizados ──
+  const fieldSnap = useRef(JSON.stringify(blankCustomField))
+  const fieldDirty = showFieldForm && JSON.stringify(fieldForm) !== fieldSnap.current
+
   function openNewField() {
+    fieldSnap.current = JSON.stringify(blankCustomField)
     setEditFieldId(null)
     setFieldForm(blankCustomField)
     setFieldError(null)
@@ -104,8 +108,10 @@ export default function TiposEventoPage() {
   }
 
   function openEditField(f: TypeField) {
+    const initial = { label: f.label, field_type: f.field_type, is_required: f.is_required, required_after_event: f.required_after_event }
+    fieldSnap.current = JSON.stringify(initial)
     setEditFieldId(f.id)
-    setFieldForm({ label: f.label, field_type: f.field_type, is_required: f.is_required, required_after_event: f.required_after_event })
+    setFieldForm(initial)
     setFieldError(null)
     setShowFieldForm(true)
   }
@@ -195,9 +201,9 @@ export default function TiposEventoPage() {
                 </div>
 
                 {showFieldForm && (
-                  <Modal title={editFieldId ? 'Editar campo' : 'Novo campo'} busy={fieldSaving} onClose={() => setShowFieldForm(false)}
-                    footer={<>
-                      <Button onClick={() => setShowFieldForm(false)}>Cancelar</Button>
+                  <Modal title={editFieldId ? 'Editar campo' : 'Novo campo'} busy={fieldSaving} dirty={fieldDirty} onClose={() => setShowFieldForm(false)}
+                    footer={close => <>
+                      <Button onClick={close} disabled={fieldSaving}>Cancelar</Button>
                       <Button variant="primary" onClick={saveField} disabled={fieldSaving}>{fieldSaving ? 'Salvando…' : 'Salvar'}</Button>
                     </>}>
                     {fieldError && <div className="ui-alert ui-alert-danger" role="alert">{fieldError}</div>}

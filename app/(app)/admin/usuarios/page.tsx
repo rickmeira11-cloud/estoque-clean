@@ -279,8 +279,8 @@ export default function UsuariosPage() {
       {showForm && (
         <Modal title={`${editId ? 'Editar' : 'Novo'} usuário`} busy={saving} dirty={JSON.stringify(form) !== snapshot.current}
           onClose={() => setShowForm(false)}
-          footer={<>
-            <Button onClick={() => setShowForm(false)} disabled={saving}>Cancelar</Button>
+          footer={close => <>
+            <Button onClick={close} disabled={saving}>Cancelar</Button>
             <Button variant="primary" onClick={save} disabled={saving}>{saving ? 'Salvando...' : editId ? 'Atualizar' : 'Criar usuário'}</Button>
           </>}>
           {error && <div className="ui-alert ui-alert-danger" role="alert">{error}</div>}

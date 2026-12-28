@@ -10,6 +10,7 @@ import Icon from '@/components/ui/Icon'
 import SearchInput from '@/components/ui/SearchInput'
 import ViewToggle from '@/components/ui/ViewToggle'
 import { useEffect, useRef, useState } from 'react'
+import { useConfirmClose } from '@/hooks/useConfirmClose'
 import { createClient } from '@/lib/supabase/client'
 import type { TablesInsert } from '@/lib/supabase/database.types'
 import { REGRAS_UPLOAD, contentTypeNfe, mensagemErroUpload } from '@/lib/upload-storage'
@@ -194,22 +195,31 @@ export default function PatrimonioPage() {
     return (pats as Patrimonio[]) || []
   }
 
+  const formSnap = useRef(JSON.stringify(blank))
+  const closeForm = useConfirmClose({
+    dirty: showModal && JSON.stringify(form) !== formSnap.current, busy: saving, active: showModal,
+    onClose: () => { setShowModal(false); setEditItem(null); if (returnToDetailId) { const r = items.find(x => x.id === returnToDetailId); if (r) setDetail(r); setReturnToDetailId(null) } },
+  })
+
   function openNew() {
     nfeParaRemover.current = []
+    formSnap.current = JSON.stringify(blank)
     setEditItem(null); setForm(blank); setFormError(null); setShowModal(true)
   }
 
   function openEdit(p: Patrimonio) {
     nfeParaRemover.current = []
     setEditItem(p)
-    setForm({
+    const initial = {
       name: p.name, description: p.description || '', category: p.category || '',
       serial_number: p.serial_number || '', barcode: p.barcode || '',
       acquisition_date: p.acquisition_date || '', acquisition_value: p.acquisition_value ? String(p.acquisition_value) : '',
       useful_life_years: String(p.useful_life_years), depreciation_rate: String(p.depreciation_rate),
       location_id: p.location_id || '', physical_location: p.physical_location || '',
       ministry_id: p.ministry_id || '', notes: p.notes || '', supplier: (p as any).supplier || '', quantity: String(p.quantity || 1), nfe_key: (p as any).nfe_key || '', nfe_file_path: (p as any).nfe_file_path || '',
-    })
+    }
+    formSnap.current = JSON.stringify(initial)
+    setForm(initial)
     setFormError(null); setShowModal(true)
   }
 
@@ -931,7 +941,7 @@ export default function PatrimonioPage() {
           <div className="ui-modal-foot">
             {formError && <div className="ui-alert ui-alert-danger" role="alert"><Icon name="error" />{formError}</div>}
             <div className="ui-actions">
-              <Button onClick={() => { setShowModal(false); setEditItem(null); if (returnToDetailId) { const r = items.find(x => x.id === returnToDetailId); if (r) setDetail(r); setReturnToDetailId(null) } }}>Cancelar</Button>
+              <Button onClick={closeForm} disabled={saving}>Cancelar</Button>
               <Button variant="primary" onClick={handleSave} disabled={saving}>{saving ? 'Salvando...' : editItem ? 'Atualizar' : 'Cadastrar'}</Button>
             </div>
           </div>
@@ -1054,6 +1064,10 @@ function PatrimonioDetalhe({ item, ministries, onBack, onEdit, isAdmin, profile 
   const [showEmprestimo, setShowEmprestimo] = useState(false)
   const [mForm, setMForm] = useState({ date: '', description: '', cost: '', performed_by: '', next_maintenance_date: '' })
   const [eForm, setEForm] = useState({ responsible_person: '', expected_return_date: '', notes: '' })
+  const descartarManut = () => { setShowManut(false); setMForm({ date: '', description: '', cost: '', performed_by: '', next_maintenance_date: '' }) }
+  const descartarEmprestimo = () => { setShowEmprestimo(false); setEForm({ responsible_person: '', expected_return_date: '', notes: '' }) }
+  const mDirty = JSON.stringify(mForm) !== JSON.stringify({ date: '', description: '', cost: '', performed_by: '', next_maintenance_date: '' })
+  const eDirty = JSON.stringify(eForm) !== JSON.stringify({ responsible_person: '', expected_return_date: '', notes: '' })
   const [saving, setSaving] = useState(false)
   const [erro, setErro] = useState('')
   const [status, setStatus] = useState(item.status) // status local: reflete mudanças na hora (o item é prop do pai)
@@ -1325,9 +1339,9 @@ function PatrimonioDetalhe({ item, ministries, onBack, onEdit, isAdmin, profile 
 
       {/* Form manutenção */}
       {showManut && (
-        <Modal title="Registrar manutenção" busy={saving} onClose={() => setShowManut(false)}
-          footer={<>
-            <Button onClick={() => setShowManut(false)} disabled={saving}>Cancelar</Button>
+        <Modal title="Registrar manutenção" busy={saving} dirty={mDirty} onClose={descartarManut}
+          footer={close => <>
+            <Button onClick={close} disabled={saving}>Cancelar</Button>
             <Button variant="primary" onClick={saveManutencao} disabled={saving}>Salvar</Button>
           </>}>
           <div className="ui-form-grid">
@@ -1342,9 +1356,9 @@ function PatrimonioDetalhe({ item, ministries, onBack, onEdit, isAdmin, profile 
 
       {/* Form empréstimo */}
       {showEmprestimo && (
-        <Modal title="Registrar empréstimo" busy={saving} onClose={() => setShowEmprestimo(false)}
-          footer={<>
-            <Button onClick={() => setShowEmprestimo(false)} disabled={saving}>Cancelar</Button>
+        <Modal title="Registrar empréstimo" busy={saving} dirty={eDirty} onClose={descartarEmprestimo}
+          footer={close => <>
+            <Button onClick={close} disabled={saving}>Cancelar</Button>
             <Button variant="primary" onClick={saveEmprestimo} disabled={saving}>Registrar</Button>
           </>}>
           <div className="ui-form-grid">

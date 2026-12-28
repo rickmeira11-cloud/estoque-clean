@@ -274,8 +274,8 @@ export default function InventarioFisicoPage() {
       {showNew && (
         <Modal title="Novo inventário físico" busy={saving} dirty={!!(newName || newNotes)}
           onClose={() => { setShowNew(false); setNewName(''); setNewNotes('') }}
-          footer={<>
-            <Button onClick={() => { setShowNew(false); setNewName(''); setNewNotes('') }} disabled={saving}>Cancelar</Button>
+          footer={close => <>
+            <Button onClick={close} disabled={saving}>Cancelar</Button>
             <Button variant="primary" onClick={openInventory} disabled={saving}>{saving ? 'Criando...' : 'Abrir inventário'}</Button>
           </>}>
           <div className="form-2col" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' }}>

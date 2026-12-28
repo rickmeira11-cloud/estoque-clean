@@ -210,8 +210,8 @@ export default function IgrejasPage() {
       {showForm && (
         <Modal title={`${editId ? 'Editar' : 'Nova'} igreja`} busy={saving || uploadingLogo} dirty={JSON.stringify(form) !== snapshot.current || !!logoFile || removeLogo}
           onClose={() => { setShowForm(false); setEditId(null) }}
-          footer={<>
-            <Button onClick={() => { setShowForm(false); setEditId(null) }} disabled={saving || uploadingLogo}>Cancelar</Button>
+          footer={close => <>
+            <Button onClick={close} disabled={saving || uploadingLogo}>Cancelar</Button>
             <Button variant="primary" onClick={save} disabled={saving || uploadingLogo}>{uploadingLogo ? 'Enviando logo...' : saving ? 'Salvando...' : editId ? 'Atualizar' : 'Criar igreja'}</Button>
           </>}>
           {error && <div className="ui-alert ui-alert-danger" role="alert">{error}</div>}

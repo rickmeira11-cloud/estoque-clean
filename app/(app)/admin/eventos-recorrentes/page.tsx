@@ -121,8 +121,8 @@ export default function EventosRecorrentesPage() {
       {showForm && (
         <Modal title="Nova regra recorrente" busy={saving} dirty={JSON.stringify([name, weekday, freq, anchor, monthWeek, leadDays, time, eventTypeId, desc]) !== '["","0","semanal","","1","2","","",""]'}
           onClose={() => setShowForm(false)}
-          footer={<>
-            <Button onClick={() => setShowForm(false)} disabled={saving}>Cancelar</Button>
+          footer={close => <>
+            <Button onClick={close} disabled={saving}>Cancelar</Button>
             <Button variant="primary" onClick={handleSave} disabled={saving}>{saving ? 'Salvando...' : 'Criar regra'}</Button>
           </>}>
           <div className="ui-form-grid">
