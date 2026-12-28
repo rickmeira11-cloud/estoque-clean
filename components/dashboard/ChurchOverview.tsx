@@ -206,8 +206,8 @@ function Presenca({ p }: { p: ChurchData['presenca'] }) {
         {trend && v != null && (
           <div style={{ fontSize: '12px', color: trend.cor, fontWeight: 600, marginTop: '4px' }}>
             {trend.seta} {trend.texto} {v > 0 ? '+' : ''}{Math.round(v)}%
-            <span style={{ ...muted, fontWeight: 400 }}> vs média {Math.round(p.media!)} ({p.semanas} {p.semanas === 1 ? 'domingo' : 'domingos'})</span>
-            {p.criterioMudou && <span title={`Até ${CRITERIO_DATA.split('-').reverse().join('/')}, adultos incluía quem servia`} style={{ marginLeft: '6px', padding: '1px 6px', borderRadius: '99px', fontSize: '11px', fontWeight: 600, background: 'var(--low-dim)', color: 'var(--low)' }}>critério mudou</span>}
+            <div style={{ ...muted, fontWeight: 400 }}>vs média {Math.round(p.media!)} ({p.semanas} {p.semanas === 1 ? 'domingo' : 'domingos'})</div>
+            {p.criterioMudou && <span title={`Até ${CRITERIO_DATA.split('-').reverse().join('/')}, adultos incluía quem servia`} style={{ display: 'inline-block', marginTop: '4px', padding: '1px 6px', borderRadius: '99px', fontSize: '11px', fontWeight: 600, background: 'var(--low-dim)', color: 'var(--low)' }}>critério mudou</span>}
           </div>
         )}
         {p.domingo && v == null && <div style={muted}>sem domingos anteriores para comparar</div>}
@@ -327,13 +327,13 @@ export default function ChurchOverview({ churchId, isAdmin }: { churchId: string
 
       {!isAdmin ? <div style={{ marginBottom: '14px' }}>{agenda}</div> : !data ? (error ? null : skeleton) : (
         <>
-          <div style={grid(220)}>
+          <div className="kpi-grid" style={grid(220)}>
             <Presenca p={data.presenca}/>
             <BigNumber label="Membros ativos" value={data.ativos} href="/membros"/>
             <BigNumber label="Novos no mês" value={data.novosMes} sub="cadastros recebidos neste mês" href="/membros"/>
             <BigNumber label="Aniversariantes da semana" value={data.aniversariantes.length} href="/relatorios?area=igreja">
               <div style={{ marginTop: '6px', maxHeight: '76px', overflowY: 'auto' }}>
-                {data.aniversariantes.map(a => <div key={a.id} style={{ fontSize: '12px', color: 'var(--text-2)' }}><b>{a.dia}</b> · {a.name}</div>)}
+                {data.aniversariantes.map(a => <div key={a.id} title={a.name} style={{ fontSize: '12px', color: 'var(--text-2)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}><b>{a.dia}</b> · {a.name}</div>)}
               </div>
             </BigNumber>
           </div>

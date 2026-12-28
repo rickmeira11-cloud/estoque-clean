@@ -246,6 +246,12 @@ select option { background: var(--bg-3); }
 }
 @media (max-width: 768px) { :root { --fs-title: 20px; } }
 
+/* Dashboard: KPIs em 2 colunas no celular (presença e aniversariantes ocupam a linha toda) */
+@media (max-width: 640px) {
+  .kpi-grid { grid-template-columns: 1fr 1fr !important; }
+  .kpi-grid > :first-child, .kpi-grid > :last-child { grid-column: 1 / -1; }
+}
+
 .ui-page { max-width: var(--page-max); }
 .ui-page-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-3); margin-bottom: var(--space-5); }
 .ui-title { font-size: var(--fs-title); font-weight: var(--fw-bold); line-height: var(--lh-tight); letter-spacing: -0.02em; color: var(--text-1); }
