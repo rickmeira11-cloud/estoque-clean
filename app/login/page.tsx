@@ -62,7 +62,7 @@ export default function LoginPage() {
         background: 'var(--bg-card)',
         border: '1px solid var(--border-md)',
         borderRadius: '20px',
-        padding: '40px 36px',
+        padding: 'clamp(28px, 8vw, 40px) clamp(20px, 7vw, 36px)',
         backdropFilter: 'blur(20px)',
         boxShadow: '0 24px 64px rgba(0,0,0,0.15)',
         position: 'relative',
@@ -80,16 +80,16 @@ export default function LoginPage() {
             <Image src="/logo.png" alt="Poiema" width={38} height={38}
               style={{ objectFit: 'contain', filter: 'brightness(0) invert(1) opacity(0.9)' }}/>
           </div>
-          <div style={{ fontSize: '22px', fontWeight: '700', color: 'var(--text-1)', letterSpacing: '-0.02em' }}>
+          <h1 style={{ margin: 0, fontSize: '22px', fontWeight: '700', color: 'var(--text-1)', letterSpacing: '-0.02em' }}>
             Gestão Poiema Bnu
-          </div>
+          </h1>
         </div>
 
         {/* Titulo */}
         <div style={{ textAlign: 'center', marginBottom: '28px' }}>
-          <div style={{ fontSize: '15px', color: 'var(--text-2)', fontWeight: '400' }}>
+          <p style={{ margin: 0, fontSize: '15px', color: 'var(--text-2)', fontWeight: '400' }}>
             Bem-vindo de volta
-          </div>
+          </p>
         </div>
 
         {/* Erro */}
@@ -107,7 +107,7 @@ export default function LoginPage() {
         {/* Formulário */}
         <form onSubmit={handleLogin}>
           <div style={{ marginBottom: '16px' }}>
-            <label style={{ display: 'block', fontSize: '12px', color: 'var(--text-2)', marginBottom: '7px', fontWeight: '500', letterSpacing: '0.02em' }}>
+            <label style={{ display: 'block', fontSize: '13px', color: 'var(--text-2)', marginBottom: '7px', fontWeight: '500', letterSpacing: '0.02em' }}>
               E-mail
             </label>
             <div style={{ position: 'relative' }}>
@@ -116,27 +116,28 @@ export default function LoginPage() {
               </div>
               <input
                 type="email"
+                autoComplete="email"
                 value={email}
                 onChange={e => setEmail(e.target.value)}
                 placeholder="seu@email.com"
                 required
                 style={{
                   width: '100%', padding: '11px 14px 11px 38px',
-                  background: 'var(--bg-3)',
-                  border: '1px solid var(--border)',
+                  background: 'var(--bg-2)',
+                  border: '1px solid var(--border-md)',
                   borderRadius: '10px', fontSize: '14px', color: 'var(--text-1)',
                   outline: 'none', boxSizing: 'border-box',
                   transition: 'border-color 0.2s, box-shadow 0.2s',
                   fontFamily: 'var(--font-sans)',
                 }}
                 onFocus={e => { e.target.style.borderColor = 'var(--brand)'; e.target.style.boxShadow = '0 0 0 3px var(--brand-dim)' }}
-                onBlur={e => { e.target.style.borderColor = 'var(--border)'; e.target.style.boxShadow = 'none' }}
+                onBlur={e => { e.target.style.borderColor = 'var(--border-md)'; e.target.style.boxShadow = 'none' }}
               />
             </div>
           </div>
 
           <div style={{ marginBottom: '24px' }}>
-            <label style={{ display: 'block', fontSize: '12px', color: 'var(--text-2)', marginBottom: '7px', fontWeight: '500', letterSpacing: '0.02em' }}>
+            <label style={{ display: 'block', fontSize: '13px', color: 'var(--text-2)', marginBottom: '7px', fontWeight: '500', letterSpacing: '0.02em' }}>
               Senha
             </label>
             <div style={{ position: 'relative' }}>
@@ -145,21 +146,22 @@ export default function LoginPage() {
               </div>
               <input
                 type="password"
+                autoComplete="current-password"
                 value={password}
                 onChange={e => setPassword(e.target.value)}
                 placeholder="••••••••"
                 required
                 style={{
                   width: '100%', padding: '11px 14px 11px 38px',
-                  background: 'var(--bg-3)',
-                  border: '1px solid var(--border)',
+                  background: 'var(--bg-2)',
+                  border: '1px solid var(--border-md)',
                   borderRadius: '10px', fontSize: '14px', color: 'var(--text-1)',
                   outline: 'none', boxSizing: 'border-box',
                   transition: 'border-color 0.2s, box-shadow 0.2s',
                   fontFamily: 'var(--font-sans)',
                 }}
                 onFocus={e => { e.target.style.borderColor = 'var(--brand)'; e.target.style.boxShadow = '0 0 0 3px var(--brand-dim)' }}
-                onBlur={e => { e.target.style.borderColor = 'var(--border)'; e.target.style.boxShadow = 'none' }}
+                onBlur={e => { e.target.style.borderColor = 'var(--border-md)'; e.target.style.boxShadow = 'none' }}
               />
             </div>
           </div>
@@ -169,7 +171,7 @@ export default function LoginPage() {
             disabled={loading}
             style={{
               width: '100%', padding: '12px',
-              background: loading ? 'rgba(99,102,241,0.5)' : 'linear-gradient(135deg, #6366f1 0%, #818cf8 100%)',
+              background: loading ? 'rgba(99,102,241,0.5)' : 'linear-gradient(135deg, #4f46e5 0%, #6366f1 100%)',
               color: '#fff', border: 'none', borderRadius: '10px',
               fontSize: '14px', fontWeight: '600', cursor: loading ? 'not-allowed' : 'pointer',
               letterSpacing: '0.02em',
@@ -187,7 +189,7 @@ export default function LoginPage() {
         {/* Divisor */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px', margin: '20px 0' }}>
           <div style={{ flex: 1, height: '1px', background: 'var(--border)' }}/>
-          <span style={{ fontSize: '11px', color: 'var(--text-3)', letterSpacing: '0.04em' }}>ou</span>
+          <span style={{ fontSize: '12px', color: 'var(--text-3)', letterSpacing: '0.04em' }}>ou</span>
           <div style={{ flex: 1, height: '1px', background: 'var(--border)' }}/>
         </div>
 
@@ -198,8 +200,8 @@ export default function LoginPage() {
           disabled={loading}
           style={{
             width: '100%', padding: '11px',
-            background: 'var(--bg-3)',
-            border: '1px solid var(--border)',
+            background: 'var(--bg-2)',
+            border: '1px solid var(--border-md)',
             borderRadius: '10px', fontSize: '14px', color: 'var(--text-2)',
             cursor: loading ? 'not-allowed' : 'pointer',
             display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px',
@@ -207,7 +209,7 @@ export default function LoginPage() {
             transition: 'all 0.2s',
           }}
           onMouseEnter={e => { if (!loading) (e.currentTarget.style.borderColor = 'var(--border-hi)') }}
-          onMouseLeave={e => { (e.currentTarget.style.borderColor = 'var(--border)') }}
+          onMouseLeave={e => { (e.currentTarget.style.borderColor = 'var(--border-md)') }}
         >
           {/* Google icon */}
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
@@ -221,7 +223,7 @@ export default function LoginPage() {
 
         {/* Rodapé */}
         <div style={{ marginTop: '28px', textAlign: 'center' }}>
-          <div style={{ fontSize: '11px', color: 'var(--text-3)', letterSpacing: '0.08em' }}>
+          <div style={{ fontSize: '12px', color: 'var(--text-3)', letterSpacing: '0.08em' }}>
             POIEMA
           </div>
         </div>
