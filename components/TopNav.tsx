@@ -53,6 +53,7 @@ export function TopNav() {
   }
 
   const churchName = profile?.church?.name || ''
+  const churchLogo = profile?.church?.logo_url || null
 
   async function logout() {
     await createClient().auth.signOut()
@@ -74,8 +75,10 @@ export function TopNav() {
 
         {/* Logo */}
         <Link href="/dashboard" style={{display:'flex',alignItems:'center',gap:'10px',textDecoration:'none',marginRight:'12px',flexShrink:0}}>
-          <div style={{width:'30px',height:'30px',borderRadius:'8px',flexShrink:0,background:'#111827',border:'1px solid var(--border-md)',display:'flex',alignItems:'center',justifyContent:'center',padding:'5px'}}>
-            <Image src="/logo.png" alt="Poiema" width={20} height={20} style={{objectFit:'contain',filter:'brightness(0) invert(1) opacity(0.85)'}}/>
+          <div style={{width:'30px',height:'30px',borderRadius:'8px',flexShrink:0,background:'#111827',border:'1px solid var(--border-md)',display:'flex',alignItems:'center',justifyContent:'center',padding:churchLogo?'0':'5px',overflow:'hidden'}}>
+            {churchLogo
+              ? <img src={churchLogo} alt={churchName || 'Igreja'} style={{width:'100%',height:'100%',objectFit:'cover'}}/>
+              : <Image src="/logo.png" alt="Poiema" width={20} height={20} style={{objectFit:'contain',filter:'brightness(0) invert(1) opacity(0.85)'}}/>}
           </div>
           <div>
             <div style={{display:'flex',alignItems:'center',gap:'6px'}}>

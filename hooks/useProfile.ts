@@ -15,7 +15,13 @@ export type Profile = {
   churches?: { id: string; name: string; city: string | null; role: string }[]
 }
 
-const ACTIVE_CHURCH_KEY = 'gestoque_active_church'
+type LinkedChurchRow = {
+  church_id: string
+  role: string
+  church: { id: string; name: string; city: string | null; state: string | null; logo_url: string | null } | null
+}
+
+const ACTIVE_CHURCH_KEY ='gestoque_active_church'
 const THEME_KEY = 'gestoque_theme'
 
 export function useProfile() {
@@ -76,14 +82,16 @@ export function useProfile() {
     // Buscar igrejas vinculadas (para troca de contexto)
     const { data: userChurches } = await sb
       .from('user_churches')
-      .select('church_id, role, church:churches(id,name,city,state)')
+      .select('church_id, role, church:churches(id,name,city,state,logo_url)')
       .eq('user_id', user.id)
       .eq('is_active', true)
+      .returns<LinkedChurchRow[]>()
 
-    const churches = (userChurches || []).map((uc: any) => ({
-      id: uc.church.id,
-      name: uc.church.name,
-      city: uc.church.city,
+    const links = (userChurches || []).filter(uc => uc.church)
+    const churches = links.map(uc => ({
+      id: uc.church!.id,
+      name: uc.church!.name,
+      city: uc.church!.city,
       role: uc.role,
     }))
 
@@ -93,9 +101,14 @@ export function useProfile() {
       try { localStorage.setItem(ACTIVE_CHURCH_KEY, activeChurchId) } catch {}
     }
 
+    // `prof.church` e a igreja do perfil (profiles.church_id), nao a ativa: o nome e o logo
+    // do cabecalho devem ser os da igreja ativa.
+    const activeChurch = links.find(uc => uc.church!.id === activeChurchId)?.church ?? prof.church
+
     setProfile({
       ...prof,
       church_id: activeChurchId || prof.church_id,
+      church: activeChurch,
       churches,
     })
     setLoading(false)
