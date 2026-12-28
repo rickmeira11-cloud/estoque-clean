@@ -29,6 +29,8 @@ export default function IgrejasPage() {
   const [logoFile,     setLogoFile]     = useState(null)
   const [logoPreview,  setLogoPreview]  = useState(null)
   const [uploadingLogo,setUploadingLogo]= useState(false)
+  const [savedLogoUrl, setSavedLogoUrl] = useState<string | null>(null)
+  const [removeLogo,   setRemoveLogo]   = useState(false)
   const [showWizard,   setShowWizard]   = useState(false)
   const [newChurchId,  setNewChurchId]  = useState(null)
   const [newChurchName,setNewChurchName]= useState('')
@@ -54,13 +56,15 @@ export default function IgrejasPage() {
     setLoading(false)
   }
 
-  function openNew() { snapshot.current = JSON.stringify(blank); setEditId(null); setForm(blank); setLogoFile(null); setLogoPreview(null); setError(null); setShowForm(true) }
+  function openNew() { snapshot.current = JSON.stringify(blank); setEditId(null); setForm(blank); setLogoFile(null); setLogoPreview(null); setSavedLogoUrl(null); setRemoveLogo(false); setError(null); setShowForm(true) }
   function openEdit(c) {
     setEditId(c.id)
     const initial = { name: c.name, slug: c.slug || '', city: c.city || '', state: c.state || '' }
     snapshot.current = JSON.stringify(initial)
     setForm(initial)
     setLogoPreview(c.logo_url || null)
+    setSavedLogoUrl(c.logo_url || null)
+    setRemoveLogo(false)
     setLogoFile(null)
     setError(null)
     setShowForm(true)
@@ -79,9 +83,29 @@ export default function IgrejasPage() {
       setError('Arquivo muito grande. Máximo 2MB.'); return
     }
     setLogoFile(file)
+    setRemoveLogo(false)
     const reader = new FileReader()
     reader.onload = (ev) => setLogoPreview(ev.target?.result)
     reader.readAsDataURL(file)
+  }
+
+  // Tira o logo escolhido (ainda nao salvo) ou marca o logo salvo para remocao ao clicar em Atualizar.
+  function handleRemoveLogo() {
+    if (fileRef.current) fileRef.current.value = ''
+    setLogoFile(null)
+    if (logoFile && savedLogoUrl && !removeLogo) { setLogoPreview(savedLogoUrl); return }
+    setLogoPreview(null)
+    setRemoveLogo(!!savedLogoUrl)
+  }
+
+  // Apaga os arquivos da pasta da igreja no bucket (inclui logos antigos de outra extensao).
+  async function deleteLogoFiles(churchId: string) {
+    const sb = createClient()
+    const { data: files } = await sb.storage.from('church-logos').list(churchId)
+    const paths = (files || []).map(f => `${churchId}/${f.name}`)
+    if (paths.length === 0) return null
+    const { error: delErr } = await sb.storage.from('church-logos').remove(paths)
+    return delErr ? delErr.message : null
   }
 
   async function uploadLogo(churchId) {
@@ -115,9 +139,15 @@ export default function IgrejasPage() {
         const logoUrl = await uploadLogo(editId)
         if (!logoUrl) { setError('O logo não foi enviado: ' + logoErro.current); setSaving(false); return }
         payload.logo_url = logoUrl
+      } else if (removeLogo) {
+        payload.logo_url = null
       }
       const { error: err } = await sb.from('churches').update(payload).eq('id', editId)
       if (err) { setError(err.code === '23505' ? 'Slug já em uso.' : err.message); setSaving(false); return }
+      if (removeLogo && !logoFile) {
+        const delErr = await deleteLogoFiles(editId)
+        if (delErr) alert('O logo foi removido da igreja, mas o arquivo não foi apagado do armazenamento: ' + delErr)
+      }
       setShowForm(false)
       await load()
     } else {
@@ -178,7 +208,7 @@ export default function IgrejasPage() {
 
       {/* Formulário */}
       {showForm && (
-        <Modal title={`${editId ? 'Editar' : 'Nova'} igreja`} busy={saving || uploadingLogo} dirty={JSON.stringify(form) !== snapshot.current || !!logoFile}
+        <Modal title={`${editId ? 'Editar' : 'Nova'} igreja`} busy={saving || uploadingLogo} dirty={JSON.stringify(form) !== snapshot.current || !!logoFile || removeLogo}
           onClose={() => { setShowForm(false); setEditId(null) }}
           footer={<>
             <Button onClick={() => { setShowForm(false); setEditId(null) }} disabled={saving || uploadingLogo}>Cancelar</Button>
@@ -202,7 +232,10 @@ export default function IgrejasPage() {
                 )}
               </div>
               <div>
-                <Button size="sm" onClick={() => fileRef.current?.click()}>{logoPreview ? 'Trocar logo' : 'Enviar logo'}</Button>
+                <div style={{ display: 'flex', gap: '8px' }}>
+                  <Button size="sm" onClick={() => fileRef.current?.click()}>{logoPreview ? 'Trocar logo' : 'Enviar logo'}</Button>
+                  {logoPreview && <Button size="sm" onClick={handleRemoveLogo} disabled={saving || uploadingLogo}>Remover logo</Button>}
+                </div>
                 <div style={{ fontSize: '11px', color: 'var(--text-3)', marginTop: '4px' }}>PNG, JPG ou SVG • Recomendado 200×200px</div>
               </div>
               <input ref={fileRef} type="file" accept="image/*" onChange={handleLogoChange} style={{ display: 'none' }} />
