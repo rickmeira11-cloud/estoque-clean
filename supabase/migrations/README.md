@@ -33,6 +33,8 @@ O `Supabase Preview` falha quando banco e arquivos divergem.
    `npx supabase gen types typescript --project-id lggbgqqnguoacuilbugm --schema public > lib/supabase/database.types.ts`
    (ou `generate_typescript_types` do conector Supabase, gravando o resultado no mesmo arquivo). Depois rode `npx tsc --noEmit`.
    Sem isso o tipo fica desatualizado e o `tsc` aponta coluna inexistente ou faltando. O arquivo so descreve estrutura (sem dados).
+   O CI (`scripts/check-types-migrations.sh`) falha quando uma migration muda e `database.types.ts` nao. Se a migration nao altera
+   o schema exposto (so dados, policy ou gatilho sem coluna nova), declare no cabecalho do arquivo: `-- types: sem-mudanca`.
 
 6. Rode `npm test` e `npm run build`, faca o commit e confira o CI (`testes-e-build` e `Supabase Preview`).
 
