@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import BarcodeScanner from '@/components/BarcodeScanner'
 import { useProfile } from '@/hooks/useProfile'
+import { useUnsavedGuard } from '@/hooks/useUnsavedGuard'
 import type { Product } from '@/types'
 import PageHeader from '@/components/ui/PageHeader'
 import Button from '@/components/ui/Button'
@@ -40,6 +41,7 @@ export default function MovimentacoesPage() {
   const [unitCost,       setUnitCost]       = useState('')
   const [locBalance,     setLocBalance]     = useState<Record<string,number>>({})
   const [saving,         setSaving]         = useState(false)
+  useUnsavedGuard(!!(qty.trim() || note.trim() || supplier.trim() || unitCost.trim()))
   const [success,        setSuccess]        = useState(false)
   const [error,          setError]          = useState<string | null>(null)
 

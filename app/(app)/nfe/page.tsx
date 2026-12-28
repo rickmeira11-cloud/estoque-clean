@@ -2,6 +2,7 @@
 import { useEffect, useState, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useProfile } from '@/hooks/useProfile'
+import { useUnsavedGuard } from '@/hooks/useUnsavedGuard'
 import { parseNFe, NFeError, type NFeData, type NFeItem } from '@/lib/nfe-parser'
 import PageHeader from '@/components/ui/PageHeader'
 import Button from '@/components/ui/Button'
@@ -22,6 +23,7 @@ export default function NfePage() {
   const [error,     setError]     = useState('')
   const [chave,     setChave]     = useState('')
   const [loadingChave, setLoadingChave] = useState(false)
+  useUnsavedGuard(!!nfe || chave.trim() !== '')
   const fileRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => { if (profile?.church_id) loadBase() }, [profile?.church_id])

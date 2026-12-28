@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
 import { useProfile } from '@/hooks/useProfile'
+import { useUnsavedGuard } from '@/hooks/useUnsavedGuard'
 import { problemaSenha, SENHA_MINIMA } from '@/lib/senha'
 
 export default function TrocarSenhaPage() {
@@ -14,6 +15,7 @@ export default function TrocarSenhaPage() {
   const [confirmar, setConfirmar] = useState('')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string|null>(null)
+  useUnsavedGuard(!!(senhaAtual || novaSenha || confirmar))
 
   const obrigatoria = !!profile?.must_change_password
 
