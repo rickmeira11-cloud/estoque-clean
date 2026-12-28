@@ -1,3 +1,4 @@
+import type { Database, Json } from '@/lib/supabase/database.types'
 // Histórico de execução dos crons: grava cada rodada em cron_runs para a área Sistema mostrar
 // "última execução e resultado" e avisar quando um job falha ou deixa de rodar.
 
@@ -31,13 +32,13 @@ export function classifyRun(httpStatus: number, body: any): { status: RunStatus;
 }
 
 // Guarda só contadores simples: nada que possa conter nome, e-mail ou telefone
-export function safeSummary(body: any): Record<string, unknown> | null {
+export function safeSummary(body: any): Record<string, Json> | null {
   if (!body || typeof body !== 'object') return null
-  const out: Record<string, unknown> = {}
+  const out: Record<string, Json> = {}
   for (const [k, v] of Object.entries(body)) {
     if (!SEM_DADOS_PESSOAIS.has(k)) continue
     if (typeof v === 'number' || typeof v === 'boolean' || (typeof v === 'string' && v.length <= 80)) out[k] = v
-    else if (v && typeof v === 'object' && !Array.isArray(v) && Object.values(v).every(x => typeof x === 'number')) out[k] = v
+    else if (v && typeof v === 'object' && !Array.isArray(v) && Object.values(v).every(x => typeof x === 'number')) out[k] = v as Json
   }
   return Object.keys(out).length ? out : null
 }
@@ -74,7 +75,7 @@ export async function withCronLog(job: JobName, request: Request, handler: () =>
 async function gravar(job: JobName, trigger: string, started: Date, httpStatus: number, body: any) {
   try {
     const { createClient } = await import('@supabase/supabase-js')
-    const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!)
+    const sb = createClient<Database>(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!)
     const { status, error } = classifyRun(httpStatus, body)
     const { error: insErr } = await sb.from('cron_runs').insert({
       job, trigger, status, http_status: httpStatus, started_at: started.toISOString(),

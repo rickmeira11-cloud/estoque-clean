@@ -6,6 +6,7 @@ import { mapRowMembro, type LinhaMembro } from '@/lib/members-planilha'
 import { latestByEmail, mergeMember, splitBlocked, toSnapshot } from '@/lib/members-sync'
 import { appsScriptConfigFromEnv, fetchAppsScriptCsv, AppsScriptError } from '@/lib/apps-script-sheet'
 import { credentialsFromEnv, readSheetRows, SheetsError } from '@/lib/google-sheets'
+import type { Database, Json, TablesInsert, TablesUpdate } from '@/lib/supabase/database.types'
 
 const CHURCH_ID = '8db14705-9da8-4844-8b01-a73845297831'
 
@@ -36,7 +37,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    const sb = createClient(
+    const sb = createClient<Database>(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
       process.env.SUPABASE_SERVICE_ROLE_KEY!
     )
@@ -158,10 +159,10 @@ export async function POST(request: Request) {
 
       if (!current) {
         const { error } = await sb.from('members').insert({
-          ...snapshot,
+          ...(snapshot as TablesInsert<'members'>),
           church_id:      CHURCH_ID,
           email:          m.email,
-          sheet_snapshot: snapshot,
+          sheet_snapshot: snapshot as Json,
           updated_at:     new Date().toISOString(),
         })
         if (error) fail(error.message)
@@ -181,7 +182,8 @@ export async function POST(request: Request) {
           entity:      'members',
           entity_id:   current.id,
           description: `Planilha substituiu edição do app em ${current.full_name}: ${Object.keys(conflict.old_data).join(', ')}`,
-          ...conflict,
+          old_data:    conflict.old_data as Json,
+          new_data:    conflict.new_data as Json,
         })
         if (error) { fail('falha ao registrar conflito: ' + error.message); continue }
       }
@@ -189,8 +191,8 @@ export async function POST(request: Request) {
       const { error } = await sb
         .from('members')
         .update({
-          ...changes,
-          sheet_snapshot: snapshot,
+          ...(changes as TablesUpdate<'members'>),
+          sheet_snapshot: snapshot as Json,
           ...(dataChanged ? { updated_at: new Date().toISOString() } : {}),
         })
         .eq('id', current.id)

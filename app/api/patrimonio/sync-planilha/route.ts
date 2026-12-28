@@ -3,6 +3,7 @@ import { createClient } from '@supabase/supabase-js'
 import { mapRowPlanilha, normalizeMinisterio, resolveMinistryId } from '@/lib/patrimonio-planilha'
 
 import { requireAdmin } from '@/lib/api-auth'
+import type { Database } from '@/lib/supabase/database.types'
 
 const CHURCH_ID = '8db14705-9da8-4844-8b01-a73845297831'
 const CSV_URL = process.env.PATRIMONIO_SHEET_CSV_URL || ''
@@ -42,7 +43,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    const sb = createClient(
+    const sb = createClient<Database>(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
       process.env.SUPABASE_SERVICE_ROLE_KEY!
     )

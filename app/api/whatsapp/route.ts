@@ -3,6 +3,7 @@ import { withCronLog } from '@/lib/cron-log'
 import { createClient } from '@supabase/supabase-js'
 import { APP_URL_PADRAO, enviarPush } from '@/lib/push-alert'
 import { hojeSaoPaulo, textoValidade } from '@/lib/validade-mensagem'
+import type { Database } from '@/lib/supabase/database.types'
 
 const CHURCH_ID = '8db14705-9da8-4844-8b01-a73845297831'
 
@@ -20,7 +21,7 @@ export async function POST(request: Request) {
 
   return withCronLog('stock-alert', request, async () => {
   try {
-    const sb = createClient(
+    const sb = createClient<Database>(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
       process.env.SUPABASE_SERVICE_ROLE_KEY!
     )

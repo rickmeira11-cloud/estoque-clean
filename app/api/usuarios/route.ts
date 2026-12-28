@@ -1,8 +1,9 @@
 ﻿import { createClient } from '@supabase/supabase-js'
 import { NextRequest, NextResponse } from 'next/server'
 import { denyCreate, denyDeactivate, type Caller } from '@/lib/user-permissions'
+import type { Database } from '@/lib/supabase/database.types'
 
-const adminClient = createClient(
+const adminClient = createClient<Database>(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
   process.env.SUPABASE_SERVICE_ROLE_KEY!,
   {

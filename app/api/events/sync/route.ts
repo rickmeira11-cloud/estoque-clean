@@ -5,6 +5,7 @@ import { withCronLog } from '@/lib/cron-log'
 import { todayInSaoPaulo } from '@/lib/datas'
 import { removerArquivosDoEvento } from '@/lib/anexos-evento'
 import { diffEvent, eventKey, mapMuralToEventTypeName, muralCategoriesToFetch, muralEventDate, parseMuralHour, planRemovals, type MuralEvent } from '@/lib/events-mural-sync'
+import type { Database } from '@/lib/supabase/database.types'
 
 const CHURCH_ID = '8db14705-9da8-4844-8b01-a73845297831'
 
@@ -36,7 +37,7 @@ export async function POST(request: Request) {
 
   try {
     const calendarSb = createClient(CALENDAR_URL, CALENDAR_KEY)
-    const gestoqueSb = createClient(
+    const gestoqueSb = createClient<Database>(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
       process.env.SUPABASE_SERVICE_ROLE_KEY!
     )
@@ -77,7 +78,7 @@ export async function POST(request: Request) {
     const comDados = new Set<string>()
     const idsFuturos = futuros.map(e => e.id)
     if (idsFuturos.length) {
-      for (const table of ['event_field_values', 'event_field_members', 'event_attachments', 'stock_movements']) {
+      for (const table of ['event_field_values', 'event_field_members', 'event_attachments', 'stock_movements'] as const) {
         const { data } = await gestoqueSb.from(table).select('event_id').in('event_id', idsFuturos)
         ;(data || []).forEach((r: any) => r.event_id && comDados.add(r.event_id))
       }

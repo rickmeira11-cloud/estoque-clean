@@ -3,6 +3,7 @@ import { createClient } from '@supabase/supabase-js'
 
 import { requireAdmin, requireMember } from '@/lib/api-auth'
 import { safeNotificationPath } from '@/lib/user-permissions'
+import type { Database } from '@/lib/supabase/database.types'
 
 const CHURCH_ID = '8db14705-9da8-4844-8b01-a73845297831'
 
@@ -17,7 +18,7 @@ export async function POST(req: NextRequest) {
     const tag = typeof input.tag === 'string' ? input.tag.slice(0, 50) : undefined
     const userId = typeof input.userId === 'string' ? input.userId : undefined
     if (!title) return NextResponse.json({ ok: false, error: 'Título obrigatório' }, { status: 400 })
-    const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!)
+    const sb = createClient<Database>(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!)
     let query = sb.from('push_subscriptions').select('id, subscription').eq('church_id', CHURCH_ID)
     if (userId) query = query.eq('user_id', userId)
     const { data: subs } = await query
@@ -50,7 +51,7 @@ export async function PUT(req: NextRequest) {
   try {
     const { subscription } = await req.json()
     if (!subscription?.endpoint) return NextResponse.json({ ok: false, error: 'Inscrição inválida' }, { status: 400 })
-    const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!)
+    const sb = createClient<Database>(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!)
     const { error: saveErr } = await sb.from('push_subscriptions').upsert({ church_id: CHURCH_ID, user_id: userId, subscription, updated_at: new Date().toISOString() }, { onConflict: 'user_id' })
     if (saveErr) return NextResponse.json({ ok: false, error: saveErr.message }, { status: 500 })
     return NextResponse.json({ ok: true })
