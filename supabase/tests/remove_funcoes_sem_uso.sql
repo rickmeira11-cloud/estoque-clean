@@ -10,7 +10,7 @@ $$ select ' ' || label || '=' || case when got is not distinct from want then 'P
 do $t$
 declare out text := ''; f text; r text;
   removidas text[] := array['create_user_saas','decrement_stock','increment_stock','is_admin','get_my_church','generate_random_user_number'];
-  mantidas text[] := array['get_my_profile','get_my_role','get_my_church_id','is_church_member','is_church_admin','is_church_operator',
+  mantidas text[] := array['get_my_profile','get_my_role','is_church_member','is_church_admin','is_church_operator',
                            'my_admin_church_ids','can_manage_profile','pendencias_resumo','pendencias_itens','integracoes_status',
                            'anonymize_member','members_anonymize_preview'];
 begin

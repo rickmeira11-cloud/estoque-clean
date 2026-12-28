@@ -3667,7 +3667,6 @@ export type Database = {
       can_manage_profile: { Args: { target: string }; Returns: boolean }
       custom_access_token_hook: { Args: { event: Json }; Returns: Json }
       email_block_hash: { Args: { p_email: string }; Returns: string }
-      get_my_church_id: { Args: Record<PropertyKey, never>; Returns: string }
       get_my_profile: {
         Args: Record<PropertyKey, never>
         Returns: {

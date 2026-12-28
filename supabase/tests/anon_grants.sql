@@ -41,7 +41,7 @@ begin
   select count(*) into n from user_churches; out := out || ' uc=' || n;
   select count(*) into n from patrimonio; out := out || ' patrimonio=' || n;
   begin perform public.integracoes_status(); out := out || ' integracoes=ok'; exception when others then out := out || ' integracoes=ERRO ' || sqlstate; end;
-  begin perform public.get_my_profile(), public.get_my_role(), public.get_my_church_id(), public.is_church_member(bnu); out := out || ' helpers=ok'; exception when others then out := out || ' helpers=ERRO ' || sqlstate; end;
+  begin perform public.get_my_profile(), public.get_my_role(), public.is_church_member(bnu); out := out || ' helpers=ok'; exception when others then out := out || ' helpers=ERRO ' || sqlstate; end;
   reset role;
 
   -- viewer simulado: rebaixa o perfil dentro da transacao
