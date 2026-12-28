@@ -1,7 +1,7 @@
 ﻿{
-  "name": "Gestão Poiema Bnu",
+  "name": "Gestão Poiema",
   "short_name": "Gestão Poiema",
-  "description": "Gestão Poiema Bnu",
+  "description": "Gestão Poiema",
   "start_url": "/dashboard",
   "display": "standalone",
   "background_color": "#09090b",

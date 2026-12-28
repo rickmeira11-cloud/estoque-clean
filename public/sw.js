@@ -36,7 +36,7 @@ self.addEventListener('fetch', e => {
 // Push notifications
 self.addEventListener('push', e => {
   const data = e.data?.json() || {};
-  const title = data.title || 'Gestão Poiema Bnu';
+  const title = data.title || 'Gestão Poiema';
   const options = {
     body: data.body || 'Nova notificação',
     icon: '/icon-192.png',

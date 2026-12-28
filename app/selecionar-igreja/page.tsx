@@ -121,7 +121,7 @@ export default function SelecionarIgrejaPage() {
         </div>
 
         <div style={{ textAlign:'center', marginTop:'24px', fontSize:'11px', color:'var(--text-3)' }}>
-          Gestão Poiema Bnu
+          Gestão Poiema
         </div>
       </div>
     </div>

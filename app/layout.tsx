@@ -2,8 +2,8 @@
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'Gestão Poiema Bnu',
-  description: 'Sistema de gestão da Poiema Bnu',
+  title: 'Gestão Poiema',
+  description: 'Sistema de gestão da Poiema',
   themeColor: '#09090b',
   viewport: { width:'device-width', initialScale:1, maximumScale:1 },
   manifest: '/manifest.json',

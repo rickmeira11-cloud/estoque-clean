@@ -81,7 +81,7 @@ export default function LoginPage() {
               style={{ objectFit: 'contain', filter: 'brightness(0) invert(1) opacity(0.9)' }}/>
           </div>
           <h1 style={{ margin: 0, fontSize: '22px', fontWeight: '700', color: 'var(--text-1)', letterSpacing: '-0.02em' }}>
-            Gestão Poiema Bnu
+            Gestão Poiema
           </h1>
         </div>
 
@@ -136,7 +136,7 @@ export default function LoginPage() {
             </div>
           </div>
 
-          <div style={{ marginBottom: '24px' }}>
+          <div style={{ marginBottom: '8px' }}>
             <label style={{ display: 'block', fontSize: '13px', color: 'var(--text-2)', marginBottom: '7px', fontWeight: '500', letterSpacing: '0.02em' }}>
               Senha
             </label>
@@ -164,6 +164,10 @@ export default function LoginPage() {
                 onBlur={e => { e.target.style.borderColor = 'var(--border-md)'; e.target.style.boxShadow = 'none' }}
               />
             </div>
+          </div>
+
+          <div style={{ textAlign: 'right', marginBottom: '16px' }}>
+            <a href="/esqueci-senha" style={{ fontSize: '13px', color: 'var(--brand)', padding: '10px 0', display: 'inline-block' }}>Esqueci minha senha</a>
           </div>
 
           <button
