@@ -1,11 +1,8 @@
 // Formatação compartilhada pelas abas de Relatórios.
 import type { EntradaFornecedor } from '@/lib/fornecedores'
 
-// Formato BR: R$ 1.000,00
-export function fmtBRL(v: number | null | undefined): string {
-  if (v == null || isNaN(v)) return 'R$ 0,00'
-  return v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
-}
+// Formato BR: R$ 1.000,00 (definido em lib/formato-moeda.ts, compartilhado com Patrimônio)
+export { fmtBRL } from '@/lib/formato-moeda'
 
 // "2 notas + 3 lançamentos" (ou "—" quando não há nenhum)
 export const fornQtd = (g: { notas: number; lancamentos: number }) =>
