@@ -33,3 +33,7 @@ supabase/.temp/
 
 # Notas locais do Claude Code
 CLAUDE.local.md
+
+# playwright
+test-results/
+playwright-report/
