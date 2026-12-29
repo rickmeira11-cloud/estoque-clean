@@ -1,0 +1,3362 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Patrimônio — ficha do bem > mostra valores, informações de aquisição e os dois históricos; lê só o que é do bem 1`] = `
+<div>
+  <div
+    class="ui-page-wide"
+  >
+    <div>
+      <div
+        class="ui-mb"
+      >
+        <button
+          class="ui-btn ui-btn-secondary ui-btn-sm "
+          type="button"
+        >
+          <svg
+            aria-hidden="true"
+            class="lucide lucide-arrow-left"
+            fill="none"
+            height="14"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="1.75"
+            style="flex-shrink: 0;"
+            viewBox="0 0 24 24"
+            width="14"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="m12 19-7-7 7-7"
+            />
+            <path
+              d="M19 12H5"
+            />
+          </svg>
+          Voltar
+        </button>
+      </div>
+      <header
+        class="ui-page-head"
+      >
+        <div>
+          <h1
+            class="ui-title"
+          >
+            Mesa de som
+          </h1>
+          <div
+            class="ui-meta"
+            style="margin-top: var(--space-2);"
+          >
+            <span>
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-folder"
+                fill="none"
+                height="14"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.75"
+                style="flex-shrink: 0;"
+                viewBox="0 0 24 24"
+                width="14"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"
+                />
+              </svg>
+              Áudio
+            </span>
+            <span>
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-users"
+                fill="none"
+                height="14"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.75"
+                style="flex-shrink: 0;"
+                viewBox="0 0 24 24"
+                width="14"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"
+                />
+                <path
+                  d="M16 3.128a4 4 0 0 1 0 7.744"
+                />
+                <path
+                  d="M22 21v-2a4 4 0 0 0-3-3.87"
+                />
+                <circle
+                  cx="9"
+                  cy="7"
+                  r="4"
+                />
+              </svg>
+              Louvor
+            </span>
+            <span>
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-map-pin"
+                fill="none"
+                height="14"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.75"
+                style="flex-shrink: 0;"
+                viewBox="0 0 24 24"
+                width="14"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"
+                />
+                <circle
+                  cx="12"
+                  cy="10"
+                  r="3"
+                />
+              </svg>
+              Sala 1
+            </span>
+            <span
+              class="ui-badge ui-badge-success"
+            >
+              Ativo
+            </span>
+          </div>
+        </div>
+        <div
+          class="ui-head-actions"
+        >
+          <button
+            class="ui-btn ui-btn-secondary ui-btn-md "
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-pencil"
+              fill="none"
+              height="16"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.75"
+              style="flex-shrink: 0;"
+              viewBox="0 0 24 24"
+              width="16"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"
+              />
+              <path
+                d="m15 5 4 4"
+              />
+            </svg>
+            Editar
+          </button>
+          <button
+            class="ui-btn ui-btn-danger ui-btn-md "
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-trash lucide-trash-2"
+              fill="none"
+              height="16"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.75"
+              style="flex-shrink: 0;"
+              viewBox="0 0 24 24"
+              width="16"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M10 11v6"
+              />
+              <path
+                d="M14 11v6"
+              />
+              <path
+                d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"
+              />
+              <path
+                d="M3 6h18"
+              />
+              <path
+                d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"
+              />
+            </svg>
+            Excluir
+          </button>
+          <button
+            class="ui-btn ui-btn-secondary ui-btn-md "
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-wrench"
+              fill="none"
+              height="16"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.75"
+              style="flex-shrink: 0;"
+              viewBox="0 0 24 24"
+              width="16"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"
+              />
+            </svg>
+            Manutenção
+          </button>
+          <button
+            class="ui-btn ui-btn-primary ui-btn-md "
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-arrow-down"
+              fill="none"
+              height="16"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.75"
+              style="flex-shrink: 0;"
+              viewBox="0 0 24 24"
+              width="16"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M12 5v14"
+              />
+              <path
+                d="m19 12-7 7-7-7"
+              />
+            </svg>
+            Emprestar
+          </button>
+        </div>
+      </header>
+      <div
+        class="ui-form-grid ui-mb"
+      >
+        <div
+          class="ui-card "
+        >
+          <div
+            class="ui-stat-label"
+          >
+            Valor de aquisição
+          </div>
+          <div
+            class="ui-stat-value"
+            style="color: var(--ok);"
+          >
+            R$ 1.000,00
+          </div>
+          <div
+            class="ui-hint"
+          >
+            28/12/2024
+          </div>
+        </div>
+        <div
+          class="ui-card "
+        >
+          <div
+            class="ui-stat-label"
+          >
+            Valor atual
+          </div>
+          <div
+            class="ui-stat-value"
+            style="color: var(--low);"
+          >
+            R$ 799,97
+          </div>
+          <div
+            class="ui-hint"
+          >
+            10
+             anos de vida útil · 
+            2.0
+             decorridos
+          </div>
+        </div>
+        <div
+          class="ui-card "
+        >
+          <div
+            class="ui-stat-label"
+          >
+            Depreciação acumulada
+          </div>
+          <div
+            class="ui-stat-value"
+            style="color: var(--empty);"
+          >
+            R$ 200,03
+          </div>
+        </div>
+      </div>
+      <div
+        class="ui-card ui-mb"
+      >
+        <h3
+          class="ui-sub-title ui-mb"
+        >
+          Informações de aquisição
+        </h3>
+        <div
+          style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; font-size: 13px;"
+        >
+          <div>
+            <div
+              class="ui-stat-label"
+            >
+              Fornecedor
+            </div>
+            <div
+              style="color: var(--text-1);"
+            >
+              Loja Exemplo
+            </div>
+          </div>
+          <div>
+            <div
+              class="ui-stat-label"
+            >
+              Nº de série
+            </div>
+            <div
+              style="color: var(--text-1); font-family: var(--font-mono);"
+            >
+              SN-100
+            </div>
+          </div>
+          <div
+            style="grid-column: 1 / -1;"
+          >
+            <div
+              class="ui-stat-label"
+            >
+              Chave da NF-e
+            </div>
+            <div
+              style="color: var(--text-1); font-family: var(--font-mono); font-size: 11px; word-break: break-all;"
+            >
+              11111111111111111111111111111111111111111111
+            </div>
+          </div>
+          <div>
+            <div
+              class="ui-stat-label"
+            >
+              Nota fiscal
+            </div>
+            <a
+              class="ui-btn ui-btn-secondary ui-btn-sm"
+              href="#"
+            >
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-file-text"
+                fill="none"
+                height="14"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.75"
+                style="flex-shrink: 0;"
+                viewBox="0 0 24 24"
+                width="14"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"
+                />
+                <path
+                  d="M14 2v5a1 1 0 0 0 1 1h5"
+                />
+                <path
+                  d="M10 9H8"
+                />
+                <path
+                  d="M16 13H8"
+                />
+                <path
+                  d="M16 17H8"
+                />
+              </svg>
+              Ver arquivo da nota
+            </a>
+          </div>
+        </div>
+      </div>
+      <div
+        class="ui-mb"
+      >
+        <h3
+          class="ui-section-title"
+        >
+          Histórico de manutenções
+        </h3>
+        <div
+          class="ui-stack"
+        >
+          <div
+            class="ui-card ui-panel-head"
+            style="margin-bottom: 0px; flex-wrap: wrap;"
+          >
+            <div>
+              <div
+                style="font-size: var(--fs-body); font-weight: 500;"
+              >
+                Limpeza geral
+              </div>
+              <div
+                class="ui-hint"
+              >
+                02/11/2026
+                 · Técnico Exemplo
+                 · próxima: 10/12/2026
+              </div>
+            </div>
+            <span
+              style="font-weight: 600; font-family: var(--font-mono);"
+            >
+              R$ 80,00
+            </span>
+          </div>
+        </div>
+      </div>
+      <div>
+        <h3
+          class="ui-section-title"
+        >
+          Histórico de movimentações
+        </h3>
+        <div
+          class="ui-stack"
+        >
+          <div
+            class="ui-card "
+          >
+            <div
+              class="ui-panel-head"
+              style="margin-bottom: 0px; flex-wrap: wrap;"
+            >
+              <div
+                class="ui-meta"
+                style="color: var(--text-1); font-weight: 500;"
+              >
+                <span>
+                  <svg
+                    aria-hidden="true"
+                    class="lucide lucide-arrow-down"
+                    fill="none"
+                    height="14"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="1.75"
+                    style="flex-shrink: 0;"
+                    viewBox="0 0 24 24"
+                    width="14"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M12 5v14"
+                    />
+                    <path
+                      d="m19 12-7 7-7-7"
+                    />
+                  </svg>
+                  Empréstimo
+                   — Pessoa Teste
+                </span>
+              </div>
+              <span
+                class="ui-hint"
+              >
+                01/12/2026
+              </span>
+            </div>
+            <div
+              class="ui-hint"
+              style="color: var(--low);"
+            >
+              Devolução prevista: 
+              20/12/2026
+            </div>
+            <div
+              class="ui-hint"
+            >
+              Para o culto
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`Patrimônio — ficha do bem > mostra valores, informações de aquisição e os dois históricos; lê só o que é do bem 2`] = `
+[
+  "patrimonio_manutencoes|*|[["patrimonio_id","b1"]]",
+  "patrimonio_movimentacoes|*,from_ministry:ministries!patrimonio_movimentacoes_from_ministry_id_fkey(name),to_ministry:ministries!patrimonio_movimentacoes_to_ministry_id_fkey(name)|[["patrimonio_id","b1"]]",
+]
+`;
+
+exports[`Patrimônio — ficha do bem > termo de responsabilidade (PDF): dados do bem e do empréstimo em aberto 1`] = `
+[
+  {
+    "kind": "pdf",
+    "name": "termo-responsabilidade-Cadeiras.pdf",
+    "tabelas": [],
+    "textos": [
+      "TERMO DE RESPONSABILIDADE",
+      "Igreja Exemplo",
+      "Eu, Pessoa Teste, declaro ter recebido o(s)",
+      "bem(ns) abaixo descrito(s), de propriedade de Igreja Exemplo,",
+      "comprometendo-me a zelar pela sua conservacao e a devolve-lo(s) na",
+      "data acordada, em perfeitas condicoes de uso.",
+      "DADOS DO BEM",
+      "Bem:",
+      "Cadeiras",
+      "Categoria:",
+      "Mobiliário",
+      "Quantidade:",
+      "10",
+      "Numero de serie:",
+      "-",
+      "Valor de referencia:",
+      "R$ 2.000,00",
+      "Data de emprestimo:",
+      "28 de dezembro de 2026",
+      "Devolucao prevista:",
+      "20/12/2026",
+      "Responsavel pelo emprestimo",
+      "Responsavel pelo patrimonio",
+      "Local e data: _________________________, 28 de dezembro de 2026",
+    ],
+  },
+]
+`;
+
+exports[`Patrimônio — importação de planilha > prévia: atualiza pelo ID, cria os novos e deixa desmarcada a possível duplicata; ignora linha sem ID 1`] = `
+<div
+  class="ui-card ui-modal"
+  style="max-width: 900px;"
+>
+  <div
+    class="ui-modal-head"
+    style="flex-wrap: wrap;"
+  >
+    <h3
+      class="ui-section-title"
+      style="margin: 0px; flex: 1 1 0%;"
+    >
+      Prévia da importação
+    </h3>
+    <span
+      class="ui-badge ui-badge-success"
+    >
+      1
+       novos
+    </span>
+    <span
+      class="ui-badge ui-badge-warning"
+    >
+      1
+       atualizações
+    </span>
+    <span
+      class="ui-badge ui-badge-warning"
+    >
+      1
+       possíveis duplicatas
+    </span>
+  </div>
+  <div
+    class="ui-modal-body"
+    style="overflow-x: auto;"
+  >
+    <table
+      class="ui-plain-table"
+    >
+      <thead>
+        <tr>
+          <th />
+          <th>
+            ID
+          </th>
+          <th>
+            Nome
+          </th>
+          <th>
+            Modelo
+          </th>
+          <th>
+            Qtd
+          </th>
+          <th>
+            Valor
+          </th>
+          <th>
+            Ação
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr
+          style="background: transparent;"
+        >
+          <td>
+            <input
+              checked=""
+              style="width: auto;"
+              type="checkbox"
+            />
+          </td>
+          <td
+            style="font-family: var(--font-mono); color: var(--text-3);"
+          >
+            PL-1
+          </td>
+          <td>
+            Mesa de som
+          </td>
+          <td
+            style="color: var(--text-3);"
+          >
+            Modelo A
+          </td>
+          <td
+            style="font-family: var(--font-mono);"
+          >
+            1
+          </td>
+          <td
+            style="font-family: var(--font-mono);"
+          >
+            R$ 1.200,00
+          </td>
+          <td>
+            <span
+              class="ui-badge ui-badge-warning"
+            >
+              Atualizar
+            </span>
+          </td>
+        </tr>
+        <tr
+          style="background: var(--low-dim);"
+        >
+          <td>
+            <input
+              style="width: auto;"
+              type="checkbox"
+            />
+          </td>
+          <td
+            style="font-family: var(--font-mono); color: var(--text-3);"
+          >
+            PL-9
+          </td>
+          <td>
+            Projetor
+            <span
+              class="ui-hint"
+              style="color: var(--low);"
+            >
+               já existe similar
+            </span>
+          </td>
+          <td
+            style="color: var(--text-3);"
+          >
+            Modelo X
+          </td>
+          <td
+            style="font-family: var(--font-mono);"
+          >
+            1
+          </td>
+          <td
+            style="font-family: var(--font-mono);"
+          >
+            R$ 3.000,00
+          </td>
+          <td>
+            <span
+              class="ui-badge ui-badge-success"
+            >
+              Novo
+            </span>
+          </td>
+        </tr>
+        <tr
+          style="background: transparent;"
+        >
+          <td>
+            <input
+              checked=""
+              style="width: auto;"
+              type="checkbox"
+            />
+          </td>
+          <td
+            style="font-family: var(--font-mono); color: var(--text-3);"
+          >
+            PL-10
+          </td>
+          <td>
+            Microfone sem fio
+          </td>
+          <td
+            style="color: var(--text-3);"
+          >
+            Modelo Z
+          </td>
+          <td
+            style="font-family: var(--font-mono);"
+          >
+            2
+          </td>
+          <td
+            style="font-family: var(--font-mono);"
+          >
+            R$ 300,00
+          </td>
+          <td>
+            <span
+              class="ui-badge ui-badge-success"
+            >
+              Novo
+            </span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div
+    class="ui-modal-foot ui-actions"
+  >
+    <button
+      class="ui-btn ui-btn-secondary ui-btn-md "
+      type="button"
+    >
+      Cancelar
+    </button>
+    <button
+      class="ui-btn ui-btn-primary ui-btn-md "
+      type="button"
+    >
+      Confirmar 2 selecionado(s)
+    </button>
+  </div>
+</div>
+`;
+
+exports[`Patrimônio — lista > alterna para cards e lembra a escolha 1`] = `
+<div>
+  <div
+    class="ui-page-wide"
+  >
+    <header
+      class="ui-page-head"
+    >
+      <div>
+        <h1
+          class="ui-title"
+        >
+          Patrimônio
+        </h1>
+        <p
+          class="ui-description"
+        >
+          Gestão de bens imobilizados
+        </p>
+      </div>
+      <div
+        class="ui-head-actions"
+      >
+        <button
+          class="ui-btn ui-btn-secondary ui-btn-md "
+          type="button"
+        >
+          <svg
+            aria-hidden="true"
+            class="lucide lucide-bell"
+            fill="none"
+            height="16"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="1.75"
+            style="flex-shrink: 0;"
+            viewBox="0 0 24 24"
+            width="16"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M10.268 21a2 2 0 0 0 3.464 0"
+            />
+            <path
+              d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"
+            />
+          </svg>
+          Mudanças pendentes 
+          <span
+            class="ui-badge ui-badge-warning"
+          >
+            3
+          </span>
+        </button>
+        <button
+          class="ui-btn ui-btn-secondary ui-btn-md "
+          type="button"
+        >
+          <svg
+            aria-hidden="true"
+            class="lucide lucide-refresh-cw"
+            fill="none"
+            height="16"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="1.75"
+            style="flex-shrink: 0;"
+            viewBox="0 0 24 24"
+            width="16"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"
+            />
+            <path
+              d="M21 3v5h-5"
+            />
+            <path
+              d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"
+            />
+            <path
+              d="M8 16H3v5"
+            />
+          </svg>
+          Verificar planilha agora
+        </button>
+        <label
+          class="ui-btn ui-btn-secondary ui-btn-md"
+        >
+          <svg
+            aria-hidden="true"
+            class="lucide lucide-upload"
+            fill="none"
+            height="16"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="1.75"
+            style="flex-shrink: 0;"
+            viewBox="0 0 24 24"
+            width="16"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M12 3v12"
+            />
+            <path
+              d="m17 8-5-5-5 5"
+            />
+            <path
+              d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"
+            />
+          </svg>
+          Importar planilha
+          <input
+            accept=".csv"
+            style="display: none;"
+            type="file"
+          />
+        </label>
+        <button
+          class="ui-btn ui-btn-secondary ui-btn-md "
+          type="button"
+        >
+          <svg
+            aria-hidden="true"
+            class="lucide lucide-file-text"
+            fill="none"
+            height="16"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="1.75"
+            style="flex-shrink: 0;"
+            viewBox="0 0 24 24"
+            width="16"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"
+            />
+            <path
+              d="M14 2v5a1 1 0 0 0 1 1h5"
+            />
+            <path
+              d="M10 9H8"
+            />
+            <path
+              d="M16 13H8"
+            />
+            <path
+              d="M16 17H8"
+            />
+          </svg>
+          Excel
+        </button>
+        <button
+          class="ui-btn ui-btn-secondary ui-btn-md "
+          type="button"
+        >
+          <svg
+            aria-hidden="true"
+            class="lucide lucide-file-text"
+            fill="none"
+            height="16"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="1.75"
+            style="flex-shrink: 0;"
+            viewBox="0 0 24 24"
+            width="16"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"
+            />
+            <path
+              d="M14 2v5a1 1 0 0 0 1 1h5"
+            />
+            <path
+              d="M10 9H8"
+            />
+            <path
+              d="M16 13H8"
+            />
+            <path
+              d="M16 17H8"
+            />
+          </svg>
+          PDF
+        </button>
+        <button
+          class="ui-btn ui-btn-primary ui-btn-md "
+          type="button"
+        >
+          <svg
+            aria-hidden="true"
+            class="lucide lucide-plus"
+            fill="none"
+            height="16"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="1.75"
+            style="flex-shrink: 0;"
+            viewBox="0 0 24 24"
+            width="16"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M5 12h14"
+            />
+            <path
+              d="M12 5v14"
+            />
+          </svg>
+          Novo bem
+        </button>
+      </div>
+    </header>
+    <div
+      class="ui-alert ui-alert-danger ui-alert-list"
+    >
+      <strong>
+        1
+         empréstimo(s) com devolução vencida
+      </strong>
+      <div>
+        <b>
+          Cadeiras
+        </b>
+         — 
+        Pessoa Teste
+         · venceu em 
+        20/12/2026
+      </div>
+    </div>
+    <div
+      class="ui-alert ui-alert-warning ui-alert-list"
+    >
+      <strong>
+        1
+         devolução(ões) nos próximos 7 dias
+      </strong>
+      <div>
+        <b>
+          Microfone
+        </b>
+         — 
+        Outra Pessoa
+         · devolver até 
+        30/12/2026
+      </div>
+    </div>
+    <div
+      class="ui-alert ui-alert-danger ui-alert-list"
+    >
+      <strong>
+        1
+         manutenção(ões) vencida(s)
+      </strong>
+      <div>
+        <b>
+          Mesa de som
+        </b>
+         · prevista 
+        10/12/2026
+         (
+        18
+         dias atrás)
+      </div>
+    </div>
+    <div
+      class="ui-alert ui-alert-warning ui-alert-list"
+    >
+      <strong>
+        1
+         manutenção(ões) nos próximos 30 dias
+      </strong>
+      <div>
+        <b>
+          Projetor
+        </b>
+         · até 
+        05/01/2027
+         
+        (em 8 dias)
+      </div>
+    </div>
+    <div
+      class="ui-form-grid ui-mb"
+    >
+      <div
+        class="ui-card "
+      >
+        <div
+          class="ui-stat-label"
+        >
+          Total de bens
+        </div>
+        <div
+          class="ui-stat-value"
+        >
+          5
+        </div>
+      </div>
+      <div
+        class="ui-card "
+      >
+        <div
+          class="ui-stat-label"
+        >
+          Valor de aquisição
+        </div>
+        <div
+          class="ui-stat-value"
+          style="color: var(--ok);"
+        >
+          R$ 9.150,00
+        </div>
+      </div>
+      <div
+        class="ui-card "
+      >
+        <div
+          class="ui-stat-label"
+        >
+          Valor atual (depreciado)
+        </div>
+        <div
+          class="ui-stat-value"
+          style="color: var(--low);"
+        >
+          R$ 5.002,93
+        </div>
+      </div>
+    </div>
+    <div
+      class="ui-filters"
+    >
+      <div
+        class="ui-search"
+      >
+        <svg
+          aria-hidden="true"
+          class="lucide lucide-search"
+          fill="none"
+          height="16"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="1.75"
+          style="flex-shrink: 0;"
+          viewBox="0 0 24 24"
+          width="16"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="m21 21-4.34-4.34"
+          />
+          <circle
+            cx="11"
+            cy="11"
+            r="8"
+          />
+        </svg>
+        <input
+          aria-label="Buscar bem..."
+          placeholder="Buscar bem..."
+          value=""
+        />
+      </div>
+      <select
+        aria-label="Status"
+      >
+        <option
+          value="all"
+        >
+          Todos os status
+        </option>
+        <option
+          value="ativo"
+        >
+          Ativo
+        </option>
+        <option
+          value="em_manutencao"
+        >
+          Em manutenção
+        </option>
+        <option
+          value="emprestado"
+        >
+          Emprestado
+        </option>
+        <option
+          value="baixado"
+        >
+          Baixado
+        </option>
+      </select>
+      <div
+        style="display: flex;"
+      >
+        <div
+          class="ui-segment"
+        >
+          <button
+            aria-pressed="true"
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-layout-grid"
+              fill="none"
+              height="14"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.75"
+              style="flex-shrink: 0;"
+              viewBox="0 0 24 24"
+              width="14"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <rect
+                height="7"
+                rx="1"
+                width="7"
+                x="3"
+                y="3"
+              />
+              <rect
+                height="7"
+                rx="1"
+                width="7"
+                x="14"
+                y="3"
+              />
+              <rect
+                height="7"
+                rx="1"
+                width="7"
+                x="14"
+                y="14"
+              />
+              <rect
+                height="7"
+                rx="1"
+                width="7"
+                x="3"
+                y="14"
+              />
+            </svg>
+            Cards
+          </button>
+          <button
+            aria-pressed="false"
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-list"
+              fill="none"
+              height="14"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.75"
+              style="flex-shrink: 0;"
+              viewBox="0 0 24 24"
+              width="14"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M3 5h.01"
+              />
+              <path
+                d="M3 12h.01"
+              />
+              <path
+                d="M3 19h.01"
+              />
+              <path
+                d="M8 5h13"
+              />
+              <path
+                d="M8 12h13"
+              />
+              <path
+                d="M8 19h13"
+              />
+            </svg>
+            Lista
+          </button>
+        </div>
+      </div>
+    </div>
+    <div
+      style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--space-3);"
+    >
+      <div
+        class="ui-card "
+        style="cursor: pointer;"
+      >
+        <div
+          class="ui-panel-head"
+          style="align-items: flex-start;"
+        >
+          <div
+            style="font-size: var(--fs-body); font-weight: 600; min-width: 0px;"
+          >
+            Cadeiras
+            <span
+              class="ui-hint"
+            >
+               ×
+              10
+            </span>
+          </div>
+          <span
+            class="ui-badge ui-badge-info"
+          >
+            Emprestado
+          </span>
+        </div>
+        <div
+          class="ui-meta"
+        >
+          <span>
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-folder"
+              fill="none"
+              height="14"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.75"
+              style="flex-shrink: 0;"
+              viewBox="0 0 24 24"
+              width="14"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"
+              />
+            </svg>
+            Mobiliário
+          </span>
+          <span>
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-map-pin"
+              fill="none"
+              height="14"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.75"
+              style="flex-shrink: 0;"
+              viewBox="0 0 24 24"
+              width="14"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"
+              />
+              <circle
+                cx="12"
+                cy="10"
+                r="3"
+              />
+            </svg>
+            Depósito
+          </span>
+        </div>
+        <div
+          class="ui-panel-head"
+          style="margin-bottom: 0px; margin-top: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--border);"
+        >
+          <span
+            class="ui-stat-label"
+          >
+            Valor atual
+          </span>
+          <span
+            style="font-weight: 600; font-family: var(--font-mono);"
+          >
+            R$ 1.684,80
+          </span>
+        </div>
+      </div>
+      <div
+        class="ui-card "
+        style="cursor: pointer;"
+      >
+        <div
+          class="ui-panel-head"
+          style="align-items: flex-start;"
+        >
+          <div
+            style="font-size: var(--fs-body); font-weight: 600; min-width: 0px;"
+          >
+            Mesa de som
+          </div>
+          <span
+            class="ui-badge ui-badge-success"
+          >
+            Ativo
+          </span>
+        </div>
+        <div
+          class="ui-meta"
+        >
+          <span>
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-folder"
+              fill="none"
+              height="14"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.75"
+              style="flex-shrink: 0;"
+              viewBox="0 0 24 24"
+              width="14"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"
+              />
+            </svg>
+            Áudio
+          </span>
+          <span>
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-users"
+              fill="none"
+              height="14"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.75"
+              style="flex-shrink: 0;"
+              viewBox="0 0 24 24"
+              width="14"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"
+              />
+              <path
+                d="M16 3.128a4 4 0 0 1 0 7.744"
+              />
+              <path
+                d="M22 21v-2a4 4 0 0 0-3-3.87"
+              />
+              <circle
+                cx="9"
+                cy="7"
+                r="4"
+              />
+            </svg>
+            Louvor
+          </span>
+          <span>
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-map-pin"
+              fill="none"
+              height="14"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.75"
+              style="flex-shrink: 0;"
+              viewBox="0 0 24 24"
+              width="14"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"
+              />
+              <circle
+                cx="12"
+                cy="10"
+                r="3"
+              />
+            </svg>
+            Sala 1
+          </span>
+        </div>
+        <div
+          class="ui-panel-head"
+          style="margin-bottom: 0px; margin-top: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--border);"
+        >
+          <span
+            class="ui-stat-label"
+          >
+            Valor atual
+          </span>
+          <span
+            style="font-weight: 600; font-family: var(--font-mono);"
+          >
+            R$ 799,97
+          </span>
+        </div>
+      </div>
+      <div
+        class="ui-card "
+        style="cursor: pointer;"
+      >
+        <div
+          class="ui-panel-head"
+          style="align-items: flex-start;"
+        >
+          <div
+            style="font-size: var(--fs-body); font-weight: 600; min-width: 0px;"
+          >
+            Microfone
+          </div>
+          <span
+            class="ui-badge ui-badge-info"
+          >
+            Emprestado
+          </span>
+        </div>
+        <div
+          class="ui-meta"
+        >
+          <span>
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-folder"
+              fill="none"
+              height="14"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.75"
+              style="flex-shrink: 0;"
+              viewBox="0 0 24 24"
+              width="14"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"
+              />
+            </svg>
+            Áudio
+          </span>
+        </div>
+        <div
+          class="ui-panel-head"
+          style="margin-bottom: 0px; margin-top: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--border);"
+        >
+          <span
+            class="ui-stat-label"
+          >
+            Valor atual
+          </span>
+          <span
+            style="font-weight: 600; font-family: var(--font-mono);"
+          >
+            R$ 121,04
+          </span>
+        </div>
+      </div>
+      <div
+        class="ui-card "
+        style="cursor: pointer;"
+      >
+        <div
+          class="ui-panel-head"
+          style="align-items: flex-start;"
+        >
+          <div
+            style="font-size: var(--fs-body); font-weight: 600; min-width: 0px;"
+          >
+            Projetor
+            <span
+              class="ui-hint"
+            >
+               ×
+              2
+            </span>
+          </div>
+          <span
+            class="ui-badge ui-badge-warning"
+          >
+            Em manutenção
+          </span>
+        </div>
+        <div
+          class="ui-meta"
+        >
+          <span>
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-folder"
+              fill="none"
+              height="14"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.75"
+              style="flex-shrink: 0;"
+              viewBox="0 0 24 24"
+              width="14"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"
+              />
+            </svg>
+            Vídeo
+          </span>
+          <span>
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-users"
+              fill="none"
+              height="14"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.75"
+              style="flex-shrink: 0;"
+              viewBox="0 0 24 24"
+              width="14"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"
+              />
+              <path
+                d="M16 3.128a4 4 0 0 1 0 7.744"
+              />
+              <path
+                d="M22 21v-2a4 4 0 0 0-3-3.87"
+              />
+              <circle
+                cx="9"
+                cy="7"
+                r="4"
+              />
+            </svg>
+            Mídia
+          </span>
+          <span>
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-map-pin"
+              fill="none"
+              height="14"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.75"
+              style="flex-shrink: 0;"
+              viewBox="0 0 24 24"
+              width="14"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"
+              />
+              <circle
+                cx="12"
+                cy="10"
+                r="3"
+              />
+            </svg>
+            Auditório
+          </span>
+        </div>
+        <div
+          class="ui-panel-head"
+          style="margin-bottom: 0px; margin-top: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--border);"
+        >
+          <span
+            class="ui-stat-label"
+          >
+            Valor atual
+          </span>
+          <span
+            style="font-weight: 600; font-family: var(--font-mono);"
+          >
+            R$ 2.397,13
+          </span>
+        </div>
+      </div>
+      <div
+        class="ui-card "
+        style="cursor: pointer;"
+      >
+        <div
+          class="ui-panel-head"
+          style="align-items: flex-start;"
+        >
+          <div
+            style="font-size: var(--fs-body); font-weight: 600; min-width: 0px;"
+          >
+            Violão
+          </div>
+          <span
+            class="ui-badge ui-badge-danger"
+          >
+            Baixado
+          </span>
+        </div>
+        <div
+          class="ui-meta"
+        >
+          <span>
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-folder"
+              fill="none"
+              height="14"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.75"
+              style="flex-shrink: 0;"
+              viewBox="0 0 24 24"
+              width="14"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"
+              />
+            </svg>
+            Instrumento Musical
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`Patrimônio — lista > lê as tabelas certas, sempre filtradas pela igreja 1`] = `
+[
+  "locations|id,name|"eq":"church_id":"church-1","eq":"is_active":true,"order":"name"",
+  "ministries|id,name|"eq":"church_id":"church-1","order":"name"",
+  "patrimonio_manutencoes|patrimonio_id,date,next_maintenance_date,patrimonio:patrimonio(name,is_active)|"eq":"church_id":"church-1","order":"date":{"ascending":false}",
+  "patrimonio_movimentacoes|id,patrimonio_id,type,responsible_person,expected_return_date,created_at,patrimonio:patrimonio(name,status)|"eq":"church_id":"church-1","in":"type":["emprestimo","devolucao"],"order":"created_at":{"ascending":false}",
+  "patrimonio_pending_changes|*|"eq":"church_id":"church-1","eq":"status":"pendente","order":"created_at":{"ascending":false}",
+  "patrimonio|*,ministry:ministries(name),location:locations(name)|"eq":"church_id":"church-1","eq":"is_active":true,"order":"name"",
+]
+`;
+
+exports[`Patrimônio — lista > resumo soma aquisição e valor depreciado de todos os bens 1`] = `"R$ 5.002,93"`;
+
+exports[`Patrimônio — lista > tela em lista (resumo, alertas de empréstimo e manutenção) 1`] = `
+<div>
+  <div
+    class="ui-page-wide"
+  >
+    <header
+      class="ui-page-head"
+    >
+      <div>
+        <h1
+          class="ui-title"
+        >
+          Patrimônio
+        </h1>
+        <p
+          class="ui-description"
+        >
+          Gestão de bens imobilizados
+        </p>
+      </div>
+      <div
+        class="ui-head-actions"
+      >
+        <button
+          class="ui-btn ui-btn-secondary ui-btn-md "
+          type="button"
+        >
+          <svg
+            aria-hidden="true"
+            class="lucide lucide-bell"
+            fill="none"
+            height="16"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="1.75"
+            style="flex-shrink: 0;"
+            viewBox="0 0 24 24"
+            width="16"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M10.268 21a2 2 0 0 0 3.464 0"
+            />
+            <path
+              d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"
+            />
+          </svg>
+          Mudanças pendentes 
+          <span
+            class="ui-badge ui-badge-warning"
+          >
+            3
+          </span>
+        </button>
+        <button
+          class="ui-btn ui-btn-secondary ui-btn-md "
+          type="button"
+        >
+          <svg
+            aria-hidden="true"
+            class="lucide lucide-refresh-cw"
+            fill="none"
+            height="16"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="1.75"
+            style="flex-shrink: 0;"
+            viewBox="0 0 24 24"
+            width="16"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"
+            />
+            <path
+              d="M21 3v5h-5"
+            />
+            <path
+              d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"
+            />
+            <path
+              d="M8 16H3v5"
+            />
+          </svg>
+          Verificar planilha agora
+        </button>
+        <label
+          class="ui-btn ui-btn-secondary ui-btn-md"
+        >
+          <svg
+            aria-hidden="true"
+            class="lucide lucide-upload"
+            fill="none"
+            height="16"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="1.75"
+            style="flex-shrink: 0;"
+            viewBox="0 0 24 24"
+            width="16"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M12 3v12"
+            />
+            <path
+              d="m17 8-5-5-5 5"
+            />
+            <path
+              d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"
+            />
+          </svg>
+          Importar planilha
+          <input
+            accept=".csv"
+            style="display: none;"
+            type="file"
+          />
+        </label>
+        <button
+          class="ui-btn ui-btn-secondary ui-btn-md "
+          type="button"
+        >
+          <svg
+            aria-hidden="true"
+            class="lucide lucide-file-text"
+            fill="none"
+            height="16"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="1.75"
+            style="flex-shrink: 0;"
+            viewBox="0 0 24 24"
+            width="16"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"
+            />
+            <path
+              d="M14 2v5a1 1 0 0 0 1 1h5"
+            />
+            <path
+              d="M10 9H8"
+            />
+            <path
+              d="M16 13H8"
+            />
+            <path
+              d="M16 17H8"
+            />
+          </svg>
+          Excel
+        </button>
+        <button
+          class="ui-btn ui-btn-secondary ui-btn-md "
+          type="button"
+        >
+          <svg
+            aria-hidden="true"
+            class="lucide lucide-file-text"
+            fill="none"
+            height="16"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="1.75"
+            style="flex-shrink: 0;"
+            viewBox="0 0 24 24"
+            width="16"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"
+            />
+            <path
+              d="M14 2v5a1 1 0 0 0 1 1h5"
+            />
+            <path
+              d="M10 9H8"
+            />
+            <path
+              d="M16 13H8"
+            />
+            <path
+              d="M16 17H8"
+            />
+          </svg>
+          PDF
+        </button>
+        <button
+          class="ui-btn ui-btn-primary ui-btn-md "
+          type="button"
+        >
+          <svg
+            aria-hidden="true"
+            class="lucide lucide-plus"
+            fill="none"
+            height="16"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="1.75"
+            style="flex-shrink: 0;"
+            viewBox="0 0 24 24"
+            width="16"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M5 12h14"
+            />
+            <path
+              d="M12 5v14"
+            />
+          </svg>
+          Novo bem
+        </button>
+      </div>
+    </header>
+    <div
+      class="ui-alert ui-alert-danger ui-alert-list"
+    >
+      <strong>
+        1
+         empréstimo(s) com devolução vencida
+      </strong>
+      <div>
+        <b>
+          Cadeiras
+        </b>
+         — 
+        Pessoa Teste
+         · venceu em 
+        20/12/2026
+      </div>
+    </div>
+    <div
+      class="ui-alert ui-alert-warning ui-alert-list"
+    >
+      <strong>
+        1
+         devolução(ões) nos próximos 7 dias
+      </strong>
+      <div>
+        <b>
+          Microfone
+        </b>
+         — 
+        Outra Pessoa
+         · devolver até 
+        30/12/2026
+      </div>
+    </div>
+    <div
+      class="ui-alert ui-alert-danger ui-alert-list"
+    >
+      <strong>
+        1
+         manutenção(ões) vencida(s)
+      </strong>
+      <div>
+        <b>
+          Mesa de som
+        </b>
+         · prevista 
+        10/12/2026
+         (
+        18
+         dias atrás)
+      </div>
+    </div>
+    <div
+      class="ui-alert ui-alert-warning ui-alert-list"
+    >
+      <strong>
+        1
+         manutenção(ões) nos próximos 30 dias
+      </strong>
+      <div>
+        <b>
+          Projetor
+        </b>
+         · até 
+        05/01/2027
+         
+        (em 8 dias)
+      </div>
+    </div>
+    <div
+      class="ui-form-grid ui-mb"
+    >
+      <div
+        class="ui-card "
+      >
+        <div
+          class="ui-stat-label"
+        >
+          Total de bens
+        </div>
+        <div
+          class="ui-stat-value"
+        >
+          5
+        </div>
+      </div>
+      <div
+        class="ui-card "
+      >
+        <div
+          class="ui-stat-label"
+        >
+          Valor de aquisição
+        </div>
+        <div
+          class="ui-stat-value"
+          style="color: var(--ok);"
+        >
+          R$ 9.150,00
+        </div>
+      </div>
+      <div
+        class="ui-card "
+      >
+        <div
+          class="ui-stat-label"
+        >
+          Valor atual (depreciado)
+        </div>
+        <div
+          class="ui-stat-value"
+          style="color: var(--low);"
+        >
+          R$ 5.002,93
+        </div>
+      </div>
+    </div>
+    <div
+      class="ui-filters"
+    >
+      <div
+        class="ui-search"
+      >
+        <svg
+          aria-hidden="true"
+          class="lucide lucide-search"
+          fill="none"
+          height="16"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="1.75"
+          style="flex-shrink: 0;"
+          viewBox="0 0 24 24"
+          width="16"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="m21 21-4.34-4.34"
+          />
+          <circle
+            cx="11"
+            cy="11"
+            r="8"
+          />
+        </svg>
+        <input
+          aria-label="Buscar bem..."
+          placeholder="Buscar bem..."
+          value=""
+        />
+      </div>
+      <select
+        aria-label="Status"
+      >
+        <option
+          value="all"
+        >
+          Todos os status
+        </option>
+        <option
+          value="ativo"
+        >
+          Ativo
+        </option>
+        <option
+          value="em_manutencao"
+        >
+          Em manutenção
+        </option>
+        <option
+          value="emprestado"
+        >
+          Emprestado
+        </option>
+        <option
+          value="baixado"
+        >
+          Baixado
+        </option>
+      </select>
+      <div
+        style="display: flex;"
+      >
+        <div
+          class="ui-segment"
+        >
+          <button
+            aria-pressed="false"
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-layout-grid"
+              fill="none"
+              height="14"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.75"
+              style="flex-shrink: 0;"
+              viewBox="0 0 24 24"
+              width="14"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <rect
+                height="7"
+                rx="1"
+                width="7"
+                x="3"
+                y="3"
+              />
+              <rect
+                height="7"
+                rx="1"
+                width="7"
+                x="14"
+                y="3"
+              />
+              <rect
+                height="7"
+                rx="1"
+                width="7"
+                x="14"
+                y="14"
+              />
+              <rect
+                height="7"
+                rx="1"
+                width="7"
+                x="3"
+                y="14"
+              />
+            </svg>
+            Cards
+          </button>
+          <button
+            aria-pressed="true"
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-list"
+              fill="none"
+              height="14"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.75"
+              style="flex-shrink: 0;"
+              viewBox="0 0 24 24"
+              width="14"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M3 5h.01"
+              />
+              <path
+                d="M3 12h.01"
+              />
+              <path
+                d="M3 19h.01"
+              />
+              <path
+                d="M8 5h13"
+              />
+              <path
+                d="M8 12h13"
+              />
+              <path
+                d="M8 19h13"
+              />
+            </svg>
+            Lista
+          </button>
+        </div>
+      </div>
+    </div>
+    <div
+      class="ui-table"
+    >
+      <div
+        class="dt-wrap"
+      >
+        <select
+          aria-label="Ordenar"
+          class="dt-sort-mobile"
+        >
+          <option
+            value=""
+          >
+            Ordem padrão
+          </option>
+          <option
+            value="0:1"
+          >
+            Nome
+             (crescente)
+          </option>
+          <option
+            value="0:-1"
+          >
+            Nome
+             (decrescente)
+          </option>
+          <option
+            value="1:1"
+          >
+            Categoria
+             (crescente)
+          </option>
+          <option
+            value="1:-1"
+          >
+            Categoria
+             (decrescente)
+          </option>
+          <option
+            value="2:1"
+          >
+            Ministério
+             (crescente)
+          </option>
+          <option
+            value="2:-1"
+          >
+            Ministério
+             (decrescente)
+          </option>
+          <option
+            value="4:1"
+          >
+            Valor atual
+             (crescente)
+          </option>
+          <option
+            value="4:-1"
+          >
+            Valor atual
+             (decrescente)
+          </option>
+        </select>
+        <table
+          class="data-table"
+        >
+          <thead>
+            <tr>
+              <th
+                style="text-align: left;"
+              >
+                <button
+                  type="button"
+                >
+                  Nome
+                   
+                  <span
+                    aria-hidden="true"
+                  >
+                    <svg
+                      aria-hidden="true"
+                      class="lucide lucide-chevrons-up-down"
+                      fill="none"
+                      height="12"
+                      stroke="currentColor"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="1.75"
+                      style="flex-shrink: 0;"
+                      viewBox="0 0 24 24"
+                      width="12"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <path
+                        d="m7 15 5 5 5-5"
+                      />
+                      <path
+                        d="m7 9 5-5 5 5"
+                      />
+                    </svg>
+                  </span>
+                </button>
+              </th>
+              <th
+                style="text-align: left;"
+              >
+                <button
+                  type="button"
+                >
+                  Categoria
+                   
+                  <span
+                    aria-hidden="true"
+                  >
+                    <svg
+                      aria-hidden="true"
+                      class="lucide lucide-chevrons-up-down"
+                      fill="none"
+                      height="12"
+                      stroke="currentColor"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="1.75"
+                      style="flex-shrink: 0;"
+                      viewBox="0 0 24 24"
+                      width="12"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <path
+                        d="m7 15 5 5 5-5"
+                      />
+                      <path
+                        d="m7 9 5-5 5 5"
+                      />
+                    </svg>
+                  </span>
+                </button>
+              </th>
+              <th
+                style="text-align: left;"
+              >
+                <button
+                  type="button"
+                >
+                  Ministério
+                   
+                  <span
+                    aria-hidden="true"
+                  >
+                    <svg
+                      aria-hidden="true"
+                      class="lucide lucide-chevrons-up-down"
+                      fill="none"
+                      height="12"
+                      stroke="currentColor"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="1.75"
+                      style="flex-shrink: 0;"
+                      viewBox="0 0 24 24"
+                      width="12"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <path
+                        d="m7 15 5 5 5-5"
+                      />
+                      <path
+                        d="m7 9 5-5 5 5"
+                      />
+                    </svg>
+                  </span>
+                </button>
+              </th>
+              <th
+                style="text-align: left;"
+              >
+                Status
+              </th>
+              <th
+                style="text-align: right;"
+              >
+                <button
+                  type="button"
+                >
+                  Valor atual
+                   
+                  <span
+                    aria-hidden="true"
+                  >
+                    <svg
+                      aria-hidden="true"
+                      class="lucide lucide-chevrons-up-down"
+                      fill="none"
+                      height="12"
+                      stroke="currentColor"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="1.75"
+                      style="flex-shrink: 0;"
+                      viewBox="0 0 24 24"
+                      width="12"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <path
+                        d="m7 15 5 5 5-5"
+                      />
+                      <path
+                        d="m7 9 5-5 5 5"
+                      />
+                    </svg>
+                  </span>
+                </button>
+              </th>
+              <th
+                style="text-align: right;"
+              >
+                Ações
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              class="dt-click"
+            >
+              <td
+                class="dt-primary"
+                data-label="Nome"
+                style="text-align: left;"
+              >
+                Cadeiras
+                <span
+                  class="ui-hint"
+                >
+                   ×
+                  10
+                </span>
+              </td>
+              <td
+                data-label="Categoria"
+                style="text-align: left;"
+              >
+                Mobiliário
+              </td>
+              <td
+                data-label="Ministério"
+                style="text-align: left;"
+              >
+                —
+              </td>
+              <td
+                data-label="Status"
+                style="text-align: left;"
+              >
+                <span
+                  class="ui-badge ui-badge-info"
+                >
+                  Emprestado
+                </span>
+              </td>
+              <td
+                data-label="Valor atual"
+                style="text-align: right;"
+              >
+                <span
+                  style="font-family: var(--font-mono);"
+                >
+                  R$ 1.684,80
+                </span>
+              </td>
+              <td
+                class="dt-actions"
+                data-label="Ações"
+                style="text-align: right;"
+              >
+                <div
+                  class="dt-buttons"
+                >
+                  <button
+                    class="ui-btn ui-btn-secondary ui-btn-sm "
+                    type="button"
+                  >
+                    Ver
+                  </button>
+                </div>
+              </td>
+            </tr>
+            <tr
+              class="dt-click"
+            >
+              <td
+                class="dt-primary"
+                data-label="Nome"
+                style="text-align: left;"
+              >
+                Mesa de som
+              </td>
+              <td
+                data-label="Categoria"
+                style="text-align: left;"
+              >
+                Áudio
+              </td>
+              <td
+                data-label="Ministério"
+                style="text-align: left;"
+              >
+                Louvor
+              </td>
+              <td
+                data-label="Status"
+                style="text-align: left;"
+              >
+                <span
+                  class="ui-badge ui-badge-success"
+                >
+                  Ativo
+                </span>
+              </td>
+              <td
+                data-label="Valor atual"
+                style="text-align: right;"
+              >
+                <span
+                  style="font-family: var(--font-mono);"
+                >
+                  R$ 799,97
+                </span>
+              </td>
+              <td
+                class="dt-actions"
+                data-label="Ações"
+                style="text-align: right;"
+              >
+                <div
+                  class="dt-buttons"
+                >
+                  <button
+                    class="ui-btn ui-btn-secondary ui-btn-sm "
+                    type="button"
+                  >
+                    Ver
+                  </button>
+                </div>
+              </td>
+            </tr>
+            <tr
+              class="dt-click"
+            >
+              <td
+                class="dt-primary"
+                data-label="Nome"
+                style="text-align: left;"
+              >
+                Microfone
+              </td>
+              <td
+                data-label="Categoria"
+                style="text-align: left;"
+              >
+                Áudio
+              </td>
+              <td
+                data-label="Ministério"
+                style="text-align: left;"
+              >
+                —
+              </td>
+              <td
+                data-label="Status"
+                style="text-align: left;"
+              >
+                <span
+                  class="ui-badge ui-badge-info"
+                >
+                  Emprestado
+                </span>
+              </td>
+              <td
+                data-label="Valor atual"
+                style="text-align: right;"
+              >
+                <span
+                  style="font-family: var(--font-mono);"
+                >
+                  R$ 121,04
+                </span>
+              </td>
+              <td
+                class="dt-actions"
+                data-label="Ações"
+                style="text-align: right;"
+              >
+                <div
+                  class="dt-buttons"
+                >
+                  <button
+                    class="ui-btn ui-btn-secondary ui-btn-sm "
+                    type="button"
+                  >
+                    Ver
+                  </button>
+                </div>
+              </td>
+            </tr>
+            <tr
+              class="dt-click"
+            >
+              <td
+                class="dt-primary"
+                data-label="Nome"
+                style="text-align: left;"
+              >
+                Projetor
+                <span
+                  class="ui-hint"
+                >
+                   ×
+                  2
+                </span>
+              </td>
+              <td
+                data-label="Categoria"
+                style="text-align: left;"
+              >
+                Vídeo
+              </td>
+              <td
+                data-label="Ministério"
+                style="text-align: left;"
+              >
+                Mídia
+              </td>
+              <td
+                data-label="Status"
+                style="text-align: left;"
+              >
+                <span
+                  class="ui-badge ui-badge-warning"
+                >
+                  Em manutenção
+                </span>
+              </td>
+              <td
+                data-label="Valor atual"
+                style="text-align: right;"
+              >
+                <span
+                  style="font-family: var(--font-mono);"
+                >
+                  R$ 2.397,13
+                </span>
+              </td>
+              <td
+                class="dt-actions"
+                data-label="Ações"
+                style="text-align: right;"
+              >
+                <div
+                  class="dt-buttons"
+                >
+                  <button
+                    class="ui-btn ui-btn-secondary ui-btn-sm "
+                    type="button"
+                  >
+                    Ver
+                  </button>
+                </div>
+              </td>
+            </tr>
+            <tr
+              class="dt-click"
+            >
+              <td
+                class="dt-primary"
+                data-label="Nome"
+                style="text-align: left;"
+              >
+                Violão
+              </td>
+              <td
+                data-label="Categoria"
+                style="text-align: left;"
+              >
+                Instrumento Musical
+              </td>
+              <td
+                data-label="Ministério"
+                style="text-align: left;"
+              >
+                —
+              </td>
+              <td
+                data-label="Status"
+                style="text-align: left;"
+              >
+                <span
+                  class="ui-badge ui-badge-danger"
+                >
+                  Baixado
+                </span>
+              </td>
+              <td
+                data-label="Valor atual"
+                style="text-align: right;"
+              >
+                <span
+                  style="font-family: var(--font-mono);"
+                >
+                  —
+                </span>
+              </td>
+              <td
+                class="dt-actions"
+                data-label="Ações"
+                style="text-align: right;"
+              >
+                <div
+                  class="dt-buttons"
+                >
+                  <button
+                    class="ui-btn ui-btn-secondary ui-btn-sm "
+                    type="button"
+                  >
+                    Ver
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`Patrimônio — mudanças pendentes da planilha > lista as propostas por tipo, com o antes → depois de cada campo 1`] = `
+<div
+  class="ui-overlay"
+>
+  <div
+    class="ui-card ui-modal"
+    style="max-width: 760px;"
+  >
+    <div
+      class="ui-modal-head"
+    >
+      <h3
+        class="ui-section-title"
+        style="margin: 0px; flex: 1 1 0%;"
+      >
+        Mudanças pendentes da planilha (
+        3
+        )
+      </h3>
+      <button
+        class="ui-btn ui-btn-secondary ui-btn-sm "
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          class="lucide lucide-x"
+          fill="none"
+          height="14"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="1.75"
+          style="flex-shrink: 0;"
+          viewBox="0 0 24 24"
+          width="14"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M18 6 6 18"
+          />
+          <path
+            d="m6 6 12 12"
+          />
+        </svg>
+        Fechar
+      </button>
+    </div>
+    <div
+      class="ui-modal-body"
+    >
+      <div
+        class="ui-head-actions"
+        style="align-items: center; margin-bottom: var(--space-3); padding-bottom: var(--space-3); border-bottom: 1px solid var(--border);"
+      >
+        <label
+          class="ui-check"
+        >
+          <input
+            type="checkbox"
+          />
+          Selecionar todas
+        </label>
+        <div
+          style="flex: 1 1 0%;"
+        />
+        <div
+          class="ui-head-actions"
+        >
+          <button
+            class="ui-btn ui-btn-primary ui-btn-sm "
+            disabled=""
+            type="button"
+          >
+            Aprovar selecionadas
+          </button>
+          <button
+            class="ui-btn ui-btn-secondary ui-btn-sm "
+            disabled=""
+            type="button"
+          >
+            Rejeitar selecionadas
+          </button>
+          <button
+            class="ui-btn ui-btn-secondary ui-btn-sm "
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-check"
+              fill="none"
+              height="14"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.75"
+              style="flex-shrink: 0;"
+              viewBox="0 0 24 24"
+              width="14"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M20 6 9 17l-5-5"
+              />
+            </svg>
+            Aprovar todas
+          </button>
+          <button
+            class="ui-btn ui-btn-danger ui-btn-sm "
+            type="button"
+          >
+            Rejeitar todas
+          </button>
+        </div>
+      </div>
+      <div
+        class="ui-stack"
+      >
+        <div
+          class="ui-card "
+          style="flex-shrink: 0; border-color: var(--border);"
+        >
+          <div
+            style="display: flex; gap: 10px; align-items: flex-start; margin-bottom: 10px;"
+          >
+            <input
+              style="margin-top: 3px; width: auto;"
+              type="checkbox"
+            />
+            <div
+              style="min-width: 0px;"
+            >
+              <span
+                class="ui-badge ui-badge-success"
+              >
+                Novo item
+              </span>
+              <div
+                style="font-size: 14px; font-weight: 600; color: var(--text-1); margin-top: 6px;"
+              >
+                Amplificador
+              </div>
+              <div
+                style="font-size: 11px; color: var(--text-3); font-family: var(--font-mono);"
+              >
+                ID 
+                X-10
+              </div>
+            </div>
+          </div>
+          <div
+            style="font-size: 12px; color: var(--text-2); display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px;"
+          >
+            <div>
+              <span
+                style="color: var(--text-3);"
+              >
+                Qtd:
+              </span>
+               
+              2
+            </div>
+            <div>
+              <span
+                style="color: var(--text-3);"
+              >
+                Valor:
+              </span>
+               
+              R$ 800,00
+            </div>
+            <div>
+              <span
+                style="color: var(--text-3);"
+              >
+                Ministério:
+              </span>
+               
+              Louvor
+            </div>
+            <div
+              style="grid-column: 1 / -1;"
+            >
+              <span
+                style="color: var(--text-3);"
+              >
+                Descrição:
+              </span>
+               
+              Modelo teste
+            </div>
+          </div>
+          <div
+            class="ui-actions"
+            style="margin-top: var(--space-3);"
+          >
+            <button
+              class="ui-btn ui-btn-secondary ui-btn-sm "
+              type="button"
+            >
+              Rejeitar
+            </button>
+            <button
+              class="ui-btn ui-btn-primary ui-btn-sm "
+              type="button"
+            >
+              Aprovar
+            </button>
+          </div>
+        </div>
+        <div
+          class="ui-card "
+          style="flex-shrink: 0; border-color: var(--border);"
+        >
+          <div
+            style="display: flex; gap: 10px; align-items: flex-start; margin-bottom: 10px;"
+          >
+            <input
+              style="margin-top: 3px; width: auto;"
+              type="checkbox"
+            />
+            <div
+              style="min-width: 0px;"
+            >
+              <span
+                class="ui-badge ui-badge-warning"
+              >
+                Atualização
+              </span>
+              <div
+                style="font-size: 14px; font-weight: 600; color: var(--text-1); margin-top: 6px;"
+              >
+                Mesa de som digital
+              </div>
+              <div
+                style="font-size: 11px; color: var(--text-3); font-family: var(--font-mono);"
+              >
+                ID 
+                PL-1
+              </div>
+            </div>
+          </div>
+          <div
+            style="display: flex; flex-direction: column; gap: 6px;"
+          >
+            <div
+              style="font-size: 12px;"
+            >
+              <span
+                style="color: var(--text-3);"
+              >
+                Nome
+                :
+              </span>
+               
+              <span
+                style="color: var(--empty); text-decoration: line-through;"
+              >
+                Mesa de som
+              </span>
+               → 
+              <span
+                style="color: var(--ok); font-weight: 600;"
+              >
+                Mesa de som digital
+              </span>
+            </div>
+            <div
+              style="font-size: 12px;"
+            >
+              <span
+                style="color: var(--text-3);"
+              >
+                Valor
+                :
+              </span>
+               
+              <span
+                style="color: var(--empty); text-decoration: line-through;"
+              >
+                R$ 1.000,00
+              </span>
+               → 
+              <span
+                style="color: var(--ok); font-weight: 600;"
+              >
+                R$ 1.200,00
+              </span>
+            </div>
+          </div>
+          <div
+            class="ui-actions"
+            style="margin-top: var(--space-3);"
+          >
+            <button
+              class="ui-btn ui-btn-secondary ui-btn-sm "
+              type="button"
+            >
+              Rejeitar
+            </button>
+            <button
+              class="ui-btn ui-btn-primary ui-btn-sm "
+              type="button"
+            >
+              Aprovar
+            </button>
+          </div>
+        </div>
+        <div
+          class="ui-card "
+          style="flex-shrink: 0; border-color: var(--border);"
+        >
+          <div
+            style="display: flex; gap: 10px; align-items: flex-start; margin-bottom: 10px;"
+          >
+            <input
+              style="margin-top: 3px; width: auto;"
+              type="checkbox"
+            />
+            <div
+              style="min-width: 0px;"
+            >
+              <span
+                class="ui-badge ui-badge-danger"
+              >
+                Sumiu da planilha
+              </span>
+              <div
+                style="font-size: 14px; font-weight: 600; color: var(--text-1); margin-top: 6px;"
+              >
+                Violão
+              </div>
+              <div
+                style="font-size: 11px; color: var(--text-3); font-family: var(--font-mono);"
+              >
+                ID 
+                X-3
+              </div>
+            </div>
+          </div>
+          <div
+            style="font-size: 12px; color: var(--text-2);"
+          >
+            Este item existe no sistema mas 
+            <strong>
+              sumiu da planilha
+            </strong>
+            . Aprovar apenas marca como revisado — nada é apagado ou inativado.
+          </div>
+          <div
+            class="ui-actions"
+            style="margin-top: var(--space-3);"
+          >
+            <button
+              class="ui-btn ui-btn-secondary ui-btn-sm "
+              type="button"
+            >
+              Rejeitar
+            </button>
+            <button
+              class="ui-btn ui-btn-primary ui-btn-sm "
+              type="button"
+            >
+              Aprovar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`Patrimônio — relatório de depreciação > Excel 1`] = `
+[
+  {
+    "kind": "xlsx",
+    "name": "patrimonio-depreciacao-2026-12-28.xlsx",
+    "sheets": [
+      {
+        "colunas": [
+          {
+            "wch": 14,
+          },
+          {
+            "wch": 14,
+          },
+          {
+            "wch": 14,
+          },
+          {
+            "wch": 14,
+          },
+          {
+            "wch": 14,
+          },
+          {
+            "wch": 14,
+          },
+          {
+            "wch": 14,
+          },
+          {
+            "wch": 21,
+          },
+          {
+            "wch": 14,
+          },
+          {
+            "wch": 16,
+          },
+          {
+            "wch": 14,
+          },
+          {
+            "wch": 21,
+          },
+        ],
+        "linhas": [
+          {
+            "Anos de uso": "1.6",
+            "Bem": "Cadeiras",
+            "Categoria": "Mobiliário",
+            "Data aquisição": "01/06/2025",
+            "Depreciação acumulada": "R$ 315,20",
+            "Ministério": "—",
+            "Qtd": 10,
+            "Status": "Emprestado",
+            "Taxa depreciação": "10%",
+            "Valor aquisição total": "R$ 2.000,00",
+            "Valor atual": "R$ 1.684,80",
+            "Valor unit.": "R$ 200,00",
+          },
+          {
+            "Anos de uso": "2.0",
+            "Bem": "Mesa de som",
+            "Categoria": "Áudio",
+            "Data aquisição": "28/12/2024",
+            "Depreciação acumulada": "R$ 200,03",
+            "Ministério": "Louvor",
+            "Qtd": 1,
+            "Status": "Ativo",
+            "Taxa depreciação": "10%",
+            "Valor aquisição total": "R$ 1.000,00",
+            "Valor atual": "R$ 799,97",
+            "Valor unit.": "R$ 1.000,00",
+          },
+          {
+            "Anos de uso": "1.0",
+            "Bem": "Microfone",
+            "Categoria": "Áudio",
+            "Data aquisição": "10/01/2026",
+            "Depreciação acumulada": "R$ 28,96",
+            "Ministério": "—",
+            "Qtd": 1,
+            "Status": "Emprestado",
+            "Taxa depreciação": "20%",
+            "Valor aquisição total": "R$ 150,00",
+            "Valor atual": "R$ 121,04",
+            "Valor unit.": "R$ 150,00",
+          },
+          {
+            "Anos de uso": "3.0",
+            "Bem": "Projetor",
+            "Categoria": "Vídeo",
+            "Data aquisição": "28/12/2023",
+            "Depreciação acumulada": "R$ 3.602,87",
+            "Ministério": "Mídia",
+            "Qtd": 2,
+            "Status": "Em manutenção",
+            "Taxa depreciação": "20%",
+            "Valor aquisição total": "R$ 6.000,00",
+            "Valor atual": "R$ 2.397,13",
+            "Valor unit.": "R$ 3.000,00",
+          },
+          {
+            "Anos de uso": "0.0",
+            "Bem": "Violão",
+            "Categoria": "Instrumento Musical",
+            "Data aquisição": "—",
+            "Depreciação acumulada": "R$ 0,00",
+            "Ministério": "—",
+            "Qtd": 1,
+            "Status": "Baixado",
+            "Taxa depreciação": "20%",
+            "Valor aquisição total": "—",
+            "Valor atual": "R$ 0,00",
+            "Valor unit.": "—",
+          },
+        ],
+        "name": "Depreciação",
+      },
+    ],
+  },
+]
+`;
+
+exports[`Patrimônio — relatório de depreciação > PDF 1`] = `
+[
+  {
+    "kind": "pdf",
+    "name": "patrimonio-depreciacao-2026-12-28.pdf",
+    "tabelas": [
+      {
+        "cabecalho": [
+          [
+            "Bem",
+            "Categoria",
+            "Qtd",
+            "Aquisição",
+            "Valor aquis.",
+            "Anos",
+            "Taxa",
+            "Valor atual",
+            "Depreciado",
+          ],
+        ],
+        "linhas": [
+          [
+            "Cadeiras",
+            "Mobiliário",
+            10,
+            "01/06/2025",
+            "R$ 2.000,00",
+            "1.6",
+            "10%",
+            "R$ 1.684,80",
+            "R$ 315,20",
+          ],
+          [
+            "Mesa de som",
+            "Áudio",
+            1,
+            "28/12/2024",
+            "R$ 1.000,00",
+            "2.0",
+            "10%",
+            "R$ 799,97",
+            "R$ 200,03",
+          ],
+          [
+            "Microfone",
+            "Áudio",
+            1,
+            "10/01/2026",
+            "R$ 150,00",
+            "1.0",
+            "20%",
+            "R$ 121,04",
+            "R$ 28,96",
+          ],
+          [
+            "Projetor",
+            "Vídeo",
+            2,
+            "28/12/2023",
+            "R$ 6.000,00",
+            "3.0",
+            "20%",
+            "R$ 2.397,13",
+            "R$ 3.602,87",
+          ],
+          [
+            "Violão",
+            "Instrumento Musical",
+            1,
+            "—",
+            "R$ 0,00",
+            "0.0",
+            "20%",
+            "R$ 0,00",
+            "R$ 0,00",
+          ],
+        ],
+      },
+    ],
+    "textos": [
+      "Relatório de Depreciação — Patrimônio",
+      "Igreja Exemplo · Gerado em 28 de dezembro de 2026",
+      "Valor total de aquisição: R$ 9.150,00  ·  Valor atual: R$ 5.002,93  ·  Depreciação: R$ 4.147,07",
+    ],
+  },
+]
+`;
