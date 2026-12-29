@@ -13,10 +13,11 @@ export function usePatrimonioBase(churchId: string | undefined) {
   const [manutAvisos, setManutAvisos] = useState<AvisoManutencao[]>([])
   const [pendingChanges, setPendingChanges] = useState<Proposta[]>([])
 
-  useEffect(() => { if (churchId) recarregar() }, [churchId])
+  // "Carregando..." só na primeira leitura de cada igreja: ao recarregar depois de salvar, a tela
+  // continua montada (ficha e modais abertos não somem).
+  useEffect(() => { if (churchId) { setLoading(true); recarregar() } }, [churchId])
 
   async function recarregar(): Promise<Patrimonio[]> {
-    setLoading(true)
     const sb = createClient()
     const [{ data: pats }, { data: locs }, { data: mins }] = await Promise.all([
       sb.from('patrimonio')

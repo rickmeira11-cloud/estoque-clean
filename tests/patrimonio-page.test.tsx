@@ -311,6 +311,34 @@ describe('Patrimônio — cadastro e edição', () => {
     expect(botao('Cadastrar').hasAttribute('disabled')).toBe(false)
   })
 
+  it('o banco não devolve a linha (permissão negada sem erro): avisa, mantém o modal e não grava audit_log', async () => {
+    h.falhar = c => (c.table === 'patrimonio' ? 'vazio' : null)
+    const user = novoUsuario()
+    await abrirPagina()
+    await user.click(botao('Novo bem'))
+    preencher('Nome *', 'Amplificador')
+    await user.click(botao('Cadastrar'))
+    await settle()
+    expect(screen.getByText('o banco não confirmou a gravação')).toBeTruthy()
+    expect(screen.queryByText('Bem cadastrado!')).toBeNull()
+    expect(screen.getByText('Novo bem', { selector: 'h3' })).toBeTruthy()
+    expect(audits()).toEqual([])
+  })
+
+  it('editar sem linha confirmada também avisa e não grava audit_log', async () => {
+    h.falhar = c => (c.table === 'patrimonio' ? 'vazio' : null)
+    const user = novoUsuario()
+    await abrirPagina()
+    await abrirFicha(user, 'Mesa de som')
+    await user.click(botao('Editar'))
+    preencher('Nome *', 'Mesa de som digital')
+    await user.click(botao('Atualizar'))
+    await settle()
+    expect(screen.getByText('o banco não confirmou a gravação')).toBeTruthy()
+    expect(screen.queryByText('Bem atualizado!')).toBeNull()
+    expect(audits()).toEqual([])
+  })
+
   it('fechar: sem alteração fecha direto; com alteração pergunta (Esc, Cancelar) e só descarta se confirmar', async () => {
     const user = novoUsuario()
     await abrirPagina()

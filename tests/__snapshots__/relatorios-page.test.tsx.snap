@@ -5575,18 +5575,6 @@ exports[`Relatórios — consultas por aba > cada aba monta a consulta esperada 
         "church_id",
         "church-1",
       ],
-    ],
-    "opcoes": null,
-    "select": "product_id,product_name,category,unit,total_quantity,location_id,location_name,location_quantity",
-    "tabela": "product_location_balance",
-  },
-  {
-    "filtros": [
-      [
-        "eq",
-        "church_id",
-        "church-1",
-      ],
       [
         "eq",
         "type",

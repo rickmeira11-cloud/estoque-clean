@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/client'
 import { REGRAS_UPLOAD, contentTypeNfe, mensagemErroUpload } from '@/lib/upload-storage'
 import { BUCKET_NFE, removerArquivoAnexo } from '@/lib/anexos-evento'
 import { FORM_VAZIO, formDoBem, payloadDoForm, type FormBem } from '@/lib/patrimonio/form'
+import { erroDeGravacao } from '@/lib/patrimonio/gravacao'
 import { registrarAuditoria } from '@/lib/patrimonio/gravar-ficha'
 import type { Patrimonio } from '@/lib/patrimonio/tipos'
 
@@ -87,13 +88,13 @@ export function useFormBem({ profile, items, recarregar, reabrirFicha }: Opcoes)
     const payload = payloadDoForm(form, profile!.church_id)
 
     if (editItem) {
-      const { error } = await sb.from('patrimonio').update(payload).eq('id', editItem.id)
-      if (error) { setFormError(error.message); setSaving(false); return }
+      const falha = erroDeGravacao(await sb.from('patrimonio').update(payload).eq('id', editItem.id).select('id'))
+      if (falha) { setFormError(falha); setSaving(false); return }
       setSuccess('Bem atualizado!')
       await registrarAuditoria(sb, profile!, 'update_patrimonio', 'Editou ' + payload.name)
     } else {
-      const { error } = await sb.from('patrimonio').insert(payload)
-      if (error) { setFormError(error.message); setSaving(false); return }
+      const falha = erroDeGravacao(await sb.from('patrimonio').insert(payload).select('id'))
+      if (falha) { setFormError(falha); setSaving(false); return }
       setSuccess('Bem cadastrado!')
       await registrarAuditoria(sb, profile!, 'create_patrimonio', 'Cadastrou ' + payload.name)
     }

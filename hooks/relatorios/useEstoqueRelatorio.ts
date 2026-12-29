@@ -22,8 +22,6 @@ export function useEstoqueRelatorio(churchId: string | undefined, tab: ReportTab
   useEffect(() => { if (churchId) carregarBase() }, [churchId])
   useEffect(() => { if (churchId) carregarMovimentos() }, [churchId, dateFrom, dateTo])
   useEffect(() => { if (churchId && tab === 'movimentacoes') carregarAnoAnterior() }, [churchId, tab, dateFrom, dateTo])
-  // A aba Depósitos também lê o saldo por depósito (o resultado hoje não é exibido em lugar nenhum).
-  useEffect(() => { if (churchId && tab === 'depositos') carregarSaldos() }, [churchId, tab, filterLoc, filterCat])
 
   async function carregarBase() {
     const sb = createClient()
@@ -49,13 +47,6 @@ export function useEstoqueRelatorio(churchId: string | undefined, tab: ReportTab
       })
       setProductsByLoc(m)
     }
-  }
-
-  async function carregarSaldos() {
-    await createClient()
-      .from('product_location_balance')
-      .select('product_id,product_name,category,unit,total_quantity,location_id,location_name,location_quantity')
-      .eq('church_id', churchId!)
   }
 
   async function carregarMovimentos() {
