@@ -1,11 +1,9 @@
-﻿import type { Metadata } from 'next'
+﻿import type { Metadata, Viewport } from 'next'
 import './globals.css'
 
 export const metadata: Metadata = {
   title: 'Gestão Poiema',
   description: 'Sistema de gestão da Poiema',
-  themeColor: '#09090b',
-  viewport: { width:'device-width', initialScale:1, maximumScale:1 },
   manifest: '/manifest.json',
   icons: {
     icon: [
@@ -13,6 +11,14 @@ export const metadata: Metadata = {
     ],
     apple: '/logo.png',
   },
+}
+
+// themeColor e viewport ficam aqui (e nao em metadata): o Next 16 avisa e ignora nos dois lugares antigos.
+export const viewport: Viewport = {
+  themeColor: '#09090b',
+  width: 'device-width',
+  initialScale: 1,
+  maximumScale: 1,
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

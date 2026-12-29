@@ -52,6 +52,7 @@ test.describe('recuperar senha', () => {
     await page.goto('/login')
     await page.getByRole('link', { name: 'Esqueci minha senha' }).click()
     await expect(page.getByRole('heading', { name: 'Recuperar senha' })).toBeVisible()
+    await page.waitForLoadState('networkidle') // o formulario so responde depois de hidratar (primeira compilacao do dev e lenta)
     await page.route('**/*.supabase.co/auth/v1/recover*', route => route.fulfill({ status: 200, contentType: 'application/json', body: '{}' }))
     await page.getByLabel('E-mail').fill('qualquer@example.invalid')
     await page.getByRole('button', { name: 'Enviar link' }).click()
