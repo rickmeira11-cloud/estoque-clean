@@ -1,0 +1,3038 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`aba 2ou+ > exportar tudo 1`] = `
+[
+  {
+    "blocos": [
+      {
+        "chartElement": null,
+        "columns": [
+          {
+            "key": "group",
+            "label": "2ou+",
+          },
+          {
+            "key": "name",
+            "label": "Nome",
+          },
+          {
+            "key": "phone",
+            "label": "Telefone",
+          },
+        ],
+        "rows": [
+          {
+            "group": "2ou+ Centro",
+            "name": "Ana Exemplo",
+            "phone": "(11) 90000-0001",
+          },
+          {
+            "group": "2ou+ Centro",
+            "name": "Bruno Exemplo",
+            "phone": "sem autorização de contato",
+          },
+        ],
+        "title": "Membros por 2ou+",
+      },
+      {
+        "chartElement": null,
+        "columns": [
+          {
+            "key": "v",
+            "label": "2ou+",
+          },
+        ],
+        "rows": [
+          {
+            "v": "2ou+ Norte",
+          },
+        ],
+        "title": "2ou+ ativos sem líder",
+      },
+      {
+        "chartElement": null,
+        "columns": [
+          {
+            "key": "v",
+            "label": "Nome",
+          },
+        ],
+        "rows": [
+          {
+            "v": "Carla Teste",
+          },
+          {
+            "v": "Diego Teste",
+          },
+          {
+            "v": "Félix Solto",
+          },
+        ],
+        "title": "Membros sem 2ou+",
+      },
+      {
+        "chartElement": null,
+        "columns": [
+          {
+            "key": "v",
+            "label": "Nome",
+          },
+        ],
+        "rows": [
+          {
+            "v": "Félix Solto",
+          },
+        ],
+        "title": "Potencial de liderança",
+      },
+      {
+        "chartElement": null,
+        "columns": [
+          {
+            "key": "bairro",
+            "label": "Bairro",
+          },
+          {
+            "key": "membros",
+            "label": "Membros",
+          },
+          {
+            "key": "temGrupo",
+            "label": "Tem 2ou+",
+          },
+        ],
+        "rows": [
+          {
+            "bairro": "Centro",
+            "membros": 2,
+            "temGrupo": "Sim",
+          },
+          {
+            "bairro": "Jardim Azul",
+            "membros": 2,
+            "temGrupo": "Não",
+          },
+          {
+            "bairro": "Não informado",
+            "membros": 1,
+            "temGrupo": "Não",
+          },
+        ],
+        "title": "Densidade por bairro x cobertura de 2ou+",
+      },
+    ],
+    "filename": "igreja-2ou-mais-2026-12-28.xlsx",
+    "kind": "xlsx",
+  },
+]
+`;
+
+exports[`aba 2ou+ > snapshot da aba 1`] = `
+"<div style="">
+<div class="ui-tabs report-tabs" role="tablist">
+<button type="button" role="tab" aria-selected="false" class="ui-tab">
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-users" aria-hidden="true" style="flex-shrink: 0;">
+<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2">
+</path>
+<path d="M16 3.128a4 4 0 0 1 0 7.744">
+</path>
+<path d="M22 21v-2a4 4 0 0 0-3-3.87">
+</path>
+<circle cx="9" cy="7" r="4">
+</circle>
+</svg>Membros</button>
+<button type="button" role="tab" aria-selected="false" class="ui-tab">
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-church" aria-hidden="true" style="flex-shrink: 0;">
+<path d="M10 9h4">
+</path>
+<path d="M12 7v5">
+</path>
+<path d="M14 21v-3a2 2 0 0 0-4 0v3">
+</path>
+<path d="m18 9 3.52 2.147a1 1 0 0 1 .48.854V19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6.999a1 1 0 0 1 .48-.854L6 9">
+</path>
+<path d="M6 21V7a1 1 0 0 1 .376-.782l5-3.999a1 1 0 0 1 1.249.001l5 4A1 1 0 0 1 18 7v14">
+</path>
+</svg>Ministérios</button>
+<button type="button" role="tab" aria-selected="true" class="ui-tab">
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-users-round lucide-users-2" aria-hidden="true" style="flex-shrink: 0;">
+<path d="M18 21a8 8 0 0 0-16 0">
+</path>
+<circle cx="10" cy="8" r="5">
+</circle>
+<path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3">
+</path>
+</svg>2ou+</button>
+<button type="button" role="tab" aria-selected="false" class="ui-tab">
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days" aria-hidden="true" style="flex-shrink: 0;">
+<path d="M8 2v3">
+</path>
+<path d="M16 2v3">
+</path>
+<rect x="3" y="3" width="18" height="18" rx="2">
+</rect>
+<path d="M3 9h18">
+</path>
+<path d="M8 13h.01">
+</path>
+<path d="M12 13h.01">
+</path>
+<path d="M16 13h.01">
+</path>
+<path d="M8 17h.01">
+</path>
+<path d="M12 17h.01">
+</path>
+<path d="M16 17h.01">
+</path>
+</svg>Eventos</button>
+</div>
+<div style="display: flex; flex-direction: column; gap: 16px;">
+<div class="ui-card " style="max-width: 220px;">
+<div class="ui-stat-label">2ou+ ativos</div>
+<div class="ui-stat-value" style="color: var(--brand-light);">2</div>
+</div>
+<div class="ui-card ">
+<div class="ui-panel-head">
+<span class="ui-panel-title">Membros por 2ou+</span>
+<div class="ui-toolbar">
+<div class="ui-toolbar">
+<button type="button" class="ui-btn ui-btn-secondary ui-btn-sm ui-icon-btn" title="Exportar Excel" aria-label="Exportar Excel">
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-spreadsheet" aria-hidden="true" style="flex-shrink: 0;">
+<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z">
+</path>
+<path d="M14 2v5a1 1 0 0 0 1 1h5">
+</path>
+<path d="M8 13h2">
+</path>
+<path d="M14 13h2">
+</path>
+<path d="M8 17h2">
+</path>
+<path d="M14 17h2">
+</path>
+</svg>
+</button>
+<button type="button" class="ui-btn ui-btn-secondary ui-btn-sm ui-icon-btn" title="Exportar PDF" aria-label="Exportar PDF">
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-text" aria-hidden="true" style="flex-shrink: 0;">
+<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z">
+</path>
+<path d="M14 2v5a1 1 0 0 0 1 1h5">
+</path>
+<path d="M10 9H8">
+</path>
+<path d="M16 13H8">
+</path>
+<path d="M16 17H8">
+</path>
+</svg>
+</button>
+</div>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 18px;">
+<div>
+<div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px;">
+<span style="font-size: 13px; font-weight: 600; color: var(--text-1);">2ou+ Centro</span>
+<span style="font-size: 12px; color: var(--text-3);">2 membros</span>
+</div>
+<table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
+<colgroup>
+<col style="width: 70%;">
+<col style="width: 30%;">
+</colgroup>
+<thead>
+<tr>
+<th style="padding: var(--space-2) var(--space-3); text-align: left; font-size: var(--fs-caption); color: var(--text-3); font-weight: var(--fw-bold); text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--border);">Nome</th>
+<th style="padding: var(--space-2) var(--space-3); text-align: left; font-size: var(--fs-caption); color: var(--text-3); font-weight: var(--fw-bold); text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--border);">Telefone</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">Ana Exemplo</td>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">(11) 90000-0001</td>
+</tr>
+<tr>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">Bruno Exemplo</td>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">sem autorização de contato</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div>
+<div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px;">
+<span style="font-size: 13px; font-weight: 600; color: var(--text-1);">2ou+ Norte</span>
+<span style="font-size: 12px; color: var(--text-3);">0 membros</span>
+</div>
+<div class="ui-alert ui-alert-info" style="margin-bottom: 0px;">Nenhum membro vinculado.</div>
+</div>
+</div>
+</div>
+<div class="ui-card ">
+<div class="ui-panel-head">
+<span class="ui-panel-title">2ou+ ativos sem líder (1)</span>
+<div class="ui-toolbar">
+<div class="ui-toolbar">
+<button type="button" class="ui-btn ui-btn-secondary ui-btn-sm ui-icon-btn" title="Exportar Excel" aria-label="Exportar Excel">
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-spreadsheet" aria-hidden="true" style="flex-shrink: 0;">
+<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z">
+</path>
+<path d="M14 2v5a1 1 0 0 0 1 1h5">
+</path>
+<path d="M8 13h2">
+</path>
+<path d="M14 13h2">
+</path>
+<path d="M8 17h2">
+</path>
+<path d="M14 17h2">
+</path>
+</svg>
+</button>
+<button type="button" class="ui-btn ui-btn-secondary ui-btn-sm ui-icon-btn" title="Exportar PDF" aria-label="Exportar PDF">
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-text" aria-hidden="true" style="flex-shrink: 0;">
+<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z">
+</path>
+<path d="M14 2v5a1 1 0 0 0 1 1h5">
+</path>
+<path d="M10 9H8">
+</path>
+<path d="M16 13H8">
+</path>
+<path d="M16 17H8">
+</path>
+</svg>
+</button>
+</div>
+</div>
+</div>
+<table style="width: 100%; border-collapse: collapse;">
+<thead>
+<tr>
+<th style="padding: var(--space-2) var(--space-3); text-align: left; font-size: var(--fs-caption); color: var(--text-3); font-weight: var(--fw-bold); text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--border);">2ou+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">2ou+ Norte</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="ui-card ">
+<div class="ui-panel-head">
+<span class="ui-panel-title">Membros sem 2ou+ (3)</span>
+<div class="ui-toolbar">
+<div class="ui-toolbar">
+<button type="button" class="ui-btn ui-btn-secondary ui-btn-sm ui-icon-btn" title="Exportar Excel" aria-label="Exportar Excel">
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-spreadsheet" aria-hidden="true" style="flex-shrink: 0;">
+<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z">
+</path>
+<path d="M14 2v5a1 1 0 0 0 1 1h5">
+</path>
+<path d="M8 13h2">
+</path>
+<path d="M14 13h2">
+</path>
+<path d="M8 17h2">
+</path>
+<path d="M14 17h2">
+</path>
+</svg>
+</button>
+<button type="button" class="ui-btn ui-btn-secondary ui-btn-sm ui-icon-btn" title="Exportar PDF" aria-label="Exportar PDF">
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-text" aria-hidden="true" style="flex-shrink: 0;">
+<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z">
+</path>
+<path d="M14 2v5a1 1 0 0 0 1 1h5">
+</path>
+<path d="M10 9H8">
+</path>
+<path d="M16 13H8">
+</path>
+<path d="M16 17H8">
+</path>
+</svg>
+</button>
+</div>
+</div>
+</div>
+<table style="width: 100%; border-collapse: collapse;">
+<thead>
+<tr>
+<th style="padding: var(--space-2) var(--space-3); text-align: left; font-size: var(--fs-caption); color: var(--text-3); font-weight: var(--fw-bold); text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--border);">Nome</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">Carla Teste</td>
+</tr>
+<tr>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">Diego Teste</td>
+</tr>
+<tr>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">Félix Solto</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="ui-card ">
+<div class="ui-panel-head">
+<span class="ui-panel-title">Potencial de liderança — quer anfitriar 2ou+ e ainda não lidera nenhum (1)</span>
+<div class="ui-toolbar">
+<div class="ui-toolbar">
+<button type="button" class="ui-btn ui-btn-secondary ui-btn-sm ui-icon-btn" title="Exportar Excel" aria-label="Exportar Excel">
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-spreadsheet" aria-hidden="true" style="flex-shrink: 0;">
+<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z">
+</path>
+<path d="M14 2v5a1 1 0 0 0 1 1h5">
+</path>
+<path d="M8 13h2">
+</path>
+<path d="M14 13h2">
+</path>
+<path d="M8 17h2">
+</path>
+<path d="M14 17h2">
+</path>
+</svg>
+</button>
+<button type="button" class="ui-btn ui-btn-secondary ui-btn-sm ui-icon-btn" title="Exportar PDF" aria-label="Exportar PDF">
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-text" aria-hidden="true" style="flex-shrink: 0;">
+<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z">
+</path>
+<path d="M14 2v5a1 1 0 0 0 1 1h5">
+</path>
+<path d="M10 9H8">
+</path>
+<path d="M16 13H8">
+</path>
+<path d="M16 17H8">
+</path>
+</svg>
+</button>
+</div>
+</div>
+</div>
+<table style="width: 100%; border-collapse: collapse;">
+<thead>
+<tr>
+<th style="padding: var(--space-2) var(--space-3); text-align: left; font-size: var(--fs-caption); color: var(--text-3); font-weight: var(--fw-bold); text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--border);">Nome</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">Félix Solto</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="ui-card ">
+<div class="ui-panel-head">
+<span class="ui-panel-title">Densidade por bairro x cobertura de 2ou+ (comparação aproximada por texto)</span>
+<div class="ui-toolbar">
+<div class="ui-toolbar">
+<button type="button" class="ui-btn ui-btn-secondary ui-btn-sm ui-icon-btn" title="Exportar Excel" aria-label="Exportar Excel">
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-spreadsheet" aria-hidden="true" style="flex-shrink: 0;">
+<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z">
+</path>
+<path d="M14 2v5a1 1 0 0 0 1 1h5">
+</path>
+<path d="M8 13h2">
+</path>
+<path d="M14 13h2">
+</path>
+<path d="M8 17h2">
+</path>
+<path d="M14 17h2">
+</path>
+</svg>
+</button>
+<button type="button" class="ui-btn ui-btn-secondary ui-btn-sm ui-icon-btn" title="Exportar PDF" aria-label="Exportar PDF">
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-text" aria-hidden="true" style="flex-shrink: 0;">
+<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z">
+</path>
+<path d="M14 2v5a1 1 0 0 0 1 1h5">
+</path>
+<path d="M10 9H8">
+</path>
+<path d="M16 13H8">
+</path>
+<path d="M16 17H8">
+</path>
+</svg>
+</button>
+</div>
+</div>
+</div>
+<div class="ui-alert ui-alert-info" style="margin-bottom: 0px;">Comparação por texto livre do endereço dos 2ou+ — pode haver falso positivo/negativo. Bairros com membros e sem 2ou+ detectado estão destacados.</div>
+<table style="width: 100%; border-collapse: collapse; margin-top: 10px;">
+<thead>
+<tr>
+<th style="padding: var(--space-2) var(--space-3); text-align: left; font-size: var(--fs-caption); color: var(--text-3); font-weight: var(--fw-bold); text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--border);">Bairro</th>
+<th style="padding: var(--space-2) var(--space-3); text-align: left; font-size: var(--fs-caption); color: var(--text-3); font-weight: var(--fw-bold); text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--border);">Membros</th>
+<th style="padding: var(--space-2) var(--space-3); text-align: left; font-size: var(--fs-caption); color: var(--text-3); font-weight: var(--fw-bold); text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--border);">Tem 2ou+ detectado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">Centro</td>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">2</td>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">Sim</td>
+</tr>
+<tr style="background: var(--low-dim);">
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">Jardim Azul</td>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">2</td>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">Não</td>
+</tr>
+<tr style="background: var(--low-dim);">
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">Não informado</td>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">1</td>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">Não</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div style="display: flex; justify-content: flex-end;">
+<div class="ui-toolbar">
+<button type="button" class="ui-btn ui-btn-secondary ui-btn-sm ">
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-spreadsheet" aria-hidden="true" style="flex-shrink: 0;">
+<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z">
+</path>
+<path d="M14 2v5a1 1 0 0 0 1 1h5">
+</path>
+<path d="M8 13h2">
+</path>
+<path d="M14 13h2">
+</path>
+<path d="M8 17h2">
+</path>
+<path d="M14 17h2">
+</path>
+</svg>Exportar Excel</button>
+<button type="button" class="ui-btn ui-btn-secondary ui-btn-sm ">
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-text" aria-hidden="true" style="flex-shrink: 0;">
+<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z">
+</path>
+<path d="M14 2v5a1 1 0 0 0 1 1h5">
+</path>
+<path d="M10 9H8">
+</path>
+<path d="M16 13H8">
+</path>
+<path d="M16 17H8">
+</path>
+</svg>Exportar PDF</button>
+</div>
+</div>
+</div>
+</div>"
+`;
+
+exports[`aba Eventos > exportar tudo entrega os blocos com o período 1`] = `
+[
+  {
+    "blocos": [
+      {
+        "chartElement": null,
+        "columns": [
+          {
+            "key": "name",
+            "label": "Tipo",
+          },
+          {
+            "key": "value",
+            "label": "Qtde",
+          },
+        ],
+        "rows": [
+          {
+            "name": "Culto de domingo",
+            "value": 2,
+          },
+          {
+            "name": "Batismo",
+            "value": 1,
+          },
+          {
+            "name": "Reunião de liderança",
+            "value": 1,
+          },
+          {
+            "name": "Sem tipo",
+            "value": 1,
+          },
+        ],
+        "title": "Eventos por tipo",
+      },
+      {
+        "chartElement": "elemento",
+        "columns": [
+          {
+            "key": "name",
+            "label": "Evento",
+          },
+          {
+            "key": "label",
+            "label": "Data",
+          },
+          {
+            "key": "adultos",
+            "label": "Adultos",
+          },
+          {
+            "key": "criancas",
+            "label": "Crianças",
+          },
+          {
+            "key": "total",
+            "label": "Total (geral)",
+          },
+          {
+            "key": "servindo",
+            "label": "Servindo",
+          },
+        ],
+        "rows": [
+          {
+            "adultos": 80,
+            "criancas": 20,
+            "label": "06/12 manhã",
+            "name": "Culto manhã",
+            "servindo": 10,
+            "total": 100,
+          },
+          {
+            "adultos": 50,
+            "criancas": 5,
+            "label": "06/12 noite",
+            "name": "Culto noite",
+            "servindo": null,
+            "total": 55,
+          },
+        ],
+        "summary": [
+          {
+            "adultos": "65.0",
+            "criancas": "12.5",
+            "name": "Médias",
+            "servindo": "10.0",
+          },
+          {
+            "name": "Total no período (igreja)",
+            "total": 155,
+          },
+          {
+            "name": "Total com servindo (1 culto(s) com servindo informado)",
+            "total": 110,
+          },
+        ],
+        "title": "Cultos",
+      },
+      {
+        "chartElement": null,
+        "columns": [
+          {
+            "key": "name",
+            "label": "Nome",
+          },
+        ],
+        "rows": [
+          {
+            "name": "Carla Teste",
+          },
+          {
+            "name": "Diego Teste",
+          },
+        ],
+        "title": "Batismos",
+      },
+      {
+        "chartElement": null,
+        "columns": [
+          {
+            "key": "name",
+            "label": "Evento",
+          },
+          {
+            "key": "date",
+            "label": "Data",
+          },
+          {
+            "key": "text",
+            "label": "Ata",
+          },
+        ],
+        "rows": [
+          {
+            "date": "22/12/2026",
+            "name": "Reunião da liderança",
+            "text": "Definimos a escala de janeiro.
+Próxima reunião em fevereiro.",
+          },
+        ],
+        "title": "Atas de reunião",
+      },
+    ],
+    "filename": "igreja-eventos-2026-12-28.xlsx",
+    "kind": "xlsx",
+  },
+  {
+    "blocos": [
+      {
+        "chartElement": null,
+        "columns": [
+          {
+            "key": "name",
+            "label": "Tipo",
+          },
+          {
+            "key": "value",
+            "label": "Qtde",
+          },
+        ],
+        "rows": [
+          {
+            "name": "Culto de domingo",
+            "value": 2,
+          },
+          {
+            "name": "Batismo",
+            "value": 1,
+          },
+          {
+            "name": "Reunião de liderança",
+            "value": 1,
+          },
+          {
+            "name": "Sem tipo",
+            "value": 1,
+          },
+        ],
+        "title": "Eventos por tipo",
+      },
+      {
+        "chartElement": "elemento",
+        "columns": [
+          {
+            "key": "name",
+            "label": "Evento",
+          },
+          {
+            "key": "label",
+            "label": "Data",
+          },
+          {
+            "key": "adultos",
+            "label": "Adultos",
+          },
+          {
+            "key": "criancas",
+            "label": "Crianças",
+          },
+          {
+            "key": "total",
+            "label": "Total (geral)",
+          },
+          {
+            "key": "servindo",
+            "label": "Servindo",
+          },
+        ],
+        "rows": [
+          {
+            "adultos": 80,
+            "criancas": 20,
+            "label": "06/12 manhã",
+            "name": "Culto manhã",
+            "servindo": 10,
+            "total": 100,
+          },
+          {
+            "adultos": 50,
+            "criancas": 5,
+            "label": "06/12 noite",
+            "name": "Culto noite",
+            "servindo": null,
+            "total": 55,
+          },
+        ],
+        "summary": [
+          {
+            "adultos": "65.0",
+            "criancas": "12.5",
+            "name": "Médias",
+            "servindo": "10.0",
+          },
+          {
+            "name": "Total no período (igreja)",
+            "total": 155,
+          },
+          {
+            "name": "Total com servindo (1 culto(s) com servindo informado)",
+            "total": 110,
+          },
+        ],
+        "title": "Cultos",
+      },
+      {
+        "chartElement": null,
+        "columns": [
+          {
+            "key": "name",
+            "label": "Nome",
+          },
+        ],
+        "rows": [
+          {
+            "name": "Carla Teste",
+          },
+          {
+            "name": "Diego Teste",
+          },
+        ],
+        "title": "Batismos",
+      },
+      {
+        "chartElement": null,
+        "columns": [
+          {
+            "key": "name",
+            "label": "Evento",
+          },
+          {
+            "key": "date",
+            "label": "Data",
+          },
+          {
+            "key": "text",
+            "label": "Ata",
+          },
+        ],
+        "rows": [
+          {
+            "date": "22/12/2026",
+            "name": "Reunião da liderança",
+            "text": "Definimos a escala de janeiro.
+Próxima reunião em fevereiro.",
+          },
+        ],
+        "title": "Atas de reunião",
+      },
+    ],
+    "kind": "pdf",
+    "opts": {
+      "churchName": "Igreja Exemplo",
+      "filename": "igreja-eventos-2026-12-28.pdf",
+      "period": "Este mês",
+      "reportTitle": "Relatório Igreja — Eventos",
+    },
+  },
+]
+`;
+
+exports[`aba Eventos > snapshot da aba 1`] = `
+"<div style="">
+<div class="ui-tabs report-tabs" role="tablist">
+<button type="button" role="tab" aria-selected="false" class="ui-tab">
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-users" aria-hidden="true" style="flex-shrink: 0;">
+<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2">
+</path>
+<path d="M16 3.128a4 4 0 0 1 0 7.744">
+</path>
+<path d="M22 21v-2a4 4 0 0 0-3-3.87">
+</path>
+<circle cx="9" cy="7" r="4">
+</circle>
+</svg>Membros</button>
+<button type="button" role="tab" aria-selected="false" class="ui-tab">
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-church" aria-hidden="true" style="flex-shrink: 0;">
+<path d="M10 9h4">
+</path>
+<path d="M12 7v5">
+</path>
+<path d="M14 21v-3a2 2 0 0 0-4 0v3">
+</path>
+<path d="m18 9 3.52 2.147a1 1 0 0 1 .48.854V19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6.999a1 1 0 0 1 .48-.854L6 9">
+</path>
+<path d="M6 21V7a1 1 0 0 1 .376-.782l5-3.999a1 1 0 0 1 1.249.001l5 4A1 1 0 0 1 18 7v14">
+</path>
+</svg>Ministérios</button>
+<button type="button" role="tab" aria-selected="false" class="ui-tab">
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-users-round lucide-users-2" aria-hidden="true" style="flex-shrink: 0;">
+<path d="M18 21a8 8 0 0 0-16 0">
+</path>
+<circle cx="10" cy="8" r="5">
+</circle>
+<path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3">
+</path>
+</svg>2ou+</button>
+<button type="button" role="tab" aria-selected="true" class="ui-tab">
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days" aria-hidden="true" style="flex-shrink: 0;">
+<path d="M8 2v3">
+</path>
+<path d="M16 2v3">
+</path>
+<rect x="3" y="3" width="18" height="18" rx="2">
+</rect>
+<path d="M3 9h18">
+</path>
+<path d="M8 13h.01">
+</path>
+<path d="M12 13h.01">
+</path>
+<path d="M16 13h.01">
+</path>
+<path d="M8 17h.01">
+</path>
+<path d="M12 17h.01">
+</path>
+<path d="M16 17h.01">
+</path>
+</svg>Eventos</button>
+</div>
+<div style="display: flex; flex-direction: column; gap: 16px;">
+<div class="ui-card " style="display: flex; gap: var(--space-3); align-items: flex-end; flex-wrap: wrap;">
+<div>
+<div style="font-size: 11px; color: var(--text-3); margin-bottom: 5px;">Período</div>
+<select>
+<option value="month">Este mês</option>
+<option value="quarter">Este trimestre</option>
+<option value="year">Este ano</option>
+<option value="custom">Personalizado</option>
+</select>
+</div>
+</div>
+<div class="ui-card ">
+<div class="ui-panel-head">
+<span class="ui-panel-title">Eventos por tipo (5)</span>
+<div class="ui-toolbar">
+<div class="ui-toolbar">
+<button type="button" class="ui-btn ui-btn-secondary ui-btn-sm ui-icon-btn" title="Exportar Excel" aria-label="Exportar Excel">
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-spreadsheet" aria-hidden="true" style="flex-shrink: 0;">
+<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z">
+</path>
+<path d="M14 2v5a1 1 0 0 0 1 1h5">
+</path>
+<path d="M8 13h2">
+</path>
+<path d="M14 13h2">
+</path>
+<path d="M8 17h2">
+</path>
+<path d="M14 17h2">
+</path>
+</svg>
+</button>
+<button type="button" class="ui-btn ui-btn-secondary ui-btn-sm ui-icon-btn" title="Exportar PDF" aria-label="Exportar PDF">
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-text" aria-hidden="true" style="flex-shrink: 0;">
+<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z">
+</path>
+<path d="M14 2v5a1 1 0 0 0 1 1h5">
+</path>
+<path d="M10 9H8">
+</path>
+<path d="M16 13H8">
+</path>
+<path d="M16 17H8">
+</path>
+</svg>
+</button>
+</div>
+</div>
+</div>
+<table style="width: 100%; border-collapse: collapse;">
+<thead>
+<tr>
+<th style="padding: var(--space-2) var(--space-3); text-align: left; font-size: var(--fs-caption); color: var(--text-3); font-weight: var(--fw-bold); text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--border);">Tipo</th>
+<th style="padding: var(--space-2) var(--space-3); text-align: left; font-size: var(--fs-caption); color: var(--text-3); font-weight: var(--fw-bold); text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--border);">Qtde</th>
+<th style="padding: var(--space-2) var(--space-3); text-align: left; font-size: var(--fs-caption); color: var(--text-3); font-weight: var(--fw-bold); text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--border);">%</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">Culto de domingo</td>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">2</td>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">40%</td>
+</tr>
+<tr>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">Batismo</td>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">1</td>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">20%</td>
+</tr>
+<tr>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">Reunião de liderança</td>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">1</td>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">20%</td>
+</tr>
+<tr>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">Sem tipo</td>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">1</td>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">20%</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="ui-card ">
+<div class="ui-panel-head">
+<span class="ui-panel-title">Cultos — Adultos x Crianças</span>
+<div class="ui-toolbar">
+<div class="ui-toolbar">
+<button type="button" class="ui-btn ui-btn-secondary ui-btn-sm ui-icon-btn" title="Exportar Excel" aria-label="Exportar Excel">
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-spreadsheet" aria-hidden="true" style="flex-shrink: 0;">
+<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z">
+</path>
+<path d="M14 2v5a1 1 0 0 0 1 1h5">
+</path>
+<path d="M8 13h2">
+</path>
+<path d="M14 13h2">
+</path>
+<path d="M8 17h2">
+</path>
+<path d="M14 17h2">
+</path>
+</svg>
+</button>
+<button type="button" class="ui-btn ui-btn-secondary ui-btn-sm ui-icon-btn" title="Exportar PDF" aria-label="Exportar PDF">
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-text" aria-hidden="true" style="flex-shrink: 0;">
+<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z">
+</path>
+<path d="M14 2v5a1 1 0 0 0 1 1h5">
+</path>
+<path d="M10 9H8">
+</path>
+<path d="M16 13H8">
+</path>
+<path d="M16 17H8">
+</path>
+</svg>
+</button>
+</div>
+</div>
+</div>
+<div style="height: 240px; margin-bottom: 16px;">
+<pre data-stub="">{"data":[{"name":"Culto manhã","label":"06/12 manhã","adultos":80,"criancas":20,"servindo":10,"total":100},{"name":"Culto noite","label":"06/12 noite","adultos":50,"criancas":5,"servindo":null,"total":55}],"lines":[{"key":"adultos","label":"Adultos"},{"key":"criancas","label":"Crianças"},{"key":"total","label":"Total (geral)"},{"key":"servindo","label":"Servindo","color":"#14b8a6","dashed":true}]}</pre>
+</div>
+<table style="width: 100%; border-collapse: collapse;">
+<thead>
+<tr>
+<th style="padding: var(--space-2) var(--space-3); text-align: left; font-size: var(--fs-caption); color: var(--text-3); font-weight: var(--fw-bold); text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--border);">Evento</th>
+<th style="padding: var(--space-2) var(--space-3); text-align: left; font-size: var(--fs-caption); color: var(--text-3); font-weight: var(--fw-bold); text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--border);">Data</th>
+<th style="padding: var(--space-2) var(--space-3); text-align: left; font-size: var(--fs-caption); color: var(--text-3); font-weight: var(--fw-bold); text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--border);">Adultos</th>
+<th style="padding: var(--space-2) var(--space-3); text-align: left; font-size: var(--fs-caption); color: var(--text-3); font-weight: var(--fw-bold); text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--border);">Crianças</th>
+<th style="padding: var(--space-2) var(--space-3); text-align: left; font-size: var(--fs-caption); color: var(--text-3); font-weight: var(--fw-bold); text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--border);">Total (geral)</th>
+<th style="padding: var(--space-2) var(--space-3); text-align: left; font-size: var(--fs-caption); color: var(--text-3); font-weight: var(--fw-bold); text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--border);">Servindo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">Culto manhã</td>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">06/12 manhã</td>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">80</td>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">20</td>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">100</td>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">10</td>
+</tr>
+<tr>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">Culto noite</td>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">06/12 noite</td>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">50</td>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">5</td>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">55</td>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">—</td>
+</tr>
+</tbody>
+</table>
+<div style="display: flex; gap: 12px; flex-wrap: wrap; margin-top: 14px;">
+<div style="font-size: 12px; color: var(--text-3);">Média adultos: <strong style="color: var(--text-1);">65.0</strong>
+</div>
+<div style="font-size: 12px; color: var(--text-3);">Média crianças: <strong style="color: var(--text-1);">12.5</strong>
+</div>
+<div style="font-size: 12px; color: var(--text-3);">Média servindo: <strong style="color: var(--text-1);">10.0</strong> (1 de 2 cultos)</div>
+<div style="font-size: 12px; color: var(--text-3);">Total no período (igreja): <strong style="color: var(--text-1);">155</strong>
+</div>
+<div style="font-size: 12px; color: var(--text-3);">Total com servindo: <strong style="color: var(--text-1);">110</strong> (só os 1 cultos com servindo informado)</div>
+</div>
+<div class="ui-hint" style="margin-top: 8px;">Até 14/12/2026, "Adultos" incluía quem servia; a partir de 15/12/2026 é só a igreja e quem serve é contado em "Servindo". "—" = não informado (diferente de zero).</div>
+</div>
+<div class="ui-card ">
+<div class="ui-panel-head">
+<span class="ui-panel-title">Batismos</span>
+<div class="ui-toolbar">
+<div class="ui-toolbar">
+<button type="button" class="ui-btn ui-btn-secondary ui-btn-sm ui-icon-btn" title="Exportar Excel" aria-label="Exportar Excel">
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-spreadsheet" aria-hidden="true" style="flex-shrink: 0;">
+<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z">
+</path>
+<path d="M14 2v5a1 1 0 0 0 1 1h5">
+</path>
+<path d="M8 13h2">
+</path>
+<path d="M14 13h2">
+</path>
+<path d="M8 17h2">
+</path>
+<path d="M14 17h2">
+</path>
+</svg>
+</button>
+<button type="button" class="ui-btn ui-btn-secondary ui-btn-sm ui-icon-btn" title="Exportar PDF" aria-label="Exportar PDF">
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-text" aria-hidden="true" style="flex-shrink: 0;">
+<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z">
+</path>
+<path d="M14 2v5a1 1 0 0 0 1 1h5">
+</path>
+<path d="M10 9H8">
+</path>
+<path d="M16 13H8">
+</path>
+<path d="M16 17H8">
+</path>
+</svg>
+</button>
+</div>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px;">
+<div style="font-size: 24px; font-weight: 700; color: var(--brand-light);">2 batizados no período</div>
+<table style="width: 100%; border-collapse: collapse;">
+<thead>
+<tr>
+<th style="padding: var(--space-2) var(--space-3); text-align: left; font-size: var(--fs-caption); color: var(--text-3); font-weight: var(--fw-bold); text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--border);">Nome</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">Carla Teste</td>
+</tr>
+<tr>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">Diego Teste</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="ui-card ">
+<div class="ui-panel-head">
+<span class="ui-panel-title">Atas de reunião</span>
+<div class="ui-toolbar">
+<input placeholder="Buscar no texto da ata..." style="max-width: 240px;" value="">
+<div class="ui-toolbar">
+<button type="button" class="ui-btn ui-btn-secondary ui-btn-sm ui-icon-btn" title="Exportar Excel" aria-label="Exportar Excel">
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-spreadsheet" aria-hidden="true" style="flex-shrink: 0;">
+<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z">
+</path>
+<path d="M14 2v5a1 1 0 0 0 1 1h5">
+</path>
+<path d="M8 13h2">
+</path>
+<path d="M14 13h2">
+</path>
+<path d="M8 17h2">
+</path>
+<path d="M14 17h2">
+</path>
+</svg>
+</button>
+<button type="button" class="ui-btn ui-btn-secondary ui-btn-sm ui-icon-btn" title="Exportar PDF" aria-label="Exportar PDF">
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-text" aria-hidden="true" style="flex-shrink: 0;">
+<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z">
+</path>
+<path d="M14 2v5a1 1 0 0 0 1 1h5">
+</path>
+<path d="M10 9H8">
+</path>
+<path d="M16 13H8">
+</path>
+<path d="M16 17H8">
+</path>
+</svg>
+</button>
+</div>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px;">
+<div style="padding: 12px 14px; border-radius: 8px; background: var(--bg-3); border: 1px solid var(--border);">
+<div style="font-size: 13px; font-weight: 600; color: var(--text-1);">Reunião da liderança · 22/12/2026</div>
+<div style="font-size: 12px; color: var(--text-2); margin-top: 4px; white-space: pre-wrap;">Definimos a escala de janeiro.
+Próxima reunião em fevereiro.</div>
+<div style="display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap;">
+<a href="#" style="font-size: 11px; color: var(--brand-light); text-decoration: none;">📎 ata-dezembro.pdf</a>
+</div>
+</div>
+</div>
+</div>
+<div style="display: flex; justify-content: flex-end;">
+<div class="ui-toolbar">
+<button type="button" class="ui-btn ui-btn-secondary ui-btn-sm ">
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-spreadsheet" aria-hidden="true" style="flex-shrink: 0;">
+<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z">
+</path>
+<path d="M14 2v5a1 1 0 0 0 1 1h5">
+</path>
+<path d="M8 13h2">
+</path>
+<path d="M14 13h2">
+</path>
+<path d="M8 17h2">
+</path>
+<path d="M14 17h2">
+</path>
+</svg>Exportar Excel</button>
+<button type="button" class="ui-btn ui-btn-secondary ui-btn-sm ">
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-text" aria-hidden="true" style="flex-shrink: 0;">
+<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z">
+</path>
+<path d="M14 2v5a1 1 0 0 0 1 1h5">
+</path>
+<path d="M10 9H8">
+</path>
+<path d="M16 13H8">
+</path>
+<path d="M16 17H8">
+</path>
+</svg>Exportar PDF</button>
+</div>
+</div>
+</div>
+</div>"
+`;
+
+exports[`aba Membros > exportar tudo entrega os blocos na ordem, em Excel e PDF 1`] = `
+[
+  {
+    "blocos": [
+      {
+        "chartElement": null,
+        "columns": [
+          {
+            "key": "day",
+            "label": "Dia",
+          },
+          {
+            "key": "full_name",
+            "label": "Nome",
+          },
+          {
+            "key": "phone",
+            "label": "Telefone",
+          },
+        ],
+        "rows": [
+          {
+            "day": 5,
+            "full_name": "Ana Exemplo",
+            "phone": "(11) 90000-0001",
+          },
+          {
+            "day": 20,
+            "full_name": "Bruno Exemplo",
+            "phone": "sem autorização de contato",
+          },
+          {
+            "day": 28,
+            "full_name": "Félix Solto",
+            "phone": "(11) 90000-0006",
+          },
+        ],
+        "title": "Aniversariantes",
+      },
+      {
+        "chartElement": null,
+        "columns": [
+          {
+            "key": "name",
+            "label": "Bairro",
+          },
+          {
+            "key": "value",
+            "label": "Membros",
+          },
+        ],
+        "rows": [
+          {
+            "name": "Centro",
+            "value": 2,
+          },
+          {
+            "name": "Jardim Azul",
+            "value": 2,
+          },
+          {
+            "name": "Não informado",
+            "value": 1,
+          },
+        ],
+        "title": "Distribuição por bairro",
+      },
+      {
+        "chartElement": null,
+        "columns": [
+          {
+            "key": "v",
+            "label": "Nome",
+          },
+        ],
+        "rows": [
+          {
+            "v": "Diego Teste",
+          },
+          {
+            "v": "Félix Solto",
+          },
+        ],
+        "title": "Membros sem ministério",
+      },
+      {
+        "chartElement": null,
+        "columns": [
+          {
+            "key": "v",
+            "label": "Nome",
+          },
+        ],
+        "rows": [
+          {
+            "v": "Carla Teste",
+          },
+          {
+            "v": "Diego Teste",
+          },
+          {
+            "v": "Félix Solto",
+          },
+        ],
+        "title": "Membros sem 2ou+",
+      },
+      {
+        "chartElement": null,
+        "columns": [
+          {
+            "key": "v",
+            "label": "Nome",
+          },
+        ],
+        "rows": [
+          {
+            "v": "Diego Teste",
+          },
+          {
+            "v": "Félix Solto",
+          },
+        ],
+        "title": "Dupla ausência",
+      },
+      {
+        "chartElement": "elemento",
+        "columns": [
+          {
+            "key": "name",
+            "label": "Mês",
+          },
+          {
+            "key": "value",
+            "label": "Novos membros",
+          },
+        ],
+        "rows": [
+          {
+            "name": "Jul/26",
+            "value": 0,
+          },
+          {
+            "name": "Ago/26",
+            "value": 0,
+          },
+          {
+            "name": "Set/26",
+            "value": 0,
+          },
+          {
+            "name": "Out/26",
+            "value": 1,
+          },
+          {
+            "name": "Nov/26",
+            "value": 0,
+          },
+          {
+            "name": "Dez/26",
+            "value": 2,
+          },
+        ],
+        "title": "Crescimento",
+      },
+      {
+        "chartElement": "elemento",
+        "columns": [
+          {
+            "key": "name",
+            "label": "Faixa",
+          },
+          {
+            "key": "value",
+            "label": "Membros",
+          },
+        ],
+        "rows": [
+          {
+            "name": "0-12",
+            "value": 1,
+          },
+          {
+            "name": "13-17",
+            "value": 0,
+          },
+          {
+            "name": "18-25",
+            "value": 0,
+          },
+          {
+            "name": "26-40",
+            "value": 1,
+          },
+          {
+            "name": "41-60",
+            "value": 1,
+          },
+          {
+            "name": "60+",
+            "value": 1,
+          },
+        ],
+        "title": "Faixa etária",
+      },
+      {
+        "chartElement": null,
+        "columns": [
+          {
+            "key": "name",
+            "label": "Indicador",
+          },
+          {
+            "key": "value",
+            "label": "Membros",
+          },
+        ],
+        "rows": [
+          {
+            "name": "Aceita",
+            "value": 3,
+          },
+          {
+            "name": "Não aceita",
+            "value": 1,
+          },
+          {
+            "name": "Sem informação",
+            "value": 1,
+          },
+        ],
+        "title": "Aceita comunicação",
+      },
+      {
+        "chartElement": null,
+        "columns": [
+          {
+            "key": "a",
+            "label": "Membro",
+          },
+          {
+            "key": "b",
+            "label": "Cônjuge",
+          },
+        ],
+        "rows": [
+          {
+            "a": "Ana Exemplo",
+            "b": "Bruno Exemplo",
+          },
+        ],
+        "title": "Casais cadastrados",
+      },
+      {
+        "chartElement": null,
+        "columns": [
+          {
+            "key": "name",
+            "label": "Membro",
+          },
+          {
+            "key": "info",
+            "label": "Informado",
+          },
+          {
+            "key": "estimate",
+            "label": "Estimativa",
+          },
+        ],
+        "rows": [
+          {
+            "estimate": 1,
+            "info": "2 filhos",
+            "name": "Ana Exemplo",
+          },
+          {
+            "estimate": 0,
+            "info": "Sem filhos",
+            "name": "Diego Teste",
+          },
+        ],
+        "title": "Crianças por família",
+      },
+    ],
+    "filename": "igreja-membros-2026-12-28.xlsx",
+    "kind": "xlsx",
+  },
+  {
+    "blocos": [
+      {
+        "chartElement": null,
+        "columns": [
+          {
+            "key": "day",
+            "label": "Dia",
+          },
+          {
+            "key": "full_name",
+            "label": "Nome",
+          },
+          {
+            "key": "phone",
+            "label": "Telefone",
+          },
+        ],
+        "rows": [
+          {
+            "day": 5,
+            "full_name": "Ana Exemplo",
+            "phone": "(11) 90000-0001",
+          },
+          {
+            "day": 20,
+            "full_name": "Bruno Exemplo",
+            "phone": "sem autorização de contato",
+          },
+          {
+            "day": 28,
+            "full_name": "Félix Solto",
+            "phone": "(11) 90000-0006",
+          },
+        ],
+        "title": "Aniversariantes",
+      },
+      {
+        "chartElement": null,
+        "columns": [
+          {
+            "key": "name",
+            "label": "Bairro",
+          },
+          {
+            "key": "value",
+            "label": "Membros",
+          },
+        ],
+        "rows": [
+          {
+            "name": "Centro",
+            "value": 2,
+          },
+          {
+            "name": "Jardim Azul",
+            "value": 2,
+          },
+          {
+            "name": "Não informado",
+            "value": 1,
+          },
+        ],
+        "title": "Distribuição por bairro",
+      },
+      {
+        "chartElement": null,
+        "columns": [
+          {
+            "key": "v",
+            "label": "Nome",
+          },
+        ],
+        "rows": [
+          {
+            "v": "Diego Teste",
+          },
+          {
+            "v": "Félix Solto",
+          },
+        ],
+        "title": "Membros sem ministério",
+      },
+      {
+        "chartElement": null,
+        "columns": [
+          {
+            "key": "v",
+            "label": "Nome",
+          },
+        ],
+        "rows": [
+          {
+            "v": "Carla Teste",
+          },
+          {
+            "v": "Diego Teste",
+          },
+          {
+            "v": "Félix Solto",
+          },
+        ],
+        "title": "Membros sem 2ou+",
+      },
+      {
+        "chartElement": null,
+        "columns": [
+          {
+            "key": "v",
+            "label": "Nome",
+          },
+        ],
+        "rows": [
+          {
+            "v": "Diego Teste",
+          },
+          {
+            "v": "Félix Solto",
+          },
+        ],
+        "title": "Dupla ausência",
+      },
+      {
+        "chartElement": "elemento",
+        "columns": [
+          {
+            "key": "name",
+            "label": "Mês",
+          },
+          {
+            "key": "value",
+            "label": "Novos membros",
+          },
+        ],
+        "rows": [
+          {
+            "name": "Jul/26",
+            "value": 0,
+          },
+          {
+            "name": "Ago/26",
+            "value": 0,
+          },
+          {
+            "name": "Set/26",
+            "value": 0,
+          },
+          {
+            "name": "Out/26",
+            "value": 1,
+          },
+          {
+            "name": "Nov/26",
+            "value": 0,
+          },
+          {
+            "name": "Dez/26",
+            "value": 2,
+          },
+        ],
+        "title": "Crescimento",
+      },
+      {
+        "chartElement": "elemento",
+        "columns": [
+          {
+            "key": "name",
+            "label": "Faixa",
+          },
+          {
+            "key": "value",
+            "label": "Membros",
+          },
+        ],
+        "rows": [
+          {
+            "name": "0-12",
+            "value": 1,
+          },
+          {
+            "name": "13-17",
+            "value": 0,
+          },
+          {
+            "name": "18-25",
+            "value": 0,
+          },
+          {
+            "name": "26-40",
+            "value": 1,
+          },
+          {
+            "name": "41-60",
+            "value": 1,
+          },
+          {
+            "name": "60+",
+            "value": 1,
+          },
+        ],
+        "title": "Faixa etária",
+      },
+      {
+        "chartElement": null,
+        "columns": [
+          {
+            "key": "name",
+            "label": "Indicador",
+          },
+          {
+            "key": "value",
+            "label": "Membros",
+          },
+        ],
+        "rows": [
+          {
+            "name": "Aceita",
+            "value": 3,
+          },
+          {
+            "name": "Não aceita",
+            "value": 1,
+          },
+          {
+            "name": "Sem informação",
+            "value": 1,
+          },
+        ],
+        "title": "Aceita comunicação",
+      },
+      {
+        "chartElement": null,
+        "columns": [
+          {
+            "key": "a",
+            "label": "Membro",
+          },
+          {
+            "key": "b",
+            "label": "Cônjuge",
+          },
+        ],
+        "rows": [
+          {
+            "a": "Ana Exemplo",
+            "b": "Bruno Exemplo",
+          },
+        ],
+        "title": "Casais cadastrados",
+      },
+      {
+        "chartElement": null,
+        "columns": [
+          {
+            "key": "name",
+            "label": "Membro",
+          },
+          {
+            "key": "info",
+            "label": "Informado",
+          },
+          {
+            "key": "estimate",
+            "label": "Estimativa",
+          },
+        ],
+        "rows": [
+          {
+            "estimate": 1,
+            "info": "2 filhos",
+            "name": "Ana Exemplo",
+          },
+          {
+            "estimate": 0,
+            "info": "Sem filhos",
+            "name": "Diego Teste",
+          },
+        ],
+        "title": "Crianças por família",
+      },
+    ],
+    "kind": "pdf",
+    "opts": {
+      "churchName": "Igreja Exemplo",
+      "filename": "igreja-membros-2026-12-28.pdf",
+      "period": undefined,
+      "reportTitle": "Relatório Igreja — Membros",
+    },
+  },
+]
+`;
+
+exports[`aba Membros > snapshot da aba 1`] = `
+"<div style="">
+<div class="ui-tabs report-tabs" role="tablist">
+<button type="button" role="tab" aria-selected="true" class="ui-tab">
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-users" aria-hidden="true" style="flex-shrink: 0;">
+<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2">
+</path>
+<path d="M16 3.128a4 4 0 0 1 0 7.744">
+</path>
+<path d="M22 21v-2a4 4 0 0 0-3-3.87">
+</path>
+<circle cx="9" cy="7" r="4">
+</circle>
+</svg>Membros</button>
+<button type="button" role="tab" aria-selected="false" class="ui-tab">
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-church" aria-hidden="true" style="flex-shrink: 0;">
+<path d="M10 9h4">
+</path>
+<path d="M12 7v5">
+</path>
+<path d="M14 21v-3a2 2 0 0 0-4 0v3">
+</path>
+<path d="m18 9 3.52 2.147a1 1 0 0 1 .48.854V19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6.999a1 1 0 0 1 .48-.854L6 9">
+</path>
+<path d="M6 21V7a1 1 0 0 1 .376-.782l5-3.999a1 1 0 0 1 1.249.001l5 4A1 1 0 0 1 18 7v14">
+</path>
+</svg>Ministérios</button>
+<button type="button" role="tab" aria-selected="false" class="ui-tab">
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-users-round lucide-users-2" aria-hidden="true" style="flex-shrink: 0;">
+<path d="M18 21a8 8 0 0 0-16 0">
+</path>
+<circle cx="10" cy="8" r="5">
+</circle>
+<path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3">
+</path>
+</svg>2ou+</button>
+<button type="button" role="tab" aria-selected="false" class="ui-tab">
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days" aria-hidden="true" style="flex-shrink: 0;">
+<path d="M8 2v3">
+</path>
+<path d="M16 2v3">
+</path>
+<rect x="3" y="3" width="18" height="18" rx="2">
+</rect>
+<path d="M3 9h18">
+</path>
+<path d="M8 13h.01">
+</path>
+<path d="M12 13h.01">
+</path>
+<path d="M16 13h.01">
+</path>
+<path d="M8 17h.01">
+</path>
+<path d="M12 17h.01">
+</path>
+<path d="M16 17h.01">
+</path>
+</svg>Eventos</button>
+</div>
+<div style="display: flex; flex-direction: column; gap: 16px;">
+<div style="display: flex; gap: 12px; flex-wrap: wrap;">
+<div class="ui-card " style="flex: 1 1 0%; min-width: 160px;">
+<div class="ui-stat-label">Membros ativos</div>
+<div class="ui-stat-value" style="color: var(--ok);">5</div>
+</div>
+<div class="ui-card " style="flex: 1 1 0%; min-width: 160px;">
+<div class="ui-stat-label">Membros inativos</div>
+<div class="ui-stat-value" style="color: var(--text-3);">1</div>
+</div>
+</div>
+<div class="ui-alert ui-alert-info" style="margin-bottom: 0px;">Lista completa de membros disponível em <a href="/membros" style="color: var(--brand-light);">Membros</a>.</div>
+<div class="ui-card ">
+<div class="ui-panel-head">
+<span class="ui-panel-title">Aniversariantes de Dezembro</span>
+<div class="ui-toolbar">
+<select>
+<option value="1">Janeiro</option>
+<option value="2">Fevereiro</option>
+<option value="3">Março</option>
+<option value="4">Abril</option>
+<option value="5">Maio</option>
+<option value="6">Junho</option>
+<option value="7">Julho</option>
+<option value="8">Agosto</option>
+<option value="9">Setembro</option>
+<option value="10">Outubro</option>
+<option value="11">Novembro</option>
+<option value="12">Dezembro</option>
+</select>
+<div class="ui-toolbar">
+<button type="button" class="ui-btn ui-btn-secondary ui-btn-sm ui-icon-btn" title="Exportar Excel" aria-label="Exportar Excel">
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-spreadsheet" aria-hidden="true" style="flex-shrink: 0;">
+<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z">
+</path>
+<path d="M14 2v5a1 1 0 0 0 1 1h5">
+</path>
+<path d="M8 13h2">
+</path>
+<path d="M14 13h2">
+</path>
+<path d="M8 17h2">
+</path>
+<path d="M14 17h2">
+</path>
+</svg>
+</button>
+<button type="button" class="ui-btn ui-btn-secondary ui-btn-sm ui-icon-btn" title="Exportar PDF" aria-label="Exportar PDF">
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-text" aria-hidden="true" style="flex-shrink: 0;">
+<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z">
+</path>
+<path d="M14 2v5a1 1 0 0 0 1 1h5">
+</path>
+<path d="M10 9H8">
+</path>
+<path d="M16 13H8">
+</path>
+<path d="M16 17H8">
+</path>
+</svg>
+</button>
+</div>
+</div>
+</div>
+<table style="width: 100%; border-collapse: collapse;">
+<thead>
+<tr>
+<th style="padding: var(--space-2) var(--space-3); text-align: left; font-size: var(--fs-caption); color: var(--text-3); font-weight: var(--fw-bold); text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--border);">Dia</th>
+<th style="padding: var(--space-2) var(--space-3); text-align: left; font-size: var(--fs-caption); color: var(--text-3); font-weight: var(--fw-bold); text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--border);">Nome</th>
+<th style="padding: var(--space-2) var(--space-3); text-align: left; font-size: var(--fs-caption); color: var(--text-3); font-weight: var(--fw-bold); text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--border);">Telefone</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">5</td>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">Ana Exemplo</td>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">(11) 90000-0001</td>
+</tr>
+<tr>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">20</td>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">Bruno Exemplo</td>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">sem autorização de contato</td>
+</tr>
+<tr>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">28</td>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">Félix Solto</td>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">(11) 90000-0006</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="ui-card ">
+<div class="ui-panel-head">
+<span class="ui-panel-title">Distribuição por bairro (3)</span>
+<div class="ui-toolbar">
+<div class="ui-toolbar">
+<button type="button" class="ui-btn ui-btn-secondary ui-btn-sm ui-icon-btn" title="Exportar Excel" aria-label="Exportar Excel">
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-spreadsheet" aria-hidden="true" style="flex-shrink: 0;">
+<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z">
+</path>
+<path d="M14 2v5a1 1 0 0 0 1 1h5">
+</path>
+<path d="M8 13h2">
+</path>
+<path d="M14 13h2">
+</path>
+<path d="M8 17h2">
+</path>
+<path d="M14 17h2">
+</path>
+</svg>
+</button>
+<button type="button" class="ui-btn ui-btn-secondary ui-btn-sm ui-icon-btn" title="Exportar PDF" aria-label="Exportar PDF">
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-text" aria-hidden="true" style="flex-shrink: 0;">
+<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z">
+</path>
+<path d="M14 2v5a1 1 0 0 0 1 1h5">
+</path>
+<path d="M10 9H8">
+</path>
+<path d="M16 13H8">
+</path>
+<path d="M16 17H8">
+</path>
+</svg>
+</button>
+</div>
+</div>
+</div>
+<table style="width: 100%; border-collapse: collapse;">
+<thead>
+<tr>
+<th style="padding: var(--space-2) var(--space-3); text-align: left; font-size: var(--fs-caption); color: var(--text-3); font-weight: var(--fw-bold); text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--border);">Bairro</th>
+<th style="padding: var(--space-2) var(--space-3); text-align: left; font-size: var(--fs-caption); color: var(--text-3); font-weight: var(--fw-bold); text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--border);">Membros</th>
+<th style="padding: var(--space-2) var(--space-3); text-align: left; font-size: var(--fs-caption); color: var(--text-3); font-weight: var(--fw-bold); text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--border);">%</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">Centro</td>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">2</td>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">40%</td>
+</tr>
+<tr>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">Jardim Azul</td>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">2</td>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">40%</td>
+</tr>
+<tr>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">Não informado</td>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">1</td>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">20%</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="ui-card ">
+<div class="ui-panel-head">
+<span class="ui-panel-title">Membros sem ministério (2)</span>
+<div class="ui-toolbar">
+<div class="ui-toolbar">
+<button type="button" class="ui-btn ui-btn-secondary ui-btn-sm ui-icon-btn" title="Exportar Excel" aria-label="Exportar Excel">
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-spreadsheet" aria-hidden="true" style="flex-shrink: 0;">
+<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z">
+</path>
+<path d="M14 2v5a1 1 0 0 0 1 1h5">
+</path>
+<path d="M8 13h2">
+</path>
+<path d="M14 13h2">
+</path>
+<path d="M8 17h2">
+</path>
+<path d="M14 17h2">
+</path>
+</svg>
+</button>
+<button type="button" class="ui-btn ui-btn-secondary ui-btn-sm ui-icon-btn" title="Exportar PDF" aria-label="Exportar PDF">
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-text" aria-hidden="true" style="flex-shrink: 0;">
+<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z">
+</path>
+<path d="M14 2v5a1 1 0 0 0 1 1h5">
+</path>
+<path d="M10 9H8">
+</path>
+<path d="M16 13H8">
+</path>
+<path d="M16 17H8">
+</path>
+</svg>
+</button>
+</div>
+</div>
+</div>
+<table style="width: 100%; border-collapse: collapse;">
+<thead>
+<tr>
+<th style="padding: var(--space-2) var(--space-3); text-align: left; font-size: var(--fs-caption); color: var(--text-3); font-weight: var(--fw-bold); text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--border);">Nome</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">Diego Teste</td>
+</tr>
+<tr>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">Félix Solto</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="ui-card ">
+<div class="ui-panel-head">
+<span class="ui-panel-title">Membros sem 2ou+ (3)</span>
+<div class="ui-toolbar">
+<div class="ui-toolbar">
+<button type="button" class="ui-btn ui-btn-secondary ui-btn-sm ui-icon-btn" title="Exportar Excel" aria-label="Exportar Excel">
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-spreadsheet" aria-hidden="true" style="flex-shrink: 0;">
+<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z">
+</path>
+<path d="M14 2v5a1 1 0 0 0 1 1h5">
+</path>
+<path d="M8 13h2">
+</path>
+<path d="M14 13h2">
+</path>
+<path d="M8 17h2">
+</path>
+<path d="M14 17h2">
+</path>
+</svg>
+</button>
+<button type="button" class="ui-btn ui-btn-secondary ui-btn-sm ui-icon-btn" title="Exportar PDF" aria-label="Exportar PDF">
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-text" aria-hidden="true" style="flex-shrink: 0;">
+<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z">
+</path>
+<path d="M14 2v5a1 1 0 0 0 1 1h5">
+</path>
+<path d="M10 9H8">
+</path>
+<path d="M16 13H8">
+</path>
+<path d="M16 17H8">
+</path>
+</svg>
+</button>
+</div>
+</div>
+</div>
+<table style="width: 100%; border-collapse: collapse;">
+<thead>
+<tr>
+<th style="padding: var(--space-2) var(--space-3); text-align: left; font-size: var(--fs-caption); color: var(--text-3); font-weight: var(--fw-bold); text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--border);">Nome</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">Carla Teste</td>
+</tr>
+<tr>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">Diego Teste</td>
+</tr>
+<tr>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">Félix Solto</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="ui-card ">
+<div class="ui-panel-head">
+<span class="ui-panel-title">Dupla ausência — sem ministério e sem 2ou+ (2)</span>
+<div class="ui-toolbar">
+<div class="ui-toolbar">
+<button type="button" class="ui-btn ui-btn-secondary ui-btn-sm ui-icon-btn" title="Exportar Excel" aria-label="Exportar Excel">
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-spreadsheet" aria-hidden="true" style="flex-shrink: 0;">
+<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z">
+</path>
+<path d="M14 2v5a1 1 0 0 0 1 1h5">
+</path>
+<path d="M8 13h2">
+</path>
+<path d="M14 13h2">
+</path>
+<path d="M8 17h2">
+</path>
+<path d="M14 17h2">
+</path>
+</svg>
+</button>
+<button type="button" class="ui-btn ui-btn-secondary ui-btn-sm ui-icon-btn" title="Exportar PDF" aria-label="Exportar PDF">
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-text" aria-hidden="true" style="flex-shrink: 0;">
+<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z">
+</path>
+<path d="M14 2v5a1 1 0 0 0 1 1h5">
+</path>
+<path d="M10 9H8">
+</path>
+<path d="M16 13H8">
+</path>
+<path d="M16 17H8">
+</path>
+</svg>
+</button>
+</div>
+</div>
+</div>
+<table style="width: 100%; border-collapse: collapse;">
+<thead>
+<tr>
+<th style="padding: var(--space-2) var(--space-3); text-align: left; font-size: var(--fs-caption); color: var(--text-3); font-weight: var(--fw-bold); text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--border);">Nome</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">Diego Teste</td>
+</tr>
+<tr>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">Félix Solto</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="ui-card ">
+<div class="ui-panel-head">
+<span class="ui-panel-title">Crescimento — novos membros por período</span>
+<div class="ui-toolbar">
+<select>
+<option value="6m">Últimos 6 meses</option>
+<option value="12m">Últimos 12 meses</option>
+<option value="year">Este ano</option>
+</select>
+<div class="ui-toolbar">
+<button type="button" class="ui-btn ui-btn-secondary ui-btn-sm ui-icon-btn" title="Exportar Excel" aria-label="Exportar Excel">
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-spreadsheet" aria-hidden="true" style="flex-shrink: 0;">
+<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z">
+</path>
+<path d="M14 2v5a1 1 0 0 0 1 1h5">
+</path>
+<path d="M8 13h2">
+</path>
+<path d="M14 13h2">
+</path>
+<path d="M8 17h2">
+</path>
+<path d="M14 17h2">
+</path>
+</svg>
+</button>
+<button type="button" class="ui-btn ui-btn-secondary ui-btn-sm ui-icon-btn" title="Exportar PDF" aria-label="Exportar PDF">
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-text" aria-hidden="true" style="flex-shrink: 0;">
+<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z">
+</path>
+<path d="M14 2v5a1 1 0 0 0 1 1h5">
+</path>
+<path d="M10 9H8">
+</path>
+<path d="M16 13H8">
+</path>
+<path d="M16 17H8">
+</path>
+</svg>
+</button>
+</div>
+</div>
+</div>
+<div style="height: 240px;">
+<pre data-stub="">{"data":[{"name":"Jul/26","value":0},{"name":"Ago/26","value":0},{"name":"Set/26","value":0},{"name":"Out/26","value":1},{"name":"Nov/26","value":0},{"name":"Dez/26","value":2}],"layout":"horizontal","barSize":24}</pre>
+</div>
+</div>
+<div class="ui-card ">
+<div class="ui-panel-head">
+<span class="ui-panel-title">Distribuição por faixa etária (1 sem data de nascimento informada)</span>
+<div class="ui-toolbar">
+<div class="ui-toolbar">
+<button type="button" class="ui-btn ui-btn-secondary ui-btn-sm ui-icon-btn" title="Exportar Excel" aria-label="Exportar Excel">
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-spreadsheet" aria-hidden="true" style="flex-shrink: 0;">
+<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z">
+</path>
+<path d="M14 2v5a1 1 0 0 0 1 1h5">
+</path>
+<path d="M8 13h2">
+</path>
+<path d="M14 13h2">
+</path>
+<path d="M8 17h2">
+</path>
+<path d="M14 17h2">
+</path>
+</svg>
+</button>
+<button type="button" class="ui-btn ui-btn-secondary ui-btn-sm ui-icon-btn" title="Exportar PDF" aria-label="Exportar PDF">
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-text" aria-hidden="true" style="flex-shrink: 0;">
+<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z">
+</path>
+<path d="M14 2v5a1 1 0 0 0 1 1h5">
+</path>
+<path d="M10 9H8">
+</path>
+<path d="M16 13H8">
+</path>
+<path d="M16 17H8">
+</path>
+</svg>
+</button>
+</div>
+</div>
+</div>
+<div style="height: 220px;">
+<pre data-stub="">{"data":[{"name":"0-12","value":1},{"name":"13-17","value":0},{"name":"18-25","value":0},{"name":"26-40","value":1},{"name":"41-60","value":1},{"name":"60+","value":1}],"layout":"horizontal","barSize":28}</pre>
+</div>
+</div>
+<div class="ui-card ">
+<div class="ui-panel-head">
+<span class="ui-panel-title">Aceita comunicação</span>
+<div class="ui-toolbar">
+<div class="ui-toolbar">
+<button type="button" class="ui-btn ui-btn-secondary ui-btn-sm ui-icon-btn" title="Exportar Excel" aria-label="Exportar Excel">
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-spreadsheet" aria-hidden="true" style="flex-shrink: 0;">
+<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z">
+</path>
+<path d="M14 2v5a1 1 0 0 0 1 1h5">
+</path>
+<path d="M8 13h2">
+</path>
+<path d="M14 13h2">
+</path>
+<path d="M8 17h2">
+</path>
+<path d="M14 17h2">
+</path>
+</svg>
+</button>
+<button type="button" class="ui-btn ui-btn-secondary ui-btn-sm ui-icon-btn" title="Exportar PDF" aria-label="Exportar PDF">
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-text" aria-hidden="true" style="flex-shrink: 0;">
+<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z">
+</path>
+<path d="M14 2v5a1 1 0 0 0 1 1h5">
+</path>
+<path d="M10 9H8">
+</path>
+<path d="M16 13H8">
+</path>
+<path d="M16 17H8">
+</path>
+</svg>
+</button>
+</div>
+</div>
+</div>
+<div style="display: flex; gap: 12px; flex-wrap: wrap;">
+<div style="flex: 1 1 0%; min-width: 140px;">
+<div style="font-size: 12px; color: var(--text-3);">Aceita</div>
+<div style="font-size: 24px; font-weight: 700; color: var(--ok);">3 (60%)</div>
+</div>
+<div style="flex: 1 1 0%; min-width: 140px;">
+<div style="font-size: 12px; color: var(--text-3);">Não aceita</div>
+<div style="font-size: 24px; font-weight: 700; color: var(--empty);">1 (20%)</div>
+</div>
+<div style="flex: 1 1 0%; min-width: 140px;">
+<div style="font-size: 12px; color: var(--text-3);">Sem informação</div>
+<div style="font-size: 24px; font-weight: 700; color: var(--text-3);">1</div>
+</div>
+</div>
+</div>
+<div class="ui-card ">
+<div class="ui-panel-head">
+<span class="ui-panel-title">Casais cadastrados (correspondência aproximada por nome) (1)</span>
+<div class="ui-toolbar">
+<div class="ui-toolbar">
+<button type="button" class="ui-btn ui-btn-secondary ui-btn-sm ui-icon-btn" title="Exportar Excel" aria-label="Exportar Excel">
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-spreadsheet" aria-hidden="true" style="flex-shrink: 0;">
+<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z">
+</path>
+<path d="M14 2v5a1 1 0 0 0 1 1h5">
+</path>
+<path d="M8 13h2">
+</path>
+<path d="M14 13h2">
+</path>
+<path d="M8 17h2">
+</path>
+<path d="M14 17h2">
+</path>
+</svg>
+</button>
+<button type="button" class="ui-btn ui-btn-secondary ui-btn-sm ui-icon-btn" title="Exportar PDF" aria-label="Exportar PDF">
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-text" aria-hidden="true" style="flex-shrink: 0;">
+<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z">
+</path>
+<path d="M14 2v5a1 1 0 0 0 1 1h5">
+</path>
+<path d="M10 9H8">
+</path>
+<path d="M16 13H8">
+</path>
+<path d="M16 17H8">
+</path>
+</svg>
+</button>
+</div>
+</div>
+</div>
+<div class="ui-alert ui-alert-info" style="margin-bottom: 0px;">Correspondência por texto livre (nome informado em "cônjuge") — pode haver falso positivo/negativo. Confira manualmente.</div>
+<table style="width: 100%; border-collapse: collapse; margin-top: 10px;">
+<thead>
+<tr>
+<th style="padding: var(--space-2) var(--space-3); text-align: left; font-size: var(--fs-caption); color: var(--text-3); font-weight: var(--fw-bold); text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--border);">Membro</th>
+<th style="padding: var(--space-2) var(--space-3); text-align: left; font-size: var(--fs-caption); color: var(--text-3); font-weight: var(--fw-bold); text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--border);">Cônjuge (membro)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">Ana Exemplo</td>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">Bruno Exemplo</td>
+</tr>
+</tbody>
+</table>
+<div style="font-size: 12px; color: var(--text-3); margin-top: 8px;">1 membro(s) informaram cônjuge, mas o cônjuge não foi encontrado como membro cadastrado.</div>
+</div>
+<div class="ui-card ">
+<div class="ui-panel-head">
+<span class="ui-panel-title">Crianças por família (estimativa a partir de texto livre) (2)</span>
+<div class="ui-toolbar">
+<div class="ui-toolbar">
+<button type="button" class="ui-btn ui-btn-secondary ui-btn-sm ui-icon-btn" title="Exportar Excel" aria-label="Exportar Excel">
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-spreadsheet" aria-hidden="true" style="flex-shrink: 0;">
+<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z">
+</path>
+<path d="M14 2v5a1 1 0 0 0 1 1h5">
+</path>
+<path d="M8 13h2">
+</path>
+<path d="M14 13h2">
+</path>
+<path d="M8 17h2">
+</path>
+<path d="M14 17h2">
+</path>
+</svg>
+</button>
+<button type="button" class="ui-btn ui-btn-secondary ui-btn-sm ui-icon-btn" title="Exportar PDF" aria-label="Exportar PDF">
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-text" aria-hidden="true" style="flex-shrink: 0;">
+<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z">
+</path>
+<path d="M14 2v5a1 1 0 0 0 1 1h5">
+</path>
+<path d="M10 9H8">
+</path>
+<path d="M16 13H8">
+</path>
+<path d="M16 17H8">
+</path>
+</svg>
+</button>
+</div>
+</div>
+</div>
+<div class="ui-alert ui-alert-info" style="margin-bottom: 0px;">Estimativa baseada em texto livre (children_info) — não é contagem exata. Pode contar a mesma criança duas vezes quando ambos os cônjuges são membros e cada um lista o(s) filho(s) no próprio cadastro.</div>
+<table style="width: 100%; border-collapse: collapse; margin-top: 10px;">
+<thead>
+<tr>
+<th style="padding: var(--space-2) var(--space-3); text-align: left; font-size: var(--fs-caption); color: var(--text-3); font-weight: var(--fw-bold); text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--border);">Membro</th>
+<th style="padding: var(--space-2) var(--space-3); text-align: left; font-size: var(--fs-caption); color: var(--text-3); font-weight: var(--fw-bold); text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--border);">Informado</th>
+<th style="padding: var(--space-2) var(--space-3); text-align: left; font-size: var(--fs-caption); color: var(--text-3); font-weight: var(--fw-bold); text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--border);">Estimativa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">Ana Exemplo</td>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">2 filhos</td>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">1</td>
+</tr>
+<tr>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">Diego Teste</td>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">Sem filhos</td>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">0</td>
+</tr>
+</tbody>
+</table>
+<div style="font-size: 12px; color: var(--text-3); margin-top: 8px;">Total estimado: <strong style="color: var(--text-1);">1</strong>
+</div>
+</div>
+<div style="display: flex; justify-content: flex-end;">
+<div class="ui-toolbar">
+<button type="button" class="ui-btn ui-btn-secondary ui-btn-sm ">
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-spreadsheet" aria-hidden="true" style="flex-shrink: 0;">
+<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z">
+</path>
+<path d="M14 2v5a1 1 0 0 0 1 1h5">
+</path>
+<path d="M8 13h2">
+</path>
+<path d="M14 13h2">
+</path>
+<path d="M8 17h2">
+</path>
+<path d="M14 17h2">
+</path>
+</svg>Exportar Excel</button>
+<button type="button" class="ui-btn ui-btn-secondary ui-btn-sm ">
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-text" aria-hidden="true" style="flex-shrink: 0;">
+<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z">
+</path>
+<path d="M14 2v5a1 1 0 0 0 1 1h5">
+</path>
+<path d="M10 9H8">
+</path>
+<path d="M16 13H8">
+</path>
+<path d="M16 17H8">
+</path>
+</svg>Exportar PDF</button>
+</div>
+</div>
+</div>
+</div>"
+`;
+
+exports[`aba Ministérios > exportar tudo 1`] = `
+[
+  {
+    "blocos": [
+      {
+        "chartElement": null,
+        "columns": [
+          {
+            "key": "ministry",
+            "label": "Ministério",
+          },
+          {
+            "key": "name",
+            "label": "Nome",
+          },
+          {
+            "key": "phone",
+            "label": "Telefone",
+          },
+        ],
+        "rows": [
+          {
+            "ministry": "Louvor",
+            "name": "Ana Exemplo",
+            "phone": "(11) 90000-0001",
+          },
+          {
+            "ministry": "Louvor",
+            "name": "Bruno Exemplo",
+            "phone": "sem autorização de contato",
+          },
+          {
+            "ministry": "Mídia",
+            "name": "Carla Teste",
+            "phone": "sem autorização de contato",
+          },
+        ],
+        "title": "Membros por ministério",
+      },
+      {
+        "chartElement": null,
+        "columns": [
+          {
+            "key": "v",
+            "label": "Ministério",
+          },
+        ],
+        "rows": [
+          {
+            "v": "Mídia",
+          },
+          {
+            "v": "Recepção",
+          },
+        ],
+        "title": "Ministérios ativos sem líder",
+      },
+      {
+        "chartElement": null,
+        "columns": [
+          {
+            "key": "v",
+            "label": "Ministério",
+          },
+        ],
+        "rows": [
+          {
+            "v": "Recepção",
+          },
+        ],
+        "title": "Ministérios sem membro vinculado",
+      },
+      {
+        "chartElement": null,
+        "columns": [
+          {
+            "key": "full_name",
+            "label": "Nome",
+          },
+          {
+            "key": "phone",
+            "label": "Telefone",
+          },
+          {
+            "key": "wants",
+            "label": "Deseja participar",
+          },
+        ],
+        "rows": [
+          {
+            "full_name": "Diego Teste",
+            "phone": "—",
+            "wants": "Mídia",
+          },
+          {
+            "full_name": "Félix Solto",
+            "phone": "(11) 90000-0006",
+            "wants": "—",
+          },
+        ],
+        "title": "Membros sem ministério",
+      },
+    ],
+    "filename": "igreja-ministerios-2026-12-28.xlsx",
+    "kind": "xlsx",
+  },
+  {
+    "blocos": [
+      {
+        "chartElement": null,
+        "columns": [
+          {
+            "key": "ministry",
+            "label": "Ministério",
+          },
+          {
+            "key": "name",
+            "label": "Nome",
+          },
+          {
+            "key": "phone",
+            "label": "Telefone",
+          },
+        ],
+        "rows": [
+          {
+            "ministry": "Louvor",
+            "name": "Ana Exemplo",
+            "phone": "(11) 90000-0001",
+          },
+          {
+            "ministry": "Louvor",
+            "name": "Bruno Exemplo",
+            "phone": "sem autorização de contato",
+          },
+          {
+            "ministry": "Mídia",
+            "name": "Carla Teste",
+            "phone": "sem autorização de contato",
+          },
+        ],
+        "title": "Membros por ministério",
+      },
+      {
+        "chartElement": null,
+        "columns": [
+          {
+            "key": "v",
+            "label": "Ministério",
+          },
+        ],
+        "rows": [
+          {
+            "v": "Mídia",
+          },
+          {
+            "v": "Recepção",
+          },
+        ],
+        "title": "Ministérios ativos sem líder",
+      },
+      {
+        "chartElement": null,
+        "columns": [
+          {
+            "key": "v",
+            "label": "Ministério",
+          },
+        ],
+        "rows": [
+          {
+            "v": "Recepção",
+          },
+        ],
+        "title": "Ministérios sem membro vinculado",
+      },
+      {
+        "chartElement": null,
+        "columns": [
+          {
+            "key": "full_name",
+            "label": "Nome",
+          },
+          {
+            "key": "phone",
+            "label": "Telefone",
+          },
+          {
+            "key": "wants",
+            "label": "Deseja participar",
+          },
+        ],
+        "rows": [
+          {
+            "full_name": "Diego Teste",
+            "phone": "—",
+            "wants": "Mídia",
+          },
+          {
+            "full_name": "Félix Solto",
+            "phone": "(11) 90000-0006",
+            "wants": "—",
+          },
+        ],
+        "title": "Membros sem ministério",
+      },
+    ],
+    "kind": "pdf",
+    "opts": {
+      "churchName": "Igreja Exemplo",
+      "filename": "igreja-ministerios-2026-12-28.pdf",
+      "period": undefined,
+      "reportTitle": "Relatório Igreja — Ministérios",
+    },
+  },
+]
+`;
+
+exports[`aba Ministérios > snapshot da aba 1`] = `
+"<div style="">
+<div class="ui-tabs report-tabs" role="tablist">
+<button type="button" role="tab" aria-selected="false" class="ui-tab">
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-users" aria-hidden="true" style="flex-shrink: 0;">
+<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2">
+</path>
+<path d="M16 3.128a4 4 0 0 1 0 7.744">
+</path>
+<path d="M22 21v-2a4 4 0 0 0-3-3.87">
+</path>
+<circle cx="9" cy="7" r="4">
+</circle>
+</svg>Membros</button>
+<button type="button" role="tab" aria-selected="true" class="ui-tab">
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-church" aria-hidden="true" style="flex-shrink: 0;">
+<path d="M10 9h4">
+</path>
+<path d="M12 7v5">
+</path>
+<path d="M14 21v-3a2 2 0 0 0-4 0v3">
+</path>
+<path d="m18 9 3.52 2.147a1 1 0 0 1 .48.854V19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6.999a1 1 0 0 1 .48-.854L6 9">
+</path>
+<path d="M6 21V7a1 1 0 0 1 .376-.782l5-3.999a1 1 0 0 1 1.249.001l5 4A1 1 0 0 1 18 7v14">
+</path>
+</svg>Ministérios</button>
+<button type="button" role="tab" aria-selected="false" class="ui-tab">
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-users-round lucide-users-2" aria-hidden="true" style="flex-shrink: 0;">
+<path d="M18 21a8 8 0 0 0-16 0">
+</path>
+<circle cx="10" cy="8" r="5">
+</circle>
+<path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3">
+</path>
+</svg>2ou+</button>
+<button type="button" role="tab" aria-selected="false" class="ui-tab">
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days" aria-hidden="true" style="flex-shrink: 0;">
+<path d="M8 2v3">
+</path>
+<path d="M16 2v3">
+</path>
+<rect x="3" y="3" width="18" height="18" rx="2">
+</rect>
+<path d="M3 9h18">
+</path>
+<path d="M8 13h.01">
+</path>
+<path d="M12 13h.01">
+</path>
+<path d="M16 13h.01">
+</path>
+<path d="M8 17h.01">
+</path>
+<path d="M12 17h.01">
+</path>
+<path d="M16 17h.01">
+</path>
+</svg>Eventos</button>
+</div>
+<div style="display: flex; flex-direction: column; gap: 16px;">
+<div style="display: flex; gap: 12px; flex-wrap: wrap;">
+<div class="ui-card " style="flex: 1 1 0%; min-width: 160px;">
+<div class="ui-stat-label">Ministérios ativos</div>
+<div class="ui-stat-value" style="color: var(--brand-light);">3</div>
+</div>
+<div class="ui-card " style="flex: 1 1 0%; min-width: 160px;">
+<div class="ui-stat-label">Com membros vinculados</div>
+<div class="ui-stat-value" style="color: var(--ok);">2</div>
+</div>
+</div>
+<div class="ui-card ">
+<div class="ui-panel-head">
+<span class="ui-panel-title">Membros por ministério</span>
+<div class="ui-toolbar">
+<div class="ui-toolbar">
+<button type="button" class="ui-btn ui-btn-secondary ui-btn-sm ui-icon-btn" title="Exportar Excel" aria-label="Exportar Excel">
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-spreadsheet" aria-hidden="true" style="flex-shrink: 0;">
+<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z">
+</path>
+<path d="M14 2v5a1 1 0 0 0 1 1h5">
+</path>
+<path d="M8 13h2">
+</path>
+<path d="M14 13h2">
+</path>
+<path d="M8 17h2">
+</path>
+<path d="M14 17h2">
+</path>
+</svg>
+</button>
+<button type="button" class="ui-btn ui-btn-secondary ui-btn-sm ui-icon-btn" title="Exportar PDF" aria-label="Exportar PDF">
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-text" aria-hidden="true" style="flex-shrink: 0;">
+<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z">
+</path>
+<path d="M14 2v5a1 1 0 0 0 1 1h5">
+</path>
+<path d="M10 9H8">
+</path>
+<path d="M16 13H8">
+</path>
+<path d="M16 17H8">
+</path>
+</svg>
+</button>
+</div>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 18px;">
+<div>
+<div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px;">
+<span style="font-size: 13px; font-weight: 600; color: var(--text-1);">Louvor</span>
+<span style="font-size: 12px; color: var(--text-3);">2 membros</span>
+</div>
+<table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
+<colgroup>
+<col style="width: 70%;">
+<col style="width: 30%;">
+</colgroup>
+<thead>
+<tr>
+<th style="padding: var(--space-2) var(--space-3); text-align: left; font-size: var(--fs-caption); color: var(--text-3); font-weight: var(--fw-bold); text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--border);">Nome</th>
+<th style="padding: var(--space-2) var(--space-3); text-align: left; font-size: var(--fs-caption); color: var(--text-3); font-weight: var(--fw-bold); text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--border);">Telefone</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">Ana Exemplo</td>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">(11) 90000-0001</td>
+</tr>
+<tr>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">Bruno Exemplo</td>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">sem autorização de contato</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div>
+<div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px;">
+<span style="font-size: 13px; font-weight: 600; color: var(--text-1);">Mídia</span>
+<span style="font-size: 12px; color: var(--text-3);">1 membro</span>
+</div>
+<table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
+<colgroup>
+<col style="width: 70%;">
+<col style="width: 30%;">
+</colgroup>
+<thead>
+<tr>
+<th style="padding: var(--space-2) var(--space-3); text-align: left; font-size: var(--fs-caption); color: var(--text-3); font-weight: var(--fw-bold); text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--border);">Nome</th>
+<th style="padding: var(--space-2) var(--space-3); text-align: left; font-size: var(--fs-caption); color: var(--text-3); font-weight: var(--fw-bold); text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--border);">Telefone</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">Carla Teste</td>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">sem autorização de contato</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="ui-card ">
+<div class="ui-panel-head">
+<span class="ui-panel-title">Ministérios ativos sem líder (2)</span>
+<div class="ui-toolbar">
+<div class="ui-toolbar">
+<button type="button" class="ui-btn ui-btn-secondary ui-btn-sm ui-icon-btn" title="Exportar Excel" aria-label="Exportar Excel">
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-spreadsheet" aria-hidden="true" style="flex-shrink: 0;">
+<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z">
+</path>
+<path d="M14 2v5a1 1 0 0 0 1 1h5">
+</path>
+<path d="M8 13h2">
+</path>
+<path d="M14 13h2">
+</path>
+<path d="M8 17h2">
+</path>
+<path d="M14 17h2">
+</path>
+</svg>
+</button>
+<button type="button" class="ui-btn ui-btn-secondary ui-btn-sm ui-icon-btn" title="Exportar PDF" aria-label="Exportar PDF">
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-text" aria-hidden="true" style="flex-shrink: 0;">
+<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z">
+</path>
+<path d="M14 2v5a1 1 0 0 0 1 1h5">
+</path>
+<path d="M10 9H8">
+</path>
+<path d="M16 13H8">
+</path>
+<path d="M16 17H8">
+</path>
+</svg>
+</button>
+</div>
+</div>
+</div>
+<table style="width: 100%; border-collapse: collapse;">
+<thead>
+<tr>
+<th style="padding: var(--space-2) var(--space-3); text-align: left; font-size: var(--fs-caption); color: var(--text-3); font-weight: var(--fw-bold); text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--border);">Ministério</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">Mídia</td>
+</tr>
+<tr>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">Recepção</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="ui-card ">
+<div class="ui-panel-head">
+<span class="ui-panel-title">Ministérios sem nenhum membro vinculado (1)</span>
+<div class="ui-toolbar">
+<div class="ui-toolbar">
+<button type="button" class="ui-btn ui-btn-secondary ui-btn-sm ui-icon-btn" title="Exportar Excel" aria-label="Exportar Excel">
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-spreadsheet" aria-hidden="true" style="flex-shrink: 0;">
+<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z">
+</path>
+<path d="M14 2v5a1 1 0 0 0 1 1h5">
+</path>
+<path d="M8 13h2">
+</path>
+<path d="M14 13h2">
+</path>
+<path d="M8 17h2">
+</path>
+<path d="M14 17h2">
+</path>
+</svg>
+</button>
+<button type="button" class="ui-btn ui-btn-secondary ui-btn-sm ui-icon-btn" title="Exportar PDF" aria-label="Exportar PDF">
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-text" aria-hidden="true" style="flex-shrink: 0;">
+<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z">
+</path>
+<path d="M14 2v5a1 1 0 0 0 1 1h5">
+</path>
+<path d="M10 9H8">
+</path>
+<path d="M16 13H8">
+</path>
+<path d="M16 17H8">
+</path>
+</svg>
+</button>
+</div>
+</div>
+</div>
+<table style="width: 100%; border-collapse: collapse;">
+<thead>
+<tr>
+<th style="padding: var(--space-2) var(--space-3); text-align: left; font-size: var(--fs-caption); color: var(--text-3); font-weight: var(--fw-bold); text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--border);">Ministério</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">Recepção</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="ui-card ">
+<div class="ui-panel-head">
+<span class="ui-panel-title">Membros que não servem em nenhum ministério (2)</span>
+<div class="ui-toolbar">
+<div class="ui-toolbar">
+<button type="button" class="ui-btn ui-btn-secondary ui-btn-sm ui-icon-btn" title="Exportar Excel" aria-label="Exportar Excel">
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-spreadsheet" aria-hidden="true" style="flex-shrink: 0;">
+<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z">
+</path>
+<path d="M14 2v5a1 1 0 0 0 1 1h5">
+</path>
+<path d="M8 13h2">
+</path>
+<path d="M14 13h2">
+</path>
+<path d="M8 17h2">
+</path>
+<path d="M14 17h2">
+</path>
+</svg>
+</button>
+<button type="button" class="ui-btn ui-btn-secondary ui-btn-sm ui-icon-btn" title="Exportar PDF" aria-label="Exportar PDF">
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-text" aria-hidden="true" style="flex-shrink: 0;">
+<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z">
+</path>
+<path d="M14 2v5a1 1 0 0 0 1 1h5">
+</path>
+<path d="M10 9H8">
+</path>
+<path d="M16 13H8">
+</path>
+<path d="M16 17H8">
+</path>
+</svg>
+</button>
+</div>
+</div>
+</div>
+<table style="width: 100%; border-collapse: collapse;">
+<thead>
+<tr>
+<th style="padding: var(--space-2) var(--space-3); text-align: left; font-size: var(--fs-caption); color: var(--text-3); font-weight: var(--fw-bold); text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--border);">Nome</th>
+<th style="padding: var(--space-2) var(--space-3); text-align: left; font-size: var(--fs-caption); color: var(--text-3); font-weight: var(--fw-bold); text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--border);">Telefone</th>
+<th style="padding: var(--space-2) var(--space-3); text-align: left; font-size: var(--fs-caption); color: var(--text-3); font-weight: var(--fw-bold); text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--border);">Ministério que deseja participar</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">Diego Teste</td>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">—</td>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">Mídia</td>
+</tr>
+<tr>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">Félix Solto</td>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">(11) 90000-0006</td>
+<td style="padding: var(--space-2) var(--space-3); font-size: var(--fs-body); color: var(--text-1); border-bottom: 1px solid var(--border);">—</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div style="display: flex; justify-content: flex-end;">
+<div class="ui-toolbar">
+<button type="button" class="ui-btn ui-btn-secondary ui-btn-sm ">
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-spreadsheet" aria-hidden="true" style="flex-shrink: 0;">
+<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z">
+</path>
+<path d="M14 2v5a1 1 0 0 0 1 1h5">
+</path>
+<path d="M8 13h2">
+</path>
+<path d="M14 13h2">
+</path>
+<path d="M8 17h2">
+</path>
+<path d="M14 17h2">
+</path>
+</svg>Exportar Excel</button>
+<button type="button" class="ui-btn ui-btn-secondary ui-btn-sm ">
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-text" aria-hidden="true" style="flex-shrink: 0;">
+<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z">
+</path>
+<path d="M14 2v5a1 1 0 0 0 1 1h5">
+</path>
+<path d="M10 9H8">
+</path>
+<path d="M16 13H8">
+</path>
+<path d="M16 17H8">
+</path>
+</svg>Exportar PDF</button>
+</div>
+</div>
+</div>
+</div>"
+`;
