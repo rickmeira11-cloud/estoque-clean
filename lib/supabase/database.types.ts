@@ -22,7 +22,7 @@ export type Database = {
           description: string | null
           entity: string | null
           entity_id: string | null
-          id: string | null
+          id: string
           new_data: Json | null
           old_data: Json | null
           user_id: string | null
@@ -35,7 +35,7 @@ export type Database = {
           description?: string | null
           entity?: string | null
           entity_id?: string | null
-          id?: string | null
+          id?: string
           new_data?: Json | null
           old_data?: Json | null
           user_id?: string | null
@@ -47,7 +47,7 @@ export type Database = {
           description?: string | null
           entity?: string | null
           entity_id?: string | null
-          id?: string | null
+          id?: string
           new_data?: Json | null
           old_data?: Json | null
           user_id?: string | null
