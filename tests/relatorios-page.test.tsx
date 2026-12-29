@@ -39,7 +39,8 @@ vi.mock('xlsx', () => ({
 vi.mock('jspdf', () => ({
   default: class {
     textos: string[] = []
-    internal = { getNumberOfPages: () => 1, pageSize: { height: 210, width: 297 } }
+    internal = { pageSize: { height: 210, width: 297 } }
+    getNumberOfPages() { return 1 }
     lastAutoTable = { finalY: 50 }
     constructor() { h.tables = [] }
     setFillColor() {} rect() {} setTextColor() {} setFontSize() {} setFont() {} setPage() {}
