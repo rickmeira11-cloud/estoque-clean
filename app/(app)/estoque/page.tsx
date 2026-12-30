@@ -139,7 +139,7 @@ export default function EstoquePage() {
       .select('name')
       .eq('church_id', profile!.church_id)
       .order('name')
-    if (data) setCategories(data.map((c: any) => c.name))
+    if (data) setCategories(data.map((c) => c.name))
   }
 
   async function load() {

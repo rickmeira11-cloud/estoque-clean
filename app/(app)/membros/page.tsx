@@ -182,8 +182,8 @@ export default function MembrosPage() {
       sb.from('ministry_members').select('role, ministry:ministries(id, name)').eq('member_id', memberId).eq('is_active', true),
       sb.from('small_group_members').select('role, small_group:small_groups(id, name)').eq('member_id', memberId),
     ])
-    setMinistryLinks((minData || []).map((m: any) => ({ ministry_id: m.ministry?.id, ministry_name: m.ministry?.name || '—', role: m.role })))
-    setGroupLinks((grpData || []).map((g: any) => ({ group_id: g.small_group?.id, group_name: g.small_group?.name || '—', role: g.role })))
+    setMinistryLinks((minData || []).map((m) => ({ ministry_id: m.ministry?.id, ministry_name: m.ministry?.name || '—', role: m.role })))
+    setGroupLinks((grpData || []).map((g) => ({ group_id: g.small_group?.id, group_name: g.small_group?.name || '—', role: g.role })))
     setLinksLoading(false)
   }
 
@@ -216,7 +216,7 @@ export default function MembrosPage() {
       sb.from('small_group_members').select('member_id'),
     ])
     setLinksErr(!!(mm.error || gm.error))
-    setLinkedIds(new Set([...(mm.data || []), ...(gm.data || [])].map((r: any) => r.member_id)))
+    setLinkedIds(new Set([...(mm.data || []), ...(gm.data || [])].map((r) => r.member_id)))
     setLoading(false)
   }
 

@@ -58,13 +58,13 @@ export async function POST(request: Request) {
     // Todos os ids que existem no calendário (qualquer categoria): "sumiu" = não está aqui
     const { data: allIdsRows, error: idsErr } = await calendarSb.from('mural_events').select('id')
     const calendarioLido = !idsErr && Array.isArray(allIdsRows)
-    const idsNoCalendario = new Set<string>((allIdsRows || []).map((r: any) => String(r.id)))
+    const idsNoCalendario = new Set<string>((allIdsRows || []).map((r) => String(r.id)))
 
     const { data: eventTypes } = await gestoqueSb
       .from('event_types')
       .select('id, name')
       .eq('church_id', CHURCH_ID)
-    const typeIdByName = new Map((eventTypes || []).map((t: any) => [t.name, t.id]))
+    const typeIdByName = new Map((eventTypes || []).map((t) => [t.name, t.id]))
 
     const { data: existingEvents } = await gestoqueSb
       .from('events')
@@ -81,7 +81,7 @@ export async function POST(request: Request) {
     if (idsFuturos.length) {
       for (const table of ['event_field_values', 'event_field_members', 'event_attachments', 'stock_movements'] as const) {
         const { data } = await gestoqueSb.from(table).select('event_id').in('event_id', idsFuturos)
-        ;(data || []).forEach((r: any) => r.event_id && comDados.add(r.event_id))
+        ;(data || []).forEach((r) => r.event_id && comDados.add(r.event_id))
       }
     }
 

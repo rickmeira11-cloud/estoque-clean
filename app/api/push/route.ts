@@ -5,6 +5,7 @@ import { requireAdmin, requireMember } from '@/lib/api-auth'
 import { safeNotificationPath } from '@/lib/user-permissions'
 import type { Database } from '@/lib/supabase/database.types'
 import { mensagemDeErro, statusDoErro } from '@/lib/erro'
+import { inscricaoValida } from '@/lib/inscricao-push'
 
 const CHURCH_ID = '8db14705-9da8-4844-8b01-a73845297831'
 
@@ -28,8 +29,11 @@ export async function POST(req: NextRequest) {
     webpush.default.setVapidDetails(process.env.VAPID_EMAIL!, process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!, process.env.VAPID_PRIVATE_KEY!)
     const payload = JSON.stringify({ title, body, url: safeNotificationPath(input.url), tag })
     let sent = 0; let failed = 0
-    await Promise.all(subs.map(async (s: any) => {
-      try { await webpush.default.sendNotification(s.subscription, payload); sent++ }
+    await Promise.all(subs.map(async (s) => {
+      try {
+        if (!inscricaoValida(s.subscription)) throw new Error('inscrição inválida')
+        await webpush.default.sendNotification(s.subscription, payload); sent++
+      }
       catch (err) {
         failed++
         const status = statusDoErro(err)

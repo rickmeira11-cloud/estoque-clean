@@ -156,7 +156,7 @@ export default function InventarioFisicoPage() {
       .eq('church_id', profile!.church_id)
 
     if (balData && balData.length > 0) {
-      const itemsToInsert = balData.map((b: any) => ({
+      const itemsToInsert = balData.map((b) => ({
         inventory_id: inv.id,
         product_id:   b.product_id,
         location_id:  b.location_id,
@@ -211,7 +211,7 @@ export default function InventarioFisicoPage() {
           .select('product_id,location_id,location_quantity')
           .eq('church_id', profile!.church_id)
         const semSaldo = diffs.filter(i => i.difference < 0 && bal &&
-          -i.difference > ((bal as any[]).find(b => b.product_id === i.product_id && b.location_id === i.location_id)?.location_quantity ?? 0))
+          -i.difference > ((bal).find(b => b.product_id === i.product_id && b.location_id === i.location_id)?.location_quantity ?? 0))
         setError('O inventário NÃO foi fechado: não foi possível gravar os ajustes. ' +
           (adjErr?.message || 'O banco não confirmou todos os ajustes.') +
           (semSaldo.length ? ' Saldo atual menor que a baixa em: ' + semSaldo.map(i => `${i.product.name} (${i.location.name})`).join(', ') + '.' : ''))

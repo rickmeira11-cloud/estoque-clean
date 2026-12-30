@@ -63,7 +63,7 @@ export default function MovimentacoesPage() {
       .then(({ data }) => {
         if (!data) return
         const bal: Record<string,number> = {}
-        data.forEach((r: any) => { bal[r.product_id + '|' + r.location_id] = r.location_quantity })
+        data.forEach((r) => { bal[r.product_id + '|' + r.location_id] = r.location_quantity })
         setLocBalance(bal)
       })
   }, [profile?.church_id])

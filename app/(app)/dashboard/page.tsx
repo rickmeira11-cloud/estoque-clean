@@ -184,8 +184,8 @@ export default function DashboardPage() {
     if (prods) setProducts(prods as Product[])
 
     if (movs && locs) {
-      const locMap = new Map(locs.map((l: any) => [l.id, l.name]))
-      const withLoc = movs.map((m: any) => ({
+      const locMap = new Map(locs.map((l) => [l.id, l.name]))
+      const withLoc = movs.map((m) => ({
         ...m,
         location: locMap.has(m.location_id) ? { name: locMap.get(m.location_id) } : null
       }))
@@ -193,14 +193,14 @@ export default function DashboardPage() {
     }
 
     setPatItems(pats || [])
-    setEmprestimos((emps || []).filter((e: any) => e.patrimonio?.status === 'emprestado'))
+    setEmprestimos((emps || []).filter((e) => e.patrimonio?.status === 'emprestado'))
 
     // Manutenção mais recente por bem → base do alerta de next_maintenance_date
     const recentePorBem = new Map<string, any>()
     for (const m of (manuts || [])) {
       if (!recentePorBem.has(m.patrimonio_id)) recentePorBem.set(m.patrimonio_id, m)
     }
-    setManutAvisos(Array.from(recentePorBem.values()).filter((m: any) => m.next_maintenance_date && m.patrimonio?.is_active))
+    setManutAvisos(Array.from(recentePorBem.values()).filter((m) => m.next_maintenance_date && m.patrimonio?.is_active))
 
     setLoading(false)
   }

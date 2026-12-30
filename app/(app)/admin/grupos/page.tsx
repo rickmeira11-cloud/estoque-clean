@@ -85,7 +85,7 @@ export default function GruposPage() {
           .from('small_group_members')
           .select('id, small_group_id, member_id, role, members(full_name)')
           .eq('small_group_id', g.id)
-        const members: GroupMember[] = (mems || []).map((m: any) => ({
+        const members: GroupMember[] = (mems || []).map((m) => ({
           id: m.id, small_group_id: m.small_group_id, member_id: m.member_id,
           role: m.role, member_name: m.members?.full_name ?? '—',
         })).sort((a: GroupMember, b: GroupMember) => ROLE_ORDER[a.role] - ROLE_ORDER[b.role])

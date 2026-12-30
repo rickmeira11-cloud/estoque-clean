@@ -61,10 +61,10 @@ async function loadEvents(churchId: string): Promise<EventItem[]> {
     if (fields.error) throw fields.error
     const values = await sb.from('event_field_values').select('event_id, field_id, value_number').in('event_id', doDia.map(e => e.id))
     if (values.error) throw values.error
-    const preenchidos = new Set((values.data || []).filter((v: any) => v.value_number != null).map((v: any) => `${v.event_id}:${v.field_id}`))
+    const preenchidos = new Set((values.data || []).filter((v) => v.value_number != null).map((v) => `${v.event_id}:${v.field_id}`))
     for (const e of doDia) {
-      const exigidos = (fields.data || []).filter((f: any) => f.event_type_id === e.event_type_id && f.field_key !== 'pessoas_servindo')
-      e.presencaPendente = exigidos.length > 0 && exigidos.some((f: any) => !preenchidos.has(`${e.id}:${f.id}`))
+      const exigidos = (fields.data || []).filter((f) => f.event_type_id === e.event_type_id && f.field_key !== 'pessoas_servindo')
+      e.presencaPendente = exigidos.length > 0 && exigidos.some((f) => !preenchidos.has(`${e.id}:${f.id}`))
     }
   }
   return events as EventItem[]
@@ -83,7 +83,12 @@ async function loadChurch(churchId: string): Promise<ChurchData> {
   ])
   const failed = results.find(r => r.error)
   if (failed?.error) throw failed.error
-  const [members, ministries, groups, types, past] = results.map(r => (r.data || []) as any[])
+  const [membersRes, ministriesRes, groupsRes, typesRes, pastRes] = results
+  const members = membersRes.data || []
+  const ministries = ministriesRes.data || []
+  const groups = groupsRes.data || []
+  const types = typesRes.data || []
+  const past = pastRes.data || []
   // Vínculos só dos ministérios e grupos desta igreja (a RLS devolve as duas igrejas a quem tem dois vínculos)
   const [mmRes, gmRes] = await Promise.all([
     ministries.length ? sb.from('ministry_members').select('ministry_id, member_id, role').eq('is_active', true).in('ministry_id', ministries.map(m => m.id)) : Promise.resolve({ data: [], error: null }),
@@ -91,8 +96,8 @@ async function loadChurch(churchId: string): Promise<ChurchData> {
   ])
   if (mmRes.error) throw mmRes.error
   if (gmRes.error) throw gmRes.error
-  const minMembers = (mmRes.data || []) as any[]
-  const grpMembers = (gmRes.data || []) as any[]
+  const minMembers = (mmRes.data || [])
+  const grpMembers = (gmRes.data || [])
 
   // Presença nos cultos (a lista "Cultos sem presença" vem de pendencias_itens, não é calculada aqui)
   const cultoType = types.find(t => t.name.toLowerCase().includes('culto'))
@@ -105,12 +110,12 @@ async function loadChurch(churchId: string): Promise<ChurchData> {
     // incluem quem servia em "Adultos presentes"; os novos não, então a comparação entre épocas não é exata.
     const fields = await sb.from('event_type_fields').select('id, field_key').eq('event_type_id', cultoType.id).eq('field_type', 'number').eq('is_active', true)
     if (fields.error) throw fields.error
-    const fieldIds = (fields.data || []).filter((f: any) => f.field_key !== 'pessoas_servindo').map((f: any) => f.id as string)
+    const fieldIds = (fields.data || []).filter((f) => f.field_key !== 'pessoas_servindo').map((f) => f.id as string)
     if (fieldIds.length) {
       const values = await sb.from('event_field_values').select('event_id, field_id, value_number').in('event_id', cultos.map(c => c.id))
       if (values.error) throw values.error
-      const filled = new Map<string, number>((values.data || []).filter((v: any) => v.value_number != null)
-        .map((v: any) => [`${v.event_id}:${v.field_id}`, Number(v.value_number)]))
+      const filled = new Map<string, number>((values.data || []).filter((v) => v.value_number != null)
+        .map((v) => [`${v.event_id}:${v.field_id}`, Number(v.value_number)]))
       const completo = (id: string) => fieldIds.every(f => filled.has(`${id}:${f}`))
 
       // Público por domingo: soma de todos os cultos do dia. Domingo com culto

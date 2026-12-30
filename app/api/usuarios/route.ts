@@ -21,7 +21,7 @@ const adminClient = createClient<Database>(
 
 async function activeChurchIds(userId: string): Promise<string[]> {
   const { data } = await adminClient.from('user_churches').select('church_id').eq('user_id', userId).eq('is_active', true)
-  return (data || []).map((l: any) => l.church_id)
+  return (data || []).map((l) => l.church_id)
 }
 
 async function getCallerProfile(request: NextRequest): Promise<Caller | null> {

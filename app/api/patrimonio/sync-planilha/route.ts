@@ -17,7 +17,7 @@ const COMPARE_FIELDS = [
 ] as const
 
 // Normaliza um valor para comparação: '' / undefined viram null.
-function norm(v: any): any {
+function norm(v): any {
   if (v === undefined || v === null) return null
   if (typeof v === 'string') { const t = v.trim(); return t === '' ? null : t }
   return v
@@ -57,7 +57,7 @@ export async function POST(request: Request) {
 
     const Papa: any = (await import('papaparse')).default
     const parsed = Papa.parse(text, { header: true, skipEmptyLines: true })
-    const rawRows = (parsed.data as any[]) || []
+    const rawRows = (parsed.data) || []
 
     // 2. Carregar patrimônio atual e ministérios
     const [{ data: pats }, { data: mins }] = await Promise.all([
@@ -69,7 +69,7 @@ export async function POST(request: Request) {
       (pats || []).filter(p => p.external_id).map(p => [String(p.external_id), p])
     )
     const minByNorm = new Map<string, string>(
-      (mins || []).map((m: any) => [normalizeMinisterio(m.name), m.id])
+      (mins || []).map((m) => [normalizeMinisterio(m.name), m.id])
     )
 
     // 3. Propostas pendentes existentes (dedupe por external_id + change_type)
@@ -79,7 +79,7 @@ export async function POST(request: Request) {
       .eq('church_id', CHURCH_ID)
       .eq('status', 'pendente')
     const pendByKey = new Map<string, any>(
-      (pendentes || []).map((p: any) => [(p.external_id || '') + '|' + p.change_type, p])
+      (pendentes || []).map((p) => [(p.external_id || '') + '|' + p.change_type, p])
     )
 
     let novas = 0
