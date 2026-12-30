@@ -2,6 +2,7 @@ import { createClient } from '@supabase/supabase-js'
 import { NextRequest, NextResponse } from 'next/server'
 import { problemaSenha } from '@/lib/senha'
 import type { Database } from '@/lib/supabase/database.types'
+import { mensagemDeErro } from '@/lib/erro'
 
 const adminClient = createClient<Database>(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -38,7 +39,7 @@ export async function POST(request: NextRequest) {
     await adminClient.from('profiles').update({ must_change_password: false }).eq('id', user.id)
 
     return NextResponse.json({ success: true })
-  } catch (err: any) {
-    return NextResponse.json({ error: err.message }, { status: 500 })
+  } catch (err) {
+    return NextResponse.json({ error: mensagemDeErro(err, 'erro inesperado') }, { status: 500 })
   }
 }

@@ -4,6 +4,7 @@ import { mapRowPlanilha, normalizeMinisterio, resolveMinistryId } from '@/lib/pa
 
 import { requireAdmin } from '@/lib/api-auth'
 import type { Database } from '@/lib/supabase/database.types'
+import { mensagemDeErro } from '@/lib/erro'
 
 const CHURCH_ID = '8db14705-9da8-4844-8b01-a73845297831'
 const CSV_URL = process.env.PATRIMONIO_SHEET_CSV_URL || ''
@@ -207,7 +208,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ ok: true, novas, atualizadas, total_pendentes })
 
-  } catch (err: any) {
-    return NextResponse.json({ ok: false, error: err.message }, { status: 500 })
+  } catch (err) {
+    return NextResponse.json({ ok: false, error: mensagemDeErro(err, 'erro inesperado') }, { status: 500 })
   }
 }

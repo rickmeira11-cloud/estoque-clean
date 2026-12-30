@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { useProfile } from '@/hooks/useProfile'
 import { createClient } from '@/lib/supabase/client'
 import { alertDialog } from '@/components/ConfirmDialog'
+import { mensagemDeErro } from '@/lib/erro'
 
 export function usePushNotifications() {
   const { profile } = useProfile()
@@ -49,10 +50,10 @@ export function usePushNotifications() {
         return
       }
       setSubscribed(true)
-    } catch (e: any) {
+    } catch (e) {
       console.error('Push subscription failed:', e)
       setSubscribed(false)
-      await fail('Não foi possível ativar as notificações neste aparelho.' + (e?.message ? ' (' + e.message + ')' : ''))
+      await fail('Não foi possível ativar as notificações neste aparelho.' + (mensagemDeErro(e) ? ' (' + mensagemDeErro(e) + ')' : ''))
     }
   }
 

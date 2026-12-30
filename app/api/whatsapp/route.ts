@@ -4,6 +4,7 @@ import { createClient } from '@supabase/supabase-js'
 import { APP_URL_PADRAO, enviarPush } from '@/lib/push-alert'
 import { hojeSaoPaulo, textoValidade } from '@/lib/validade-mensagem'
 import type { Database } from '@/lib/supabase/database.types'
+import { mensagemDeErro } from '@/lib/erro'
 
 const CHURCH_ID = '8db14705-9da8-4844-8b01-a73845297831'
 
@@ -126,8 +127,8 @@ export async function POST(request: Request) {
       push: pushErros.length === 0 ? 'ok' : pushErros,
     })
 
-  } catch (err: any) {
-    return NextResponse.json({ ok: false, error: err.message }, { status: 500 })
+  } catch (err) {
+    return NextResponse.json({ ok: false, error: mensagemDeErro(err, 'erro inesperado') }, { status: 500 })
   }
   })
 }

@@ -14,6 +14,7 @@ import { useProfile } from '@/hooks/useProfile'
 import { useConfirmClose } from '@/hooks/useConfirmClose'
 import { confirmDialog } from '@/components/ConfirmDialog'
 import { unlockConfirmOptions, restoreFromSnapshot, changedFields, auditFieldNames, filledFieldNames, mergeLocked, unlockField, memberOrigin, isAnonymized, nameMatches, anonymizeErrorMessage, type AnonymizePreview, filterMembers, distinctValues, splitMinistries, NO_FILTERS, type MemberFilters } from '@/lib/members-gestao'
+import { mensagemDeErro } from '@/lib/erro'
 
 type Member = {
   id: string
@@ -454,8 +455,8 @@ export default function MembrosPage() {
         setSyncMsg(`Concluído — ${inserted} novo(s), ${updated} atualizado(s), ${unchanged} sem mudança, ${conflicts} conflito(s), ${skipped} pulado(s). Total: ${total}`)
         await load()
       }
-    } catch (e: any) {
-      setSyncMsg('Erro de rede: ' + e.message)
+    } catch (e) {
+      setSyncMsg('Erro de rede: ' + mensagemDeErro(e))
     } finally {
       setSyncing(false)
       setTimeout(() => setSyncMsg(null), 8000)

@@ -6,6 +6,7 @@ import { todayInSaoPaulo } from '@/lib/datas'
 import { removerArquivosDoEvento } from '@/lib/anexos-evento'
 import { diffEvent, eventKey, mapMuralToEventTypeName, muralCategoriesToFetch, muralEventDate, parseMuralHour, planRemovals, type MuralEvent } from '@/lib/events-mural-sync'
 import type { Database } from '@/lib/supabase/database.types'
+import { mensagemDeErro } from '@/lib/erro'
 
 const CHURCH_ID = '8db14705-9da8-4844-8b01-a73845297831'
 
@@ -203,8 +204,8 @@ export async function POST(request: Request) {
       skippedDuplicate,
       nullHourEvents,
     })
-  } catch (err: any) {
-    return NextResponse.json({ ok: false, error: err.message }, { status: 500 })
+  } catch (err) {
+    return NextResponse.json({ ok: false, error: mensagemDeErro(err, 'erro inesperado') }, { status: 500 })
   }
   })
 }

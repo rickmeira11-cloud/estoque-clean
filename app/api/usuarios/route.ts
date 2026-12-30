@@ -2,6 +2,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { denyCreate, denyDeactivate, type Caller } from '@/lib/user-permissions'
 import type { Database } from '@/lib/supabase/database.types'
+import { mensagemDeErro } from '@/lib/erro'
 
 const adminClient = createClient<Database>(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -71,9 +72,9 @@ export async function POST(request: NextRequest) {
     }
 
     return NextResponse.json({ success: true, id: newUser.user.id, tempPassword: password })
-  } catch (err: any) {
-    console.log('[api POST] catch:', err.message)
-    return NextResponse.json({ error: err.message }, { status: 500 })
+  } catch (err) {
+    console.log('[api POST] catch:', mensagemDeErro(err))
+    return NextResponse.json({ error: mensagemDeErro(err, 'erro inesperado') }, { status: 500 })
   }
 }
 
@@ -92,7 +93,7 @@ export async function DELETE(request: NextRequest) {
     const { error } = await adminClient.from('profiles').update({ is_active: false }).eq('id', userId)
     if (error) return NextResponse.json({ error: error.message }, { status: 500 })
     return NextResponse.json({ success: true })
-  } catch (err: any) {
-    return NextResponse.json({ error: err.message }, { status: 500 })
+  } catch (err) {
+    return NextResponse.json({ error: mensagemDeErro(err, 'erro inesperado') }, { status: 500 })
   }
 }

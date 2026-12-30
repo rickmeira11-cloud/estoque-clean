@@ -15,6 +15,7 @@ import type { TablesInsert } from '@/lib/supabase/database.types'
 import { REGRAS_UPLOAD, mensagemErroUpload } from '@/lib/upload-storage'
 import { BUCKET_ANEXOS, abrirAnexo, caminhoAnexo, removerArquivoAnexo, removerArquivosDoEvento } from '@/lib/anexos-evento'
 import { useProfile } from '@/hooks/useProfile'
+import { mensagemDeErro } from '@/lib/erro'
 
 type FieldType = 'number' | 'text' | 'textarea' | 'boolean' | 'date' | 'member_relation'
 const FIELD_TYPE_LABEL: Record<FieldType, string> = {
@@ -153,7 +154,7 @@ export default function EventosPage() {
     setTypeLoading(true)
     let defs: TypeField[]
     try { defs = await loadFieldDefs(eventTypeId) }
-    catch (e: any) { if (!stale()) { setError('Não foi possível carregar os campos do tipo: ' + e.message); setLoadFailed(true); setTypeLoading(false) } return }
+    catch (e) { if (!stale()) { setError('Não foi possível carregar os campos do tipo: ' + mensagemDeErro(e)); setLoadFailed(true); setTypeLoading(false) } return }
     if (stale()) return
     setTypeLoading(false)
     // Os valores ficam guardados por campo enquanto o formulário está aberto:
@@ -225,9 +226,9 @@ export default function EventosPage() {
       snapshot.current = JSON.stringify({ form: initial, customValues: valMap, customMembers: memMap })
       setAttachments((atts.data || []) as Attachment[])
       setFormLoading(false)
-    } catch (e: any) {
+    } catch (e) {
       if (token !== formToken.current) return
-      setError('Não foi possível carregar os dados do evento: ' + e.message + ' Feche e abra de novo.')
+      setError('Não foi possível carregar os dados do evento: ' + mensagemDeErro(e) + ' Feche e abra de novo.')
       setLoadFailed(true)
       setFormLoading(false)
     }
@@ -439,8 +440,8 @@ export default function EventosPage() {
       await load()
       if (removed < targets.length) setActionError(`Só ${removed} de ${targets.length} eventos foram excluídos. Atualize a página e confira os que sobraram.`)
       else showFlash(`${removed} evento(s) excluído(s)!`)
-    } catch (e: any) {
-      setActionError('Não foi possível excluir os eventos: ' + (e?.message || 'erro desconhecido'))
+    } catch (e) {
+      setActionError('Não foi possível excluir os eventos: ' + mensagemDeErro(e, 'erro desconhecido'))
       await load()
     } finally {
       setBulkBusy(false)
@@ -463,8 +464,8 @@ export default function EventosPage() {
       setSelected(new Set())
       await load()
       showFlash(`${changed} evento(s) ${active ? 'ativado(s)' : 'desativado(s)'}!`)
-    } catch (e: any) {
-      setActionError('Não foi possível alterar os eventos: ' + (e?.message || 'erro desconhecido'))
+    } catch (e) {
+      setActionError('Não foi possível alterar os eventos: ' + mensagemDeErro(e, 'erro desconhecido'))
       await load()
     } finally {
       setBulkBusy(false)

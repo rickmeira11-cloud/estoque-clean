@@ -1,12 +1,15 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
+import { mensagemDeErro, nomeDoErro } from '@/lib/erro'
 
 const FORMATS = ['ean_13', 'ean_8', 'code_128', 'code_39', 'qr_code']
 
-function cameraErrorMessage(e: any) {
-  if (e?.name === 'NotAllowedError') return 'Acesso à câmera negado. Libere a câmera nas permissões do navegador ou digite o código manualmente.'
-  if (e?.name === 'NotFoundError') return 'Nenhuma câmera encontrada. Digite o código manualmente.'
-  return 'Não foi possível usar a câmera. Digite o código manualmente.' + (e?.message ? ` (${e.message})` : '')
+function cameraErrorMessage(e: unknown) {
+  const nome = nomeDoErro(e)
+  const detalhe = mensagemDeErro(e)
+  if (nome === 'NotAllowedError') return 'Acesso à câmera negado. Libere a câmera nas permissões do navegador ou digite o código manualmente.'
+  if (nome === 'NotFoundError') return 'Nenhuma câmera encontrada. Digite o código manualmente.'
+  return 'Não foi possível usar a câmera. Digite o código manualmente.' + (detalhe ? ` (${detalhe})` : '')
 }
 
 // Usa o BarcodeDetector nativo quando existe; no Safari/iOS e afins, cai para o ZXing
@@ -79,7 +82,7 @@ export default function BarcodeScanner({ onCode, onError, onCancel }: {
           if (cancelled) stop()
         }
         setReady(true)
-      } catch (e: any) {
+      } catch (e) {
         stream?.getTracks().forEach(t => t.stop())
         if (!cancelled) callbacks.current.onError(cameraErrorMessage(e))
       }

@@ -7,6 +7,7 @@ import { latestByEmail, mergeMember, splitBlocked, toSnapshot } from '@/lib/memb
 import { appsScriptConfigFromEnv, fetchAppsScriptCsv, AppsScriptError } from '@/lib/apps-script-sheet'
 import { credentialsFromEnv, readSheetRows, SheetsError } from '@/lib/google-sheets'
 import type { Database, Json, TablesInsert, TablesUpdate } from '@/lib/supabase/database.types'
+import { mensagemDeErro } from '@/lib/erro'
 
 const CHURCH_ID = '8db14705-9da8-4844-8b01-a73845297831'
 
@@ -255,8 +256,8 @@ export async function POST(request: Request) {
       ...(skipped_reasons.length > 0 ? { skipped_reasons } : {}),
     })
 
-  } catch (err: any) {
-    return NextResponse.json({ ok: false, error: err.message }, { status: 500 })
+  } catch (err) {
+    return NextResponse.json({ ok: false, error: mensagemDeErro(err, 'erro inesperado') }, { status: 500 })
   }
   })
 }

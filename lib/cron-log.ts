@@ -1,4 +1,5 @@
 import type { Database, Json } from '@/lib/supabase/database.types'
+import { mensagemDeErro } from '@/lib/erro'
 // Histórico de execução dos crons: grava cada rodada em cron_runs para a área Sistema mostrar
 // "última execução e resultado" e avisar quando um job falha ou deixa de rodar.
 
@@ -62,8 +63,8 @@ export async function withCronLog(job: JobName, request: Request, handler: () =>
   let res: Response
   try {
     res = await handler()
-  } catch (e: any) {
-    await gravar(job, trigger, started, 500, { ok: false, error: e?.message || 'erro inesperado' })
+  } catch (e) {
+    await gravar(job, trigger, started, 500, { ok: false, error: mensagemDeErro(e, 'erro inesperado') })
     throw e
   }
   let body: any = null
