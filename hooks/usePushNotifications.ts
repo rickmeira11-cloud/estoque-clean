@@ -4,6 +4,7 @@ import { useProfile } from '@/hooks/useProfile'
 import { createClient } from '@/lib/supabase/client'
 import { alertDialog } from '@/components/ConfirmDialog'
 import { mensagemDeErro } from '@/lib/erro'
+import { inscricaoValida } from '@/lib/inscricao-push'
 
 export function usePushNotifications() {
   const { profile } = useProfile()
@@ -23,7 +24,7 @@ export function usePushNotifications() {
     const sub = await reg.pushManager?.getSubscription()
     if (!sub) { setSubscribed(false); return }
     const { data } = await createClient().from('push_subscriptions').select('subscription').eq('user_id', userId).maybeSingle()
-    setSubscribed((data?.subscription as any)?.endpoint === sub.endpoint)
+    setSubscribed(inscricaoValida(data?.subscription) && data.subscription.endpoint === sub.endpoint)
   }
 
   const fail = (message: string) => alertDialog({ title: 'Notificações não ativadas', message })

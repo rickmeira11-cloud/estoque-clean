@@ -5,8 +5,9 @@ import { withCronLog } from '@/lib/cron-log'
 import { todayInSaoPaulo } from '@/lib/datas'
 import { removerArquivosDoEvento } from '@/lib/anexos-evento'
 import { diffEvent, eventKey, mapMuralToEventTypeName, muralCategoriesToFetch, muralEventDate, parseMuralHour, planRemovals, type MuralEvent } from '@/lib/events-mural-sync'
-import type { Database } from '@/lib/supabase/database.types'
+import type { Database, Json } from '@/lib/supabase/database.types'
 import { mensagemDeErro } from '@/lib/erro'
+import type { SupabaseClient } from '@supabase/supabase-js'
 
 const CHURCH_ID = '8db14705-9da8-4844-8b01-a73845297831'
 
@@ -176,7 +177,7 @@ export async function POST(request: Request) {
         await auditar(gestoqueSb, userId, 'event_deactivated_from_calendar', id, `Evento "${ev.name}" (${ev.event_date}) removido do calendário; desativado porque já tem dados`, null)
       } else {
         // storage primeiro (sem linha de anexo, mas pode haver arquivo solto na pasta do evento); se falhar, o evento fica
-        const arq = await removerArquivosDoEvento(gestoqueSb as any, CHURCH_ID, id)
+        const arq = await removerArquivosDoEvento(gestoqueSb, CHURCH_ID, id)
         if ('erro' in arq) { console.error('[events/sync] arquivos do evento não removidos:', arq.erro); failed++; continue }
         const { error } = await gestoqueSb.from('events').delete().eq('id', id)
         if (error) { failed++; continue }
@@ -210,9 +211,9 @@ export async function POST(request: Request) {
   })
 }
 
-async function auditar(sb: any, userId: string | null, action: string, entityId: string, description: string, newData: Record<string, unknown> | null) {
+async function auditar(sb: SupabaseClient<Database>, userId: string | null, action: string, entityId: string, description: string, newData: Record<string, unknown> | null) {
   const { error } = await sb.from('audit_log').insert({
-    church_id: CHURCH_ID, user_id: userId, action, entity: 'events', entity_id: entityId, description, new_data: newData,
+    church_id: CHURCH_ID, user_id: userId, action, entity: 'events', entity_id: entityId, description, new_data: newData as Json,
   })
   if (error) console.error('[events/sync] falha ao registrar auditoria:', error.message)
 }

@@ -120,7 +120,7 @@ async function loadChurch(churchId: string): Promise<ChurchData> {
 
       // Público por domingo: soma de todos os cultos do dia. Domingo com culto
       // sem preenchimento fica de fora, para não parecer queda.
-      const porDomingo = new Map<string, any[]>()
+      const porDomingo = new Map<string, (typeof cultos)[number][]>()
       for (const c of cultos) {
         if (new Date(c.event_date + 'T12:00:00').getDay() !== 0) continue
         porDomingo.set(c.event_date, [...(porDomingo.get(c.event_date) || []), c])

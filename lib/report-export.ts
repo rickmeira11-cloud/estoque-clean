@@ -1,6 +1,8 @@
 // Utilitário compartilhado de exportação de relatórios (PDF/Excel).
 // Reaproveita as libs já usadas no projeto (xlsx, jspdf, jspdf-autotable) — nenhuma dependência nova.
 
+import { finalYDaTabela } from './pdf-autotable'
+
 export type ReportColumn = { key: string; label: string }
 export type ReportBlock = {
   title: string
@@ -152,10 +154,10 @@ export async function exportBlocksToPDF(
       footStyles: { fillColor: [240, 240, 245], textColor: [30, 30, 34], fontStyle: 'bold' },
       alternateRowStyles: { fillColor: [248, 248, 250] },
     })
-    y = (doc as any).lastAutoTable.finalY + 12
+    y = finalYDaTabela(doc) + 12
   }
 
-  const pages = (doc as any).internal.getNumberOfPages()
+  const pages = doc.getNumberOfPages()
   for (let i = 1; i <= pages; i++) {
     doc.setPage(i); doc.setFontSize(8); doc.setTextColor(161, 161, 170)
     doc.text(`Página ${i} de ${pages}`, 14, doc.internal.pageSize.height - 8)

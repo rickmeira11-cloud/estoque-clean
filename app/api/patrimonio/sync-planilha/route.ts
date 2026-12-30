@@ -5,6 +5,7 @@ import { mapRowPlanilha, normalizeMinisterio, resolveMinistryId } from '@/lib/pa
 import { requireAdmin } from '@/lib/api-auth'
 import type { Database } from '@/lib/supabase/database.types'
 import { mensagemDeErro } from '@/lib/erro'
+import type { Json, Tables } from '@/lib/supabase/database.types'
 
 const CHURCH_ID = '8db14705-9da8-4844-8b01-a73845297831'
 const CSV_URL = process.env.PATRIMONIO_SHEET_CSV_URL || ''
@@ -17,13 +18,13 @@ const COMPARE_FIELDS = [
 ] as const
 
 // Normaliza um valor para comparação: '' / undefined viram null.
-function norm(v): any {
+function norm(v: unknown): unknown {
   if (v === undefined || v === null) return null
   if (typeof v === 'string') { const t = v.trim(); return t === '' ? null : t }
   return v
 }
 
-function sameValue(a: any, b: any): boolean {
+function sameValue(a: unknown, b: unknown): boolean {
   const x = norm(a), y = norm(b)
   if (x === null && y === null) return true
   if (x === null || y === null) return false
@@ -55,8 +56,8 @@ export async function POST(request: Request) {
     let text = await res.text()
     text = text.replace(/^﻿/, '') // remover BOM se houver
 
-    const Papa: any = (await import('papaparse')).default
-    const parsed = Papa.parse(text, { header: true, skipEmptyLines: true })
+    const Papa = (await import('papaparse')).default
+    const parsed = Papa.parse<Record<string, string>>(text, { header: true, skipEmptyLines: true })
     const rawRows = (parsed.data) || []
 
     // 2. Carregar patrimônio atual e ministérios
@@ -65,7 +66,7 @@ export async function POST(request: Request) {
       sb.from('ministries').select('id,name').eq('church_id', CHURCH_ID),
     ])
 
-    const byExternalId = new Map<string, any>(
+    const byExternalId = new Map<string, Tables<'patrimonio'>>(
       (pats || []).filter(p => p.external_id).map(p => [String(p.external_id), p])
     )
     const minByNorm = new Map<string, string>(
@@ -78,7 +79,7 @@ export async function POST(request: Request) {
       .select('*')
       .eq('church_id', CHURCH_ID)
       .eq('status', 'pendente')
-    const pendByKey = new Map<string, any>(
+    const pendByKey = new Map<string, Tables<'patrimonio_pending_changes'>>(
       (pendentes || []).map((p) => [(p.external_id || '') + '|' + p.change_type, p])
     )
 
@@ -90,8 +91,8 @@ export async function POST(request: Request) {
       change_type: string,
       external_id: string,
       patrimonio_id: string | null,
-      proposed_data: any,
-      current_data: any,
+      proposed_data: Json | null,
+      current_data: Json | null,
       diff_fields: string[],
     ) {
       const key = external_id + '|' + change_type
@@ -167,10 +168,10 @@ export async function POST(request: Request) {
       } else {
         const diff: string[] = []
         for (const f of COMPARE_FIELDS) {
-          if (!sameValue(existing[f], (proposed as any)[f])) diff.push(f)
+          if (!sameValue(existing[f], proposed[f])) diff.push(f)
         }
         if (diff.length > 0) {
-          const current: any = { external_id: existing.external_id }
+          const current: Record<string, Json> = { external_id: existing.external_id }
           for (const f of COMPARE_FIELDS) current[f] = existing[f] ?? null
           await upsertProposal('atualizar', m.external_id, existing.id, proposed, current, diff)
         }
@@ -180,7 +181,7 @@ export async function POST(request: Request) {
     // 4. IDs que existem no Gestoque mas sumiram da planilha
     for (const [extId, p] of byExternalId) {
       if (seen.has(extId)) continue
-      const current: any = { external_id: p.external_id }
+      const current: Record<string, Json> = { external_id: p.external_id }
       for (const f of COMPARE_FIELDS) current[f] = p[f] ?? null
       await upsertProposal('sumiu_planilha', extId, p.id, null, current, [])
     }

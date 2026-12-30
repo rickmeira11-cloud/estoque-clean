@@ -52,7 +52,7 @@ export default function MinisteriosAdminPage() {
   const [memForm, setMemForm] = useState(blankMem)
   const [saving, setSaving] = useState(false)
   const [uploading, setUploading] = useState(false)
-  const formRef  = useRef(null)
+  const formRef  = useRef<HTMLDivElement>(null)
   const firstRef = useRef<HTMLInputElement>(null)
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
@@ -115,8 +115,8 @@ export default function MinisteriosAdminPage() {
   const closeMin = useConfirmClose({ dirty: showMinForm && JSON.stringify(minForm) !== minSnap.current, busy: saving, active: showMinForm, onClose: () => setShowMinForm(false) })
   const closeMem = useConfirmClose({ dirty: showMemForm && JSON.stringify(memForm) !== memSnap.current, busy: saving, active: showMemForm, onClose: () => setShowMemForm(false) })
 
-  function openNewMin() { minSnap.current = JSON.stringify(blankMin); setEditMinId(null); setMinForm(blankMin); setError(null); setShowMinForm(true); setTimeout(() => { (formRef.current as any)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); firstRef.current?.focus() }, 100) }
-  function openEditMin(m: Ministry) { const initial = { name: m.name, description: m.description || '', meeting_schedule: m.meeting_schedule || '', location: m.location || '' }; minSnap.current = JSON.stringify(initial); setEditMinId(m.id); setMinForm(initial); setError(null); setShowMinForm(true); setTimeout(() => { (formRef.current as any)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); firstRef.current?.focus() }, 100) }
+  function openNewMin() { minSnap.current = JSON.stringify(blankMin); setEditMinId(null); setMinForm(blankMin); setError(null); setShowMinForm(true); setTimeout(() => { formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); firstRef.current?.focus() }, 100) }
+  function openEditMin(m: Ministry) { const initial = { name: m.name, description: m.description || '', meeting_schedule: m.meeting_schedule || '', location: m.location || '' }; minSnap.current = JSON.stringify(initial); setEditMinId(m.id); setMinForm(initial); setError(null); setShowMinForm(true); setTimeout(() => { formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); firstRef.current?.focus() }, 100) }
 
   async function saveMin() {
     if (!minForm.name.trim()) { setError('Nome obrigatório'); return }

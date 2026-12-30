@@ -34,7 +34,7 @@ const PERIOD_OPTS = [{ v: '30', l: '30 dias' }, { v: '90', l: '90 dias' }, { v: 
 
 export default function SistemaReports() {
   const { profile } = useProfile()
-  const churchName = (profile as any)?.church?.name || 'Igreja'
+  const churchName = profile?.church?.name || 'Igreja'
   const [period, setPeriod] = useState('90')
   const [rows, setRows] = useState<AuditRow[]>([])
   const [loading, setLoading] = useState(true)
@@ -51,7 +51,7 @@ export default function SistemaReports() {
       .gte('created_at', since.toISOString())
       .order('created_at', { ascending: false })
       .limit(5000)
-    setRows((data as any) || [])
+    setRows(data || [])
     setLoading(false)
   }
 

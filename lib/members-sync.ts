@@ -26,6 +26,12 @@ type Field = typeof DATA_FIELDS[number] | typeof META_FIELDS[number]
 export type Snapshot = Partial<Record<Field, unknown>>
 type Values = Record<string, unknown>
 
+// A coluna sheet_snapshot e jsonb: so um objeto vale como copia anterior. Qualquer outra coisa (texto, numero, lista)
+// equivale a nao ter copia, e a proxima execucao so regrava o snapshot, sem tocar nos dados.
+export function snapshotDoBanco(j: unknown): Snapshot | null {
+  return typeof j === 'object' && j !== null && !Array.isArray(j) ? (j as Snapshot) : null
+}
+
 export function toSnapshot(row: LinhaMembro): Snapshot {
   const snap: Snapshot = {}
   for (const f of [...DATA_FIELDS, ...META_FIELDS]) snap[f] = row[f]

@@ -1,3 +1,5 @@
+import type { SupabaseClient } from '@supabase/supabase-js'
+import type { Database } from '@/lib/supabase/database.types'
 // Helpers compartilhados para a planilha de patrimônio.
 // Usado tanto pela importação manual (client, page.tsx) quanto pelo
 // sync via propostas (server, /api/patrimonio/sync-planilha).
@@ -45,7 +47,7 @@ export function normalizeMinisterio(s: string): string {
 // faz SELECT para recuperar o id existente em vez de retornar null.
 // Reutilizado pelo sync da planilha e pela importação manual.
 export async function resolveMinistryId(
-  sb: any,
+  sb: SupabaseClient<Database>,
   churchId: string,
   nome: string,
   cache: Map<string, string>,

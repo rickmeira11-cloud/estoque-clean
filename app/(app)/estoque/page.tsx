@@ -12,6 +12,8 @@ import EstoqueParado from '@/components/dashboard/EstoqueParado'
 import Icon from '@/components/ui/Icon'
 import SearchInput from '@/components/ui/SearchInput'
 import StatusBadge from '@/components/ui/StatusBadge'
+import type { CellHookData } from 'jspdf-autotable'
+import { finalYDaTabela } from '@/lib/pdf-autotable'
 const S={ok:{label:'OK',tone:'success',color:'var(--ok)'},low:{label:'Baixo',tone:'warning',color:'var(--low)'},empty:{label:'Zerado',tone:'danger',color:'var(--empty)'}} as const
 const getStatus=(qty:number,min:number)=>qty===0?'empty':qty<=min?'low':'ok'
 const blank={name:'',category:'',type:'non_perishable',container:'',unit:'un',min_stock:'1',last_purchase_value:'',expiration_date:'',notes:'',barcode:''}
@@ -54,7 +56,7 @@ export default function EstoquePage() {
     createClient().from('product_location_balance').select('product_id,location_id,location_quantity').eq('church_id',profile.church_id).then(({data})=>{
       if(!data)return
       const m: Record<string,Set<string>>={};const bal: Record<string,number>={}
-      data.forEach((r:any)=>{
+      data.forEach(r=>{
         const key=r.product_id+'|'+r.location_id
         bal[key]=r.location_quantity
         if(!m[r.location_id])m[r.location_id]=new Set()
@@ -64,7 +66,7 @@ export default function EstoquePage() {
     })
   },[profile?.church_id])
   async function gerarListaCompras() {
-    const criticos = products.filter(p => p.quantity <= p.min_stock).sort((a:any,b:any) => {
+    const criticos = products.filter(p => p.quantity <= p.min_stock).sort((a,b) => {
       const ca = a.category||'Sem categoria'; const cb = b.category||'Sem categoria';
       return ca.localeCompare(cb) || a.name.localeCompare(b.name);
     });
@@ -84,8 +86,8 @@ export default function EstoquePage() {
     doc.text('Gerada em ' + today, 14, 26);
 
     // Agrupar por categoria
-    const grupos: Record<string, any[]> = {};
-    criticos.forEach((p:any) => {
+    const grupos: Record<string, Product[]> = {};
+    criticos.forEach(p => {
       const cat = p.category || 'Sem categoria';
       if (!grupos[cat]) grupos[cat] = [];
       grupos[cat].push(p);
@@ -101,7 +103,7 @@ export default function EstoquePage() {
 
       autoTable(doc, {
         head: [['Produto','Qtd atual','Mínimo','Comprar (sugerido)','Observações']],
-        body: itens.map((p:any) => [
+        body: itens.map(p => [
           p.name,
           p.quantity,
           p.min_stock,
@@ -113,7 +115,7 @@ export default function EstoquePage() {
         headStyles: { fillColor:[40,40,50], textColor:[200,200,200], fontStyle:'bold', fontSize:8 },
         alternateRowStyles: { fillColor:[248,248,250] },
         columnStyles: { 3:{fontStyle:'bold'}, 4:{minCellWidth:40} },
-        didParseCell: (data:any) => {
+        didParseCell: (data: CellHookData) => {
           if (data.section==='body' && data.column.index===1) {
             const qty = Number(data.cell.text[0]);
             if (qty === 0) data.cell.styles.textColor = [239,68,68];
@@ -122,12 +124,12 @@ export default function EstoquePage() {
         },
         margin: { left:14, right:14 },
       });
-      y = (doc as any).lastAutoTable.finalY + 8;
+      y = finalYDaTabela(doc) + 8;
     });
 
     // Rodape
     doc.setFontSize(8); doc.setTextColor(161,161,170); doc.setFont('helvetica','normal');
-    doc.text('Total de itens: ' + criticos.length + ' | ' + criticos.filter((p:any)=>p.quantity===0).length + ' zerado(s)', 14, doc.internal.pageSize.height - 10);
+    doc.text('Total de itens: ' + criticos.length + ' | ' + criticos.filter(p=>p.quantity===0).length + ' zerado(s)', 14, doc.internal.pageSize.height - 10);
     doc.text('Gestão Poiema', 196, doc.internal.pageSize.height - 10, {align:'right'});
 
     doc.save('lista-compras-' + new Date().toISOString().split('T')[0] + '.pdf');
@@ -146,7 +148,7 @@ export default function EstoquePage() {
     setLoading(true)
     const {data,error}=await createClient().from('products').select('*').eq('church_id',profile!.church_id).eq('is_active',true).order('name')
     console.log('[load] data:', data, 'error:', error)
-    if(data){setProducts(data as Product[]);setCategories([...new Set(data.map((p:any)=>p.category).filter(Boolean))].sort() as string[])}
+    if(data){setProducts(data as Product[]);setCategories([...new Set(data.map(p=>p.category).filter(Boolean))].sort() as string[])}
     setLoading(false)
   }
   function openNew(){setEditItem(null);setForm(blank);setFormSnapshot(blank);setFormError(null);setShowModal(true);setTimeout(()=>{formRef.current?.scrollIntoView({behavior:'instant',block:'nearest'});firstRef.current?.focus()},100)}
@@ -196,7 +198,7 @@ export default function EstoquePage() {
         <SearchInput value={search} onChange={setSearch} placeholder="Buscar..." />
         <select value={filterStatus} onChange={e=>setFilterStatus(e.target.value)}><option value="all">Todos os status</option><option value="ok">OK</option><option value="low">Baixo</option><option value="empty">Zerado</option></select>
         <select value={filterCat} onChange={e=>setFilterCat(e.target.value)}><option value="all">Todas as categorias</option>{categories.map(c=><option key={c} value={c}>{c}</option>)}</select>
-        <select value={filterLoc} onChange={e=>setFilterLoc(e.target.value)}><option value="all">Todos os depósitos</option>{locations.map((l:any)=><option key={l.id} value={l.id}>{l.name}</option>)}</select>
+        <select value={filterLoc} onChange={e=>setFilterLoc(e.target.value)}><option value="all">Todos os depósitos</option>{locations.map(l=><option key={l.id} value={l.id}>{l.name}</option>)}</select>
       </div>
       {loading?(<div style={{display:'flex',flexDirection:'column',gap:'8px'}}>{[1,2,3,4,5].map(i=><div key={i} className="skeleton" style={{height:'52px',borderRadius:'8px'}}/>)}</div>):(
         <Card className="ui-estoque">

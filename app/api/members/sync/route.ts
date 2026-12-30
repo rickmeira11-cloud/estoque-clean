@@ -3,11 +3,12 @@ import { withCronLog } from '@/lib/cron-log'
 import { createClient } from '@supabase/supabase-js'
 import { requireAdmin } from '@/lib/api-auth'
 import { mapRowMembro, type LinhaMembro } from '@/lib/members-planilha'
-import { latestByEmail, mergeMember, splitBlocked, toSnapshot } from '@/lib/members-sync'
+import { latestByEmail, mergeMember, snapshotDoBanco, splitBlocked, toSnapshot } from '@/lib/members-sync'
 import { appsScriptConfigFromEnv, fetchAppsScriptCsv, AppsScriptError } from '@/lib/apps-script-sheet'
 import { credentialsFromEnv, readSheetRows, SheetsError } from '@/lib/google-sheets'
 import type { Database, Json, TablesInsert, TablesUpdate } from '@/lib/supabase/database.types'
 import { mensagemDeErro } from '@/lib/erro'
+import type { Tables } from '@/lib/supabase/database.types'
 
 const CHURCH_ID = '8db14705-9da8-4844-8b01-a73845297831'
 
@@ -44,12 +45,12 @@ export async function POST(request: Request) {
     )
 
     // 1. Ler a planilha: Apps Script (privada), Sheets API (privada) ou, sem nenhum dos dois, o CSV publicado
-    let rawRows: any[]
+    let rawRows: Record<string, string>[]
     if (appsScript) {
       try {
         const text = await fetchAppsScriptCsv(appsScript)
-        const Papa: any = (await import('papaparse')).default
-        rawRows = (Papa.parse(text, { header: true, skipEmptyLines: true }).data as any[]) || []
+        const Papa = (await import('papaparse')).default
+        rawRows = Papa.parse<Record<string, string>>(text, { header: true, skipEmptyLines: true }).data || []
       } catch (e) {
         const status = e instanceof AppsScriptError ? e.status : 502
         return NextResponse.json({ ok: false, error: e instanceof AppsScriptError ? e.message : 'Falha ao ler a planilha pelo Apps Script' }, { status })
@@ -69,9 +70,9 @@ export async function POST(request: Request) {
       let text = await res.text()
       text = text.replace(/^﻿/, '') // remover BOM
 
-      const Papa: any = (await import('papaparse')).default
-      const parsed = Papa.parse(text, { header: true, skipEmptyLines: true })
-      rawRows = (parsed.data as any[]) || []
+      const Papa = (await import('papaparse')).default
+      const parsed = Papa.parse<Record<string, string>>(text, { header: true, skipEmptyLines: true })
+      rawRows = parsed.data || []
     }
 
     // E-mails que já existiam antes desta execução: é o que separa "novo" de "atualizado"
@@ -122,7 +123,7 @@ export async function POST(request: Request) {
     }
 
     // Membros como estavam antes desta execução
-    const existing = new Map<string, any>()
+    const existing = new Map<string, Tables<'members'>>()
     for (let from = 0; ; from += 1000) {
       const { data, error } = await sb
         .from('members')
@@ -171,7 +172,7 @@ export async function POST(request: Request) {
         continue
       }
 
-      const { changes, snapshotChanged, dataChanged, conflict, ignored } = mergeMember(current, snapshot)
+      const { changes, snapshotChanged, dataChanged, conflict, ignored } = mergeMember({ ...current, sheet_snapshot: snapshotDoBanco(current.sheet_snapshot) }, snapshot)
       if (!snapshotChanged) { unchanged++; continue }
 
       // O valor substituído é registrado ANTES de gravar: sem registro, não sobrescreve

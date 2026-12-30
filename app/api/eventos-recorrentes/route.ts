@@ -4,6 +4,7 @@ import { createClient } from '@supabase/supabase-js'
 import { requireAdmin } from '@/lib/api-auth'
 import type { Database } from '@/lib/supabase/database.types'
 import { mensagemDeErro } from '@/lib/erro'
+import type { Tables } from '@/lib/supabase/database.types'
 
 const CHURCH_ID = '8db14705-9da8-4844-8b01-a73845297831'
 
@@ -13,7 +14,7 @@ export async function GET(request: Request) {
   return Response.json({ ok: true, message: 'Job de eventos recorrentes. Use POST para executar.' })
 }
 
-function shouldCreate(rule: any, target: Date): boolean {
+function shouldCreate(rule: Tables<'recurring_events'>, target: Date): boolean {
   const targetWeekday = target.getDay()
   if (rule.weekday !== targetWeekday) return false
 

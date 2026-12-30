@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { mapRowMembro } from '@/lib/members-planilha'
-import { mergeMember, latestByEmail, toSnapshot, emailBlockHash, splitBlocked } from '@/lib/members-sync'
+import { mergeMember, latestByEmail, toSnapshot, emailBlockHash, splitBlocked, snapshotDoBanco } from '@/lib/members-sync'
 
 const linha = {
   'Carimbo de data/hora': '15/12/2026 21:30:00', 'Endereço de e-mail': 'ana@example.com', 'Nome completo': 'Ana Souza',
@@ -121,5 +121,18 @@ describe('lista de bloqueio (membros anonimizados)', () => {
   it('o resultado não carrega o e-mail bloqueado', () => {
     const r = splitBlocked(rows, blocked)
     expect(JSON.stringify(r)).not.toContain('bloqueado@')
+  })
+})
+
+describe('snapshotDoBanco', () => {
+  it('devolve o objeto gravado e trata qualquer outra coisa como sem copia anterior', () => {
+    const copia = { full_name: 'Pessoa Exemplo', email: 'a@example.invalid' }
+    expect(snapshotDoBanco(copia)).toBe(copia)
+    for (const v of [null, undefined, 'texto', 7, true, ['lista']]) expect(snapshotDoBanco(v)).toBeNull()
+  })
+  it('sem copia anterior o merge so registra o snapshot, sem tocar nos dados', () => {
+    const r = mergeMember({ full_name: 'Pessoa Exemplo', sheet_snapshot: snapshotDoBanco('lixo') }, { full_name: 'Outro Nome' })
+    expect(r.snapshotChanged).toBe(true)
+    expect(r.changes).toEqual({})
   })
 })

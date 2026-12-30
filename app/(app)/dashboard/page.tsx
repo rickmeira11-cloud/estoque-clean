@@ -15,6 +15,7 @@ import { bensARegularizar, contarDevolucoesVencidas, contarManutencoes, type Pen
 import { buscarItens, buscarResumo } from '@/lib/pendencias-api'
 import { bensVencidos } from '@/lib/pendencias-dashboard'
 import type { Product } from '@/types'
+import type { Tables } from '@/lib/supabase/database.types'
 
 // ── tipos ───────────────────────────────────────────────────────
 type Movement = {
@@ -24,6 +25,11 @@ type Movement = {
 }
 
 // ── helpers ─────────────────────────────────────────────────────
+// Formas das consultas do painel de patrimonio (so as colunas que o select traz)
+type BemDash = Pick<Tables<'patrimonio'>, 'id' | 'acquisition_value' | 'acquisition_date' | 'useful_life_years' | 'quantity' | 'nfe_key' | 'nfe_file_path' | 'physical_location' | 'location_id' | 'status'>
+type EmprestimoDash = { id: string; expected_return_date: string | null; patrimonio: { name: string; status: string } | null }
+type ManutDash = { patrimonio_id: string; date: string; next_maintenance_date: string | null; patrimonio: { name: string; is_active: boolean } | null }
+
 const COLOR_VARS = ['--brand','--ok','--low','--empty','--brand-light','--ok','--low','--info']
 const tooltipStyle = { background:'var(--bg-2)', border:'1px solid var(--border-md)', borderRadius:'8px', fontSize:'12px', color:'var(--text-1)' }
 
@@ -112,9 +118,9 @@ export default function DashboardPage() {
 
   const [products,  setProducts]  = useState<Product[]>([])
   const [movements, setMovements] = useState<Movement[]>([])
-  const [patItems,  setPatItems]  = useState<any[]>([])
-  const [emprestimos, setEmprestimos] = useState<any[]>([])
-  const [manutAvisos, setManutAvisos] = useState<any[]>([])
+  const [patItems,  setPatItems]  = useState<BemDash[]>([])
+  const [emprestimos, setEmprestimos] = useState<EmprestimoDash[]>([])
+  const [manutAvisos, setManutAvisos] = useState<ManutDash[]>([])
   const [loading,   setLoading]   = useState(true)
   const [period,    setPeriod]    = useState<'7d' | '30d' | '90d'>('90d')
 
@@ -196,7 +202,7 @@ export default function DashboardPage() {
     setEmprestimos((emps || []).filter((e) => e.patrimonio?.status === 'emprestado'))
 
     // Manutenção mais recente por bem → base do alerta de next_maintenance_date
-    const recentePorBem = new Map<string, any>()
+    const recentePorBem = new Map<string, ManutDash>()
     for (const m of (manuts || [])) {
       if (!recentePorBem.has(m.patrimonio_id)) recentePorBem.set(m.patrimonio_id, m)
     }

@@ -4,6 +4,12 @@ import { mensagemDeErro, nomeDoErro } from '@/lib/erro'
 
 const FORMATS = ['ean_13', 'ean_8', 'code_128', 'code_39', 'qr_code']
 
+// API nativa do navegador, ausente em parte deles (ex.: Safari); o TypeScript do projeto nao traz o tipo
+type DetectorNativo = {
+  new (opts: { formats: string[] }): { detect(src: HTMLVideoElement): Promise<{ rawValue: string }[]> }
+  getSupportedFormats(): Promise<string[]>
+}
+
 function cameraErrorMessage(e: unknown) {
   const nome = nomeDoErro(e)
   const detalhe = mensagemDeErro(e)
@@ -35,7 +41,7 @@ export default function BarcodeScanner({ onCode, onError, onCancel }: {
     }
 
     async function nativeDetector() {
-      const Detector = (window as any).BarcodeDetector
+      const Detector = (window as unknown as { BarcodeDetector?: DetectorNativo }).BarcodeDetector
       if (!Detector) return null
       try {
         const supported: string[] = await Detector.getSupportedFormats()
