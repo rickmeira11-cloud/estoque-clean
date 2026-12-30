@@ -3870,6 +3870,11 @@ export type Database = {
           tipo: string
         }[]
       }
+      relatorio_estoque_movimentacoes: {
+        Args: { p_church: string; p_fim?: string; p_inicio?: string }
+        Returns: Json
+      }
+      relatorio_estoque_saldo: { Args: { p_church: string }; Returns: Json }
       relatorio_link_criar: {
         Args: {
           p_church: string
@@ -3895,6 +3900,11 @@ export type Database = {
       relatorio_link_revogar: {
         Args: { p_id: string; p_user: string }
         Returns: boolean
+      }
+      relatorio_patrimonio_resumo: { Args: { p_church: string }; Returns: Json }
+      relatorio_presenca_cultos: {
+        Args: { p_church: string; p_fim?: string; p_inicio?: string }
+        Returns: Json
       }
     }
     Enums: {
