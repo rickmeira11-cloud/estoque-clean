@@ -11,6 +11,7 @@ import SearchInput from '@/components/ui/SearchInput'
 import StatusBadge, { ActiveBadge } from '@/components/ui/StatusBadge'
 import { useEffect, useState, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import type { TablesInsert } from '@/lib/supabase/database.types'
 import { REGRAS_UPLOAD, mensagemErroUpload } from '@/lib/upload-storage'
 import { BUCKET_ANEXOS, abrirAnexo, caminhoAnexo, removerArquivoAnexo, removerArquivosDoEvento } from '@/lib/anexos-evento'
 import { useProfile } from '@/hooks/useProfile'
@@ -206,7 +207,7 @@ export default function EventosPage() {
       if (token !== formToken.current) return
 
       const valMap: Record<string, string> = {}
-      for (const v of (values.data || []) as any[]) {
+      for (const v of (values.data || [])) {
         const def = defs.find(d => d.id === v.field_id)
         if (!def) continue
         if (def.field_type === 'number')  valMap[v.field_id] = v.value_number != null ? String(v.value_number) : ''
@@ -215,7 +216,7 @@ export default function EventosPage() {
         else valMap[v.field_id] = v.value_text || ''
       }
       const memMap: Record<string, string[]> = {}
-      for (const m of (mems.data || []) as any[]) {
+      for (const m of (mems.data || [])) {
         memMap[m.field_id] = [...(memMap[m.field_id] || []), m.member_id]
       }
       setCustomFieldDefs(defs)
@@ -320,7 +321,7 @@ export default function EventosPage() {
     ])
     const readError = values.error || mems.error
     if (readError) return 'Falha ao ler os valores atuais: ' + readError.message
-    const hasValue = new Set((values.data || []).map((v: any) => v.field_id))
+    const hasValue = new Set((values.data || []).map(v => v.field_id))
     const refused = 'o banco não confirmou a gravação'
 
     for (const def of customFieldDefs) {
@@ -328,12 +329,12 @@ export default function EventosPage() {
 
       if (def.field_type === 'member_relation') {
         const wanted = customMembers[def.id] || []
-        const current = (mems.data || []).filter((m: any) => m.field_id === def.id).map((m: any) => m.member_id as string)
+        const current = (mems.data || []).filter(m => m.field_id === def.id).map(m => m.member_id)
         const toAdd = wanted.filter(id => !current.includes(id))
         const toRemove = current.filter(id => !wanted.includes(id))
         // Primeiro entra quem é novo; só com isso confirmado sai quem foi retirado
         if (toAdd.length) {
-          const { data, error: err } = await (sb.from('event_field_members') as any)
+          const { data, error: err } = await sb.from('event_field_members')
             .insert(toAdd.map(mid => ({ event_id: eventId, field_id: def.id, member_id: mid }))).select('member_id')
           if (err || data?.length !== toAdd.length) return fail(err?.message)
         }
@@ -352,12 +353,12 @@ export default function EventosPage() {
         if (err || !data?.length) return fail(err?.message)
         continue
       }
-      const row: Record<string, unknown> = { event_id: eventId, field_id: def.id, value_text: null, value_number: null, value_boolean: null, value_date: null }
+      const row: TablesInsert<'event_field_values'> = { event_id: eventId, field_id: def.id, value_text: null, value_number: null, value_boolean: null, value_date: null }
       if (def.field_type === 'number') row.value_number = Number(raw)
       else if (def.field_type === 'boolean') row.value_boolean = raw === 'true'
       else if (def.field_type === 'date') row.value_date = raw
       else row.value_text = raw
-      const { data, error: err } = await (sb.from('event_field_values') as any).upsert(row, { onConflict: 'event_id,field_id' }).select('field_id')
+      const { data, error: err } = await sb.from('event_field_values').upsert(row, { onConflict: 'event_id,field_id' }).select('field_id')
       if (err || !data?.length) return fail(err?.message)
     }
     return null
@@ -389,7 +390,7 @@ export default function EventosPage() {
   async function onToggle(ev: Event) {
     if (ev.is_active && !(await confirmDialog({ title: 'Desativar evento', message: `Desativar "${ev.name}"?`, confirmLabel: 'Desativar' }))) return
     setActionError(null)
-    const res = await (createClient().from('events') as any).update({ is_active: !ev.is_active }).eq('id', ev.id).select('id')
+    const res = await createClient().from('events').update({ is_active: !ev.is_active }).eq('id', ev.id).select('id')
     if (!confirmed(res, ev.is_active ? 'Não foi possível desativar o evento' : 'Não foi possível ativar o evento')) return
     await load()
   }
@@ -406,9 +407,9 @@ export default function EventosPage() {
       const comDados = new Set<string>()
       for (const part of chunks(targets.map(e => e.id))) {
         for (const table of ['event_field_values', 'event_field_members', 'event_attachments', 'stock_movements'] as const) {
-          const { data, error: err } = await (sb.from(table) as any).select('event_id').in('event_id', part)
+          const { data, error: err } = await sb.from(table).select('event_id').in('event_id', part)
           if (err) throw new Error('Não foi possível verificar os dados dos eventos: ' + err.message)
-          ;(data || []).forEach((r: any) => r.event_id && comDados.add(r.event_id))
+          ;(data || []).forEach(r => r.event_id && comDados.add(r.event_id))
         }
       }
       const datas = targets.map(e => e.event_date).filter(Boolean).sort() as string[]
@@ -455,7 +456,7 @@ export default function EventosPage() {
     try {
       let changed = 0
       for (const part of chunks(targets.map(e => e.id))) {
-        const res = await (createClient().from('events') as any).update({ is_active: active }).in('id', part).select('id')
+        const res = await createClient().from('events').update({ is_active: active }).in('id', part).select('id')
         if (res.error) throw new Error(res.error.message)
         changed += res.data?.length || 0
       }
