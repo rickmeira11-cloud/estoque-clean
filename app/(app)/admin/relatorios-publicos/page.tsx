@@ -1,5 +1,5 @@
 'use client'
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { alertDialog, confirmDialog } from '@/components/ConfirmDialog'
 import Button from '@/components/ui/Button'
 import Card from '@/components/ui/Card'
@@ -35,10 +35,9 @@ export default function RelatoriosPublicosPage() {
   const [renovando, setRenovando] = useState<Link | null>(null)
   const [criado, setCriado] = useState<{ nome: string; url: string } | null>(null)
 
-  const carregar = useCallback(async () => {
+  async function carregar() {
     if (!profile?.church_id) return
-    setLoading(true)
-    const sb = createClient()
+    const sb = createClient() // `loading` já nasce true; recargas após criar/renovar/revogar atualizam a lista sem piscar
     const { data, error } = await sb
       .from('relatorio_links')
       .select('id, nome, escopo, created_by, created_at, expires_at, renovado_em, revoked_at, acessos, last_access_at')
@@ -55,9 +54,11 @@ export default function RelatoriosPublicosPage() {
     }
     setLinks(linhas.map(l => ({ ...l, criador: l.created_by && nomes[l.created_by] ? { name: nomes[l.created_by] } : null })))
     setLoading(false)
-  }, [profile?.church_id])
+  }
 
-  useEffect(() => { carregar() }, [carregar])
+  // Mesmo padrão das outras telas de cadastro: carrega quando a igreja do perfil fica conhecida
+  // eslint-disable-next-line react-hooks/set-state-in-effect, react-hooks/exhaustive-deps
+  useEffect(() => { if (profile?.church_id) carregar() }, [profile?.church_id])
 
   async function revogar(l: Link) {
     if (!(await confirmDialog({ title: 'Revogar link', message: `Revogar "${l.nome}"? Quem tem este link perde o acesso na hora. Não dá para desfazer; crie outro link se precisar.`, confirmLabel: 'Revogar', danger: true }))) return

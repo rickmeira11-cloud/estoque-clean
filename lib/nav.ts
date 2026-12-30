@@ -26,6 +26,7 @@ const ICON = {
   repeat:    'M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15',
   users:     'M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z',
   list:      'M4 6h16M4 12h16M4 18h7',
+  link:      'M10 13a5 5 0 007.07 0l3-3a5 5 0 00-7.07-7.07l-1.5 1.5M14 11a5 5 0 00-7.07 0l-3 3a5 5 0 007.07 7.07l1.5-1.5',
   alert:     'M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z',
   chart:     'M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z',
 }
@@ -62,6 +63,7 @@ export const NAV_GROUPS: NavGroup[] = [
     { href: '/admin/eventos-recorrentes', label: 'Eventos Recorrentes', icon: ICON.repeat,   access: 'admin' },
     { href: '/admin/igrejas',             label: 'Igrejas',             icon: ICON.building, access: 'admin' },
     { href: '/admin/usuarios',            label: 'Usuários',            icon: ICON.users,    access: 'admin' },
+    { href: '/admin/relatorios-publicos', label: 'Links de relatórios', icon: ICON.link, access: 'admin' },
   ] },
   { id: 'relatorios', label: 'Relatórios', icon: ICON.chart, items: [
     { href: '/relatorios?area=estoque', label: 'Estoque', icon: ICON.box },
