@@ -1609,6 +1609,142 @@ export type Database = {
           },
         ]
       }
+      relatorio_links: {
+        Row: {
+          acessos: number
+          church_id: string
+          created_at: string
+          created_by: string | null
+          escopo: string[]
+          expires_at: string
+          id: string
+          last_access_at: string | null
+          nome: string
+          renovado_em: string | null
+          revoked_at: string | null
+          revoked_by: string | null
+          token_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          acessos?: number
+          church_id: string
+          created_at?: string
+          created_by?: string | null
+          escopo: string[]
+          expires_at: string
+          id?: string
+          last_access_at?: string | null
+          nome: string
+          renovado_em?: string | null
+          revoked_at?: string | null
+          revoked_by?: string | null
+          token_hash: string
+        }
+        Update: {
+          acessos?: number
+          church_id?: string
+          created_at?: string
+          created_by?: string | null
+          escopo?: string[]
+          expires_at?: string
+          id?: string
+          last_access_at?: string | null
+          nome?: string
+          renovado_em?: string | null
+          revoked_at?: string | null
+          revoked_by?: string | null
+          token_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "relatorio_links_church_id_fkey"
+            columns: ["church_id"]
+            isOneToOne: false
+            referencedRelation: "churches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "relatorio_links_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "relatorio_links_revoked_by_fkey"
+            columns: ["revoked_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      relatorio_links_acessos: {
+        Row: {
+          acessado_em: string
+          church_id: string
+          id: number
+          ip_hash: string | null
+          link_id: string
+          relatorio: string
+        }
+        ComputedFields: never
+        Insert: {
+          acessado_em?: string
+          church_id: string
+          id?: never
+          ip_hash?: string | null
+          link_id: string
+          relatorio: string
+        }
+        Update: {
+          acessado_em?: string
+          church_id?: string
+          id?: never
+          ip_hash?: string | null
+          link_id?: string
+          relatorio?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "relatorio_links_acessos_church_id_fkey"
+            columns: ["church_id"]
+            isOneToOne: false
+            referencedRelation: "churches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "relatorio_links_acessos_link_id_fkey"
+            columns: ["link_id"]
+            isOneToOne: false
+            referencedRelation: "relatorio_links"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      relatorio_links_tentativas: {
+        Row: {
+          chave: string
+          falhas: number
+          janela: string
+          total: number
+        }
+        ComputedFields: never
+        Insert: {
+          chave: string
+          falhas?: number
+          janela: string
+          total?: number
+        }
+        Update: {
+          chave?: string
+          falhas?: number
+          janela?: string
+          total?: number
+        }
+        Relationships: []
+      }
       small_group_members: {
         Row: {
           created_at: string
@@ -3660,6 +3796,10 @@ export type Database = {
       }
     }
     Functions: {
+      _relatorio_pode_gerir: {
+        Args: { p_church: string; p_user: string }
+        Returns: boolean
+      }
       anonymize_member: {
         Args: { p_confirm_name: string; p_member_id: string }
         Returns: Json
@@ -3729,6 +3869,32 @@ export type Database = {
           qtd_vencido: number
           tipo: string
         }[]
+      }
+      relatorio_link_criar: {
+        Args: {
+          p_church: string
+          p_dias: number
+          p_escopo: string[]
+          p_hash: string
+          p_nome: string
+          p_user: string
+        }
+        Returns: string
+      }
+      relatorio_link_renovar: {
+        Args: { p_dias: number; p_id: string; p_user: string }
+        Returns: string
+      }
+      relatorio_link_resolver: {
+        Args: { p_hash: string; p_ip_hash: string; p_relatorio: string }
+        Returns: {
+          o_church_id: string
+          o_link_id: string
+        }[]
+      }
+      relatorio_link_revogar: {
+        Args: { p_id: string; p_user: string }
+        Returns: boolean
       }
     }
     Enums: {
