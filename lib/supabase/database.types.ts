@@ -3730,7 +3730,6 @@ export type Database = {
           tipo: string
         }[]
       }
-      unaccent: { Args: { "": string }; Returns: string }
     }
     Enums: {
       movement_type: "IN" | "OUT" | "ADJUSTMENT"
