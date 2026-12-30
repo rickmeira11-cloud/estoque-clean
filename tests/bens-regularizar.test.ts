@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
-import { bensARegularizar, semLocalizacao, semNotaFiscal } from '@/lib/patrimonio-pendencias'
+import { bensARegularizar, semLocalizacao, semNotaFiscal, type BemRegularizar } from '@/lib/patrimonio-pendencias'
 
-const completo = { nfe_key: 'x', acquisition_value: 10, physical_location: 'Sala', location_id: null }
+const completo: BemRegularizar = { nfe_key: 'x', acquisition_value: 10, physical_location: 'Sala', location_id: null }
 
 describe('bensARegularizar (mesma regra de pendencias_base)', () => {
   it('bem completo não conta', () => {
@@ -28,7 +28,7 @@ describe('bensARegularizar (mesma regra de pendencias_base)', () => {
     expect(bensARegularizar([{ ...completo, acquisition_value: null }]).semValor).toBe(1)
   })
   it('total é de bens distintos, não a soma das pendências', () => {
-    const nada = { nfe_key: null, nfe_file_path: null, acquisition_value: null, physical_location: null, location_id: null }
+    const nada: BemRegularizar = { nfe_key: null, nfe_file_path: null, acquisition_value: null, physical_location: null, location_id: null }
     const r = bensARegularizar([nada, { ...completo, acquisition_value: null }])
     expect(r).toEqual({ semNF: 1, semValor: 2, semLocal: 1, total: 2 })
   })
@@ -44,7 +44,7 @@ describe('semLocalizacao (Relatórios usa a mesma regra do banco)', () => {
     expect(semLocalizacao({ physical_location: null, location_id: 'abc' })).toBe(false)
   })
   it('é o mesmo critério da contagem do Dashboard', () => {
-    const bens = [{ physical_location: null, location_id: 'x' }, { physical_location: ' ', location_id: null }, { physical_location: 'A', location_id: null }]
+    const bens: BemRegularizar[] = [{ physical_location: null, location_id: 'x' }, { physical_location: ' ', location_id: null }, { physical_location: 'A', location_id: null }]
     expect(bens.filter(semLocalizacao).length).toBe(bensARegularizar(bens).semLocal)
   })
 })

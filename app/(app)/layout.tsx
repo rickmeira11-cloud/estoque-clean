@@ -6,7 +6,7 @@ import { useProfile } from '@/hooks/useProfile'
 import { useRouter, usePathname } from 'next/navigation'
 import { useEffect } from 'react'
 
-function RedirectIfMustChangePassword() {
+function RedirectIfMustChangePassword(): null {
   const { profile, loading } = useProfile()
   const router = useRouter()
   const pathname = usePathname()

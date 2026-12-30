@@ -9,7 +9,7 @@ describe('inscricaoValida', () => {
     expect(inscricaoValida({ ...ok, expirationTime: null })).toBe(true)
   })
   it('recusa o que nao e objeto', () => {
-    for (const v of [null, undefined, 'texto', 42, true, []]) expect(inscricaoValida(v)).toBe(false)
+    for (const v of [null, undefined, 'texto', 42, true, []] as unknown[]) expect(inscricaoValida(v)).toBe(false)
   })
   it('recusa sem endpoint, com endpoint vazio ou fora de texto', () => {
     expect(inscricaoValida({ keys: ok.keys })).toBe(false)

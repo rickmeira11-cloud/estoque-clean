@@ -52,7 +52,7 @@ import { ConfirmHost } from '@/components/ConfirmDialog'
 // ── dados inventados ───────────────────────────────────────────────────────
 const minist = [{ id: 'min-1', name: 'Louvor' }, { id: 'min-2', name: 'Mídia' }]
 const locais = [{ id: 'loc-1', name: 'Auditório' }]
-const base = { description: null, serial_number: null, barcode: null, location_id: null, ministry_id: null, nfe_key: null, nfe_file_path: null, notes: null, is_active: true, ministry: null, location: null }
+const base: Record<string, unknown> = { description: null, serial_number: null, barcode: null, location_id: null, ministry_id: null, nfe_key: null, nfe_file_path: null, notes: null, is_active: true, ministry: null, location: null }
 const bens = [
   { ...base, id: 'b3', name: 'Cadeiras', category: 'Mobiliário', status: 'emprestado', quantity: 10, acquisition_value: 200, acquisition_date: '2025-06-01', useful_life_years: 10, depreciation_rate: 10, physical_location: 'Depósito' },
   { ...base, id: 'b1', name: 'Mesa de som', category: 'Áudio', status: 'ativo', quantity: 1, acquisition_value: 1000, acquisition_date: '2024-12-28', useful_life_years: 10, depreciation_rate: 10, physical_location: 'Sala 1', ministry_id: 'min-1', ministry: { name: 'Louvor' }, external_id: 'PL-1', supplier: 'Loja Exemplo', serial_number: 'SN-100', nfe_key: '1'.repeat(44), nfe_file_path: 'church-1/100.pdf' },
@@ -71,13 +71,13 @@ const avisosManut = [
   { patrimonio_id: 'b2', date: '2026-12-01', next_maintenance_date: '2027-01-05', patrimonio: { name: 'Projetor', is_active: true } },
   { patrimonio_id: 'b2', date: '2026-06-01', next_maintenance_date: '2026-01-01', patrimonio: { name: 'Projetor', is_active: true } },
 ]
-const propostas = [
+const propostas: Record<string, unknown>[] = [
   { id: 'pc1', external_id: 'X-10', change_type: 'criar', status: 'pendente', patrimonio_id: null, diff_fields: null, current_data: null, proposed_data: { external_id: 'X-10', name: 'Amplificador', quantity: 2, acquisition_value: 800, ministry_id: 'min-1', description: 'Modelo teste' } },
   { id: 'pc2', external_id: 'PL-1', change_type: 'atualizar', status: 'pendente', patrimonio_id: 'b1', diff_fields: ['name', 'acquisition_value'], current_data: { name: 'Mesa de som', acquisition_value: 1000 }, proposed_data: { name: 'Mesa de som digital', acquisition_value: 1200 } },
   { id: 'pc3', external_id: 'X-3', change_type: 'sumiu_planilha', status: 'pendente', patrimonio_id: null, diff_fields: null, current_data: { name: 'Violão' }, proposed_data: null },
 ]
 const manutDetalhe = [{ id: 'ma1', date: '2026-11-02', description: 'Limpeza geral', cost: 80, performed_by: 'Técnico Exemplo', next_maintenance_date: '2026-12-10' }]
-const movsDetalhe = [{ id: 'mv9', type: 'emprestimo', responsible_person: 'Pessoa Teste', expected_return_date: '2026-12-20', actual_return_date: null, notes: 'Para o culto', created_at: '2026-12-01T15:00:00Z', from_ministry: null, to_ministry: { name: 'Louvor' } }]
+const movsDetalhe: Record<string, unknown>[] = [{ id: 'mv9', type: 'emprestimo', responsible_person: 'Pessoa Teste', expected_return_date: '2026-12-20', actual_return_date: null, notes: 'Para o culto', created_at: '2026-12-01T15:00:00Z', from_ministry: null, to_ministry: { name: 'Louvor' } }]
 
 const ESCRITAS = ['insert', 'update', 'delete']
 function responder(call: FakeCall): FakeResult {
@@ -116,9 +116,9 @@ beforeEach(() => {
     ...fake.client,
     storage: {
       from: (bucket: string) => ({
-        upload: async (path: string, _f: unknown, opts: unknown) => { h.uploads.push({ bucket, path, opts }); return { error: null } },
-        remove: async (paths: string[]) => { h.removidos.push(paths); return { data: paths.map(name => ({ name })), error: null } },
-        createSignedUrl: async () => ({ data: { signedUrl: 'https://exemplo.invalid/arquivo' }, error: null }),
+        upload: async (path: string, _f: unknown, opts: unknown): Promise<{ error: null }> => { h.uploads.push({ bucket, path, opts }); return { error: null } },
+        remove: async (paths: string[]): Promise<Record<string, unknown>> => { h.removidos.push(paths); return { data: paths.map(name => ({ name })), error: null } },
+        createSignedUrl: async (): Promise<Record<string, unknown>> => ({ data: { signedUrl: 'https://exemplo.invalid/arquivo' }, error: null }),
       }),
     },
   }
@@ -409,7 +409,7 @@ describe('Patrimônio — cadastro e edição', () => {
   it('falha ao remover o arquivo anterior depois de gravar: o bem fica salvo e o usuário é avisado', async () => {
     const client = h.client as { storage: { from: (b: string) => { remove: unknown } } }
     const original = client.storage.from
-    client.storage.from = (b: string) => ({ ...original(b), remove: async () => ({ data: null, error: { message: 'sem permissão' } }) }) as never
+    client.storage.from = (b: string) => ({ ...original(b), remove: async (): Promise<Record<string, unknown>> => ({ data: null, error: { message: 'sem permissão' } }) }) as never
     const user = novoUsuario()
     await abrirPagina()
     await abrirFicha(user, 'Mesa de som')

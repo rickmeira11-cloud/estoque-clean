@@ -64,7 +64,7 @@ vi.mock('@/lib/report-export', () => ({
 import Page from '@/app/(app)/relatorios/page'
 
 // ── dados inventados ───────────────────────────────────────────────────────
-const produtos = [
+const produtos: Record<string, unknown>[] = [
   { id: 'p3', name: 'Detergente', category: 'Limpeza', min_stock: 4, quantity: 10, unit: 'un', type: 'non_perishable', expiration_date: null, last_purchase_value: 5.5 },
   { id: 'p1', name: 'Arroz', category: 'Alimentos', min_stock: 5, quantity: 3, unit: 'kg', type: 'non_perishable', expiration_date: null, last_purchase_value: 20 },
   { id: 'p2', name: 'Café', category: 'Alimentos', min_stock: 2, quantity: 0, unit: 'un', type: 'perishable', expiration_date: '2027-03-10', last_purchase_value: null },
@@ -106,7 +106,7 @@ const auditoria = [
   { id: 'a1', action: 'create', entity: 'products', description: 'Produto criado', created_at: '2026-12-20T15:00:00Z', user_id: 'u1', user: { name: 'Pessoa Teste', email: 'pessoa@example.invalid' } },
   { id: 'a2', action: 'delete', entity: 'members', description: null, created_at: '2026-12-21T15:00:00Z', user_id: 'u2', user: null },
 ]
-const bens = [
+const bens: Record<string, unknown>[] = [
   { id: 'b1', name: 'Mesa de som', category: 'Som', ministry_id: null, ministry: null, status: 'ativo', acquisition_value: 1000, acquisition_date: '2024-12-28', useful_life_years: 10, quantity: 1, nfe_key: 'chave-b1', nfe_file_path: null, physical_location: 'Sala 1', location_id: null },
   { id: 'b2', name: 'Cadeiras', category: 'Mobiliário', ministry_id: null, ministry: null, status: 'emprestado', acquisition_value: null, acquisition_date: null, useful_life_years: null, quantity: 20, nfe_key: null, nfe_file_path: null, physical_location: '  ', location_id: null },
   { id: 'b3', name: 'Projetor', category: null, ministry_id: 'min-1', ministry: { name: 'Louvor' }, status: 'em_manutencao', acquisition_value: 2000, acquisition_date: '2026-06-28', useful_life_years: 5, quantity: 2, nfe_key: null, nfe_file_path: null, physical_location: '', location_id: null },

@@ -34,7 +34,7 @@ vi.mock('@/lib/report-export', () => ({
 }))
 vi.mock('@/lib/anexos-evento', async () => {
   const real = await vi.importActual<typeof import('@/lib/anexos-evento')>('@/lib/anexos-evento')
-  return { ...real, abrirAnexo: async (...args: unknown[]) => { h.anexos.push(args.slice(1)); return null } }
+  return { ...real, abrirAnexo: async (...args: unknown[]): Promise<null> => { h.anexos.push(args.slice(1)); return null } }
 })
 
 import IgrejaReports from '@/components/relatorios/IgrejaReports'
@@ -90,7 +90,7 @@ const eventos = [
   { id: 'ev4', name: 'Reunião da liderança', event_date: '2026-12-22', event_time: null, event_type_id: 't3' },
   { id: 'ev5', name: 'Evento avulso', event_date: '2026-12-23', event_time: null, event_type_id: null },
 ]
-const valoresCampo = [
+const valoresCampo: Record<string, unknown>[] = [
   { event_id: 'ev1', field_id: 'f1', value_number: 80, value_text: null },
   { event_id: 'ev1', field_id: 'f2', value_number: 20, value_text: null },
   { event_id: 'ev1', field_id: 'f3', value_number: 10, value_text: null },
@@ -362,7 +362,7 @@ describe('aba Eventos', () => {
   async function abrirEventos(d: Dados = completo) {
     const r = await abrir(d)
     await irPara(r.user, 'Eventos')
-    await screen.findByText('Eventos por tipo (5)', { selector: '.ui-panel-title' }).catch(() => null)
+    await screen.findByText('Eventos por tipo (5)', { selector: '.ui-panel-title' }).catch((): null => null)
     await waitFor(() => expect(document.querySelector('.skeleton')).toBeNull())
     return r
   }

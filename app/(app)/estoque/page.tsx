@@ -27,7 +27,7 @@ export default function EstoquePage() {
   const [filterCat,setFilterCat]=useState('all')
   const [filterLoc,setFilterLoc]=useState('all')
   const [locations,setLocations]=useState([])
-  const [productsByLoc,setProductsByLoc]=useState({})
+  const [productsByLoc,setProductsByLoc]=useState<Record<string, Set<string>>>({})
   const [locBalance,setLocBalance]=useState<Record<string,number>>({})
   const [sortCol,setSortCol]=useState('name')
   const [sortDir,setSortDir]=useState('asc')

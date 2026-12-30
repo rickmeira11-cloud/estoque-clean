@@ -42,7 +42,7 @@ export function usePushNotifications() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ subscription: sub.toJSON() })
       })
-      const data = await res.json().catch(() => null)
+      const data = await res.json().catch((): null => null)
       if (!res.ok || !data?.ok) {
         setSubscribed(false)
         await fail(res.status === 401 ? 'Sua sessão expirou. Entre novamente e tente de novo.'

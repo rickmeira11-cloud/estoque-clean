@@ -58,12 +58,12 @@ export default function SelecionarIgrejaPage() {
     }
   }
 
-  function select(churchId) {
+  function select(churchId: string) {
     localStorage.setItem(ACTIVE_CHURCH_KEY, churchId)
     window.location.href = '/dashboard'
   }
 
-  const ROLE_LABEL = { super_admin: 'Super Admin', admin: 'Admin', operator: 'Operador', viewer: 'Visualizador' }
+  const ROLE_LABEL: Record<string, string> = { super_admin: 'Super Admin', admin: 'Admin', operator: 'Operador', viewer: 'Visualizador' }
 
   if (loading) return (
     <div style={{ minHeight:'100vh', display:'flex', alignItems:'center', justifyContent:'center', background:'var(--bg)' }}>

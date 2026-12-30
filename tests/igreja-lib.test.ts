@@ -10,7 +10,7 @@ const membro = (o: Partial<Member> & { id: string }): Member => ({
   full_name: o.id, is_active: true, neighborhood: null, birth_date: null, phone: null, wants_to_serve_other_ministry: null,
   submitted_at: null, accepts_communication: null, wants_to_host_group: null, spouse_name: null, children_info: null, ...o,
 })
-const vazio = { members: [], ministries: [], ministryMembers: [], smallGroups: [], groupMembers: [] }
+const vazio: Parameters<typeof derivarIgreja>[0] = { members: [], ministries: [], ministryMembers: [], smallGroups: [], groupMembers: [] }
 
 describe('normalizeName / namesToBlock', () => {
   it('tira acento, pontuação e espaços repetidos; ordena os nomes do bloco', () => {
@@ -98,7 +98,7 @@ describe('periodRange', () => {
 describe('derivarEventos', () => {
   const tipos = [{ id: 't1', name: 'Culto' }, { id: 't2', name: 'Batismo' }]
   const campo = (id: string, event_type_id: string, field_key: string, field_type: string): EventTypeField => ({ id, event_type_id, field_key, label: field_key, field_type })
-  const base = { events: [], allFields: [], fieldValues: [], fieldMembers: [], attachments: [], memberNames: {} }
+  const base: Parameters<typeof derivarEventos>[1] = { events: [], allFields: [], fieldValues: [], fieldMembers: [], attachments: [], memberNames: {} }
 
   it('sem eventos: tudo vazio, sem quebrar', () => {
     const d = derivarEventos(tipos, base, '')
@@ -127,7 +127,7 @@ describe('derivarEventos', () => {
   })
 
   it('atas: usa o primeiro campo de texto longo por tipo e filtra pela busca sem diferenciar maiúsculas', () => {
-    const dados = {
+    const dados: Parameters<typeof derivarEventos>[1] = {
       ...base,
       events: [{ id: 'e1', name: 'R1', event_date: '2026-12-01', event_time: null, event_type_id: 't1' }, { id: 'e2', name: 'R2', event_date: '2026-12-02', event_time: null, event_type_id: 't1' }],
       allFields: [campo('f1', 't1', 'ata', 'textarea'), campo('f2', 't1', 'ata2', 'textarea')],

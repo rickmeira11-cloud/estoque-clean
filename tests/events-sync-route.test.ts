@@ -33,8 +33,8 @@ function builder(rows: any[], tableName: string, isCalendar: boolean) {
 vi.mock('@supabase/supabase-js', () => ({
   createClient: (url: string) => ({
     storage: { from: () => ({
-      list: async (folder: string) => ({ data: (world.files[folder] || []).map(n => ({ name: n, id: 'f-' + n })), error: null }),
-      remove: async (paths: string[]) => world.storageRemoveError ? { data: null, error: { message: world.storageRemoveError } } : (world.removedFiles.push(...paths), { data: paths.map(p => ({ name: p })), error: null }),
+      list: async (folder: string): Promise<Record<string, unknown>> => ({ data: (world.files[folder] || []).map(n => ({ name: n, id: 'f-' + n })), error: null }),
+      remove: async (paths: string[]): Promise<Record<string, unknown>> => world.storageRemoveError ? { data: null, error: { message: world.storageRemoveError } } : (world.removedFiles.push(...paths), { data: paths.map(p => ({ name: p })), error: null }),
     }) },
     from: (t: string) => {
       if (url === 'http://calendar') return builder(world.calendar, t, true)
@@ -43,7 +43,7 @@ vi.mock('@supabase/supabase-js', () => ({
     },
   }),
 }))
-vi.mock('@/lib/api-auth', () => ({ requireAdmin: async () => ({ userId: null }) }))
+vi.mock('@/lib/api-auth', () => ({ requireAdmin: async (): Promise<{ userId: string | null }> => ({ userId: null }) }))
 vi.mock('@/lib/cron-log', () => ({ withCronLog: async (_j: string, _r: Request, h: () => Promise<Response>) => h() }))
 vi.mock('@/lib/datas', () => ({ todayInSaoPaulo: () => '2026-12-16' }))
 

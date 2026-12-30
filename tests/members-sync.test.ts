@@ -91,7 +91,7 @@ describe('mergeMember com campos travados no app (app_locked_fields)', () => {
 })
 
 describe('membro criado manualmente (sem sheet_snapshot) e depois visto na planilha', () => {
-  const manual = { full_name: 'Maria', phone: '999', birth_date: null, sheet_snapshot: null, submitted_at: '2026-12-16T10:00:00Z' }
+  const manual: Record<string, string | null> = { full_name: 'Maria', phone: '999', birth_date: null, sheet_snapshot: null, submitted_at: '2026-12-16T10:00:00Z' }
   const linha = { full_name: 'Maria Souza', phone: '111', birth_date: '1990-01-02', submitted_at: '2026-12-10T10:00:00+00:00', source_row_id: 'x' }
   it('só registra a cópia da planilha: não altera dados nem gera conflito', () => {
     const r = mergeMember(manual as any, linha as any)

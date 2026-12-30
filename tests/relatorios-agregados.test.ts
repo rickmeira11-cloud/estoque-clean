@@ -9,7 +9,7 @@ const mov = (id: string, type: string, quantity: number, day: string, name: stri
   product: { name, category: 'Limpeza' }, location: loc ? { id: loc, name: loc } : null,
 })
 
-const base = {
+const base: Parameters<typeof derivarEstoque>[0] = {
   products: [prod('p1', 'Detergente', 5), prod('p2', 'Arroz', 2)],
   movements: [
     mov('m1', 'in', 10, '2026-12-01', 'Detergente', 'Deposito A'),

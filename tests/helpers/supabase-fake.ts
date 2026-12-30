@@ -22,7 +22,7 @@ export function createFakeSupabase(resolve: (call: FakeCall) => FakeResult) {
           if (prop === 'then') {
             return (ok: (v: unknown) => unknown, fail?: (e: unknown) => unknown) =>
               Promise.resolve()
-                .then(() => ({ data: null, count: null, error: null, ...resolve(call) }))
+                .then((): Record<string, unknown> => ({ data: null, count: null, error: null, ...resolve(call) }))
                 .then(ok, fail)
           }
           return (...args: unknown[]) => {

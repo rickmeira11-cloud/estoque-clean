@@ -15,6 +15,7 @@ import { useConfirmClose } from '@/hooks/useConfirmClose'
 import { confirmDialog } from '@/components/ConfirmDialog'
 import { unlockConfirmOptions, restoreFromSnapshot, changedFields, auditFieldNames, filledFieldNames, mergeLocked, unlockField, memberOrigin, isAnonymized, nameMatches, anonymizeErrorMessage, type AnonymizePreview, filterMembers, distinctValues, splitMinistries, NO_FILTERS, type MemberFilters } from '@/lib/members-gestao'
 import { mensagemDeErro } from '@/lib/erro'
+import type { TablesInsert } from '@/lib/supabase/database.types'
 
 type Member = {
   id: string
@@ -392,7 +393,7 @@ export default function MembrosPage() {
       return
     }
 
-    const payload = {
+    const payload: TablesInsert<'members'> = {
       church_id: profile.church_id,
       source_row_id: null,
       submitted_at: new Date().toISOString(),

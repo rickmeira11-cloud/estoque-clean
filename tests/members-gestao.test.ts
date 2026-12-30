@@ -29,8 +29,9 @@ describe('origem', () => {
 })
 
 describe('filtros', () => {
-  const base = { is_active: true, neighborhood: null, small_group: null, serves_in_ministry: null }
-  const ms = [
+  type Linha = { id: string; is_active: boolean; neighborhood: string | null; small_group: string | null; serves_in_ministry: string | null }
+  const base: Omit<Linha, 'id'> = { is_active: true, neighborhood: null, small_group: null, serves_in_ministry: null }
+  const ms: Linha[] = [
     { ...base, id: '1', neighborhood: 'Centro', small_group: 'Grupo A', serves_in_ministry: 'Louvor, Mídia' },
     { ...base, id: '2', is_active: false, neighborhood: 'centro ' },
     { ...base, id: '3', neighborhood: 'Vila', small_group: 'Grupo B', serves_in_ministry: 'Mídia' },
@@ -50,7 +51,7 @@ describe('filtros', () => {
 describe('auditoria sem valores', () => {
   it('só nomes dos campos, ordenados', () => expect(auditFieldNames(['phone', 'city'])).toEqual({ fields: ['city', 'phone'] }))
   it('cadastro novo: nomes dos campos preenchidos, sem controle nem vazios', () => {
-    const p = { church_id: 'x', source_row_id: null, submitted_at: 't', email: 'a@example.invalid', full_name: 'Fulano', phone: '', city: null, is_active: true }
+    const p: Record<string, string | boolean | null> = { church_id: 'x', source_row_id: null, submitted_at: 't', email: 'a@example.invalid', full_name: 'Fulano', phone: '', city: null, is_active: true }
     expect(filledFieldNames(p)).toEqual(['email', 'full_name', 'is_active'])
   })
   it('nenhum valor aparece no resultado', () => {
