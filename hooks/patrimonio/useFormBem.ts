@@ -79,26 +79,30 @@ export function useFormBem({ profile, items, recarregar, reabrirFicha }: Opcoes)
     if (!form.name.trim()) { setFormError('Nome é obrigatório'); return }
     setSaving(true); setFormError(null)
     const sb = createClient()
-    // arquivos de NF-e substituidos/removidos: storage primeiro; se falhar, nada e salvo
-    for (const caminho of [...new Set(nfeParaRemover.current)].filter(c => c !== form.nfe_file_path)) {
-      const del = await removerArquivoAnexo(sb, caminho, BUCKET_NFE)
-      if ('erro' in del) { setFormError('Não foi possível remover o arquivo anterior da nota fiscal: ' + del.erro); setSaving(false); return }
-    }
-    nfeParaRemover.current = []
+    // arquivos de NF-e substituidos/removidos: so saem do storage depois que o banco confirma a gravacao
+    const obsoletos = [...new Set(nfeParaRemover.current)].filter(c => c !== form.nfe_file_path)
     const payload = payloadDoForm(form, profile!.church_id)
 
+    let aviso = ''
     if (editItem) {
       const falha = erroDeGravacao(await sb.from('patrimonio').update(payload).eq('id', editItem.id).select('id'))
       if (falha) { setFormError(falha); setSaving(false); return }
-      setSuccess('Bem atualizado!')
+      aviso = 'Bem atualizado!'
       await registrarAuditoria(sb, profile!, 'update_patrimonio', 'Editou ' + payload.name)
     } else {
       const falha = erroDeGravacao(await sb.from('patrimonio').insert(payload).select('id'))
       if (falha) { setFormError(falha); setSaving(false); return }
-      setSuccess('Bem cadastrado!')
+      aviso = 'Bem cadastrado!'
       await registrarAuditoria(sb, profile!, 'create_patrimonio', 'Cadastrou ' + payload.name)
     }
 
+    // limpeza do storage: se falhar, o bem ja esta salvo; avisa em vez de desfazer
+    nfeParaRemover.current = []
+    for (const caminho of obsoletos) {
+      const del = await removerArquivoAnexo(sb, caminho, BUCKET_NFE)
+      if ('erro' in del) { aviso += ' Porém não foi possível remover o arquivo anterior da nota fiscal.'; break }
+    }
+    setSuccess(aviso)
     setShowModal(false); setForm(FORM_VAZIO); setEditItem(null)
     setTimeout(() => setSuccess(''), 3000)
     const items2 = await recarregar()

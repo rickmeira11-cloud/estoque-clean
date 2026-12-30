@@ -55,7 +55,10 @@ export default function PatrimonioPage() {
   return (
     <div className="ui-page-wide">
       {detail ? (
+        <>
+        {form.success && <div className="ui-alert ui-alert-success" role="status"><Icon name="success" />{form.success}</div>}
         <FichaBem item={detail} onBack={() => { setDetail(null); recarregar() }} onEdit={form.editarDaFicha} isAdmin={isAdmin} profile={profile!}/>
+        </>
       ) : (
       <>
       {/* Header */}

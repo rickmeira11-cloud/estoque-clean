@@ -381,7 +381,7 @@ describe('Patrimônio — cadastro e edição', () => {
     expect((semAudit()[0].dados as { nfe_file_path: string }).nfe_file_path).toMatch(/^church-1\/\d+\.pdf$/)
   })
 
-  it('remover o arquivo da nota apaga do storage ANTES de gravar; se a remoção falhar, nada é gravado', async () => {
+  it('remover o arquivo da nota grava o bem e só então apaga o arquivo do storage', async () => {
     const user = novoUsuario()
     await abrirPagina()
     await abrirFicha(user, 'Mesa de som')
@@ -393,7 +393,20 @@ describe('Patrimônio — cadastro e edição', () => {
     expect((semAudit()[0].dados as { nfe_file_path: unknown }).nfe_file_path).toBeNull()
   })
 
-  it('falha ao remover o arquivo anterior: mostra o erro e não grava o bem', async () => {
+  it('se o banco não confirma a gravação, o arquivo anterior da nota NÃO é apagado do storage', async () => {
+    h.falhar = c => (c.table === 'patrimonio' ? 'vazio' : null)
+    const user = novoUsuario()
+    await abrirPagina()
+    await abrirFicha(user, 'Mesa de som')
+    await user.click(botao('Editar'))
+    await user.click(botao('Remover arquivo'))
+    await user.click(botao('Atualizar'))
+    await settle()
+    expect(screen.getByText('o banco não confirmou a gravação')).toBeTruthy()
+    expect(h.removidos).toEqual([])
+  })
+
+  it('falha ao remover o arquivo anterior depois de gravar: o bem fica salvo e o usuário é avisado', async () => {
     const client = h.client as { storage: { from: (b: string) => { remove: unknown } } }
     const original = client.storage.from
     client.storage.from = (b: string) => ({ ...original(b), remove: async () => ({ data: null, error: { message: 'sem permissão' } }) }) as never
@@ -404,8 +417,8 @@ describe('Patrimônio — cadastro e edição', () => {
     await user.click(botao('Remover arquivo'))
     await user.click(botao('Atualizar'))
     await settle()
-    expect(screen.getByText(/Não foi possível remover o arquivo anterior da nota fiscal: sem permissão/)).toBeTruthy()
-    expect(escritas()).toEqual([])
+    expect((semAudit()[0].dados as { nfe_file_path: unknown }).nfe_file_path).toBeNull()
+    expect(screen.getByText(/Bem atualizado! Porém não foi possível remover o arquivo anterior da nota fiscal\./)).toBeTruthy()
   })
 })
 
