@@ -6,7 +6,18 @@ export const ROTULOS_RELATORIO: Record<Relatorio, string> = {
   estoque_movimentacoes: 'Estoque: movimentações',
   patrimonio_resumo: 'Patrimônio (só quantidades)',
   presenca_cultos: 'Presença nos cultos',
+  igreja_membros: 'Igreja: membros (só números)',
+  igreja_ministerios: 'Igreja: ministérios (só números)',
+  igreja_grupos: 'Igreja: 2ou+ (só números)',
+  igreja_eventos: 'Igreja: eventos e batizados (só números)',
 }
+
+// Como o modal de criação agrupa os relatórios. A Igreja nasce desmarcada: dados de membros só vão para um link se alguém marcar.
+export const GRUPOS_RELATORIO: { titulo: string; itens: readonly Relatorio[]; marcadosDeInicio: boolean }[] = [
+  { titulo: 'Estoque, patrimônio e cultos', itens: ['estoque_saldo', 'estoque_movimentacoes', 'patrimonio_resumo', 'presenca_cultos'], marcadosDeInicio: true },
+  { titulo: 'Igreja (só números, sem nomes de pessoas)', itens: ['igreja_membros', 'igreja_ministerios', 'igreja_grupos', 'igreja_eventos'], marcadosDeInicio: false },
+]
+export const ESCOPO_INICIAL: Relatorio[] = GRUPOS_RELATORIO.filter(g => g.marcadosDeInicio).flatMap(g => [...g.itens])
 
 export const VALIDADE_PADRAO_DIAS = 30
 export const VALIDADE_MAXIMA_DIAS = 90

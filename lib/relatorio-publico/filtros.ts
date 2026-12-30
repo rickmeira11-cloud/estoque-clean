@@ -1,11 +1,14 @@
 // Lista fechada do que a rota publica aceita. Tudo o que nao esta aqui (igreja, ids, colunas, ordenacao, texto livre) e ignorado.
 // A igreja nunca vem do pedido: sai do link, resolvido no servidor.
 
-export const RELATORIOS = ['estoque_saldo', 'estoque_movimentacoes', 'patrimonio_resumo', 'presenca_cultos'] as const
+export const RELATORIOS = [
+  'estoque_saldo', 'estoque_movimentacoes', 'patrimonio_resumo', 'presenca_cultos',
+  'igreja_membros', 'igreja_ministerios', 'igreja_grupos', 'igreja_eventos',
+] as const
 export type Relatorio = (typeof RELATORIOS)[number]
 export type Chamada = Relatorio | 'indice'
 
-const COM_PERIODO: readonly Chamada[] = ['estoque_movimentacoes', 'presenca_cultos']
+const COM_PERIODO: readonly Chamada[] = ['estoque_movimentacoes', 'presenca_cultos', 'igreja_eventos']
 export const PERIODO_MAXIMO_DIAS = 366
 
 export type Requisicao = { token: string; relatorio: Chamada; inicio?: string; fim?: string }

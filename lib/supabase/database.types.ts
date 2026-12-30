@@ -3796,6 +3796,15 @@ export type Database = {
       }
     }
     Functions: {
+      _relatorio_agrupar: {
+        Args: {
+          p_min?: number
+          p_nomes: string[]
+          p_outros?: string
+          p_valores: number[]
+        }
+        Returns: Json
+      }
       _relatorio_pode_gerir: {
         Args: { p_church: string; p_user: string }
         Returns: boolean
@@ -3875,6 +3884,16 @@ export type Database = {
         Returns: Json
       }
       relatorio_estoque_saldo: { Args: { p_church: string }; Returns: Json }
+      relatorio_igreja_eventos: {
+        Args: { p_church: string; p_fim?: string; p_inicio?: string }
+        Returns: Json
+      }
+      relatorio_igreja_grupos: { Args: { p_church: string }; Returns: Json }
+      relatorio_igreja_membros: { Args: { p_church: string }; Returns: Json }
+      relatorio_igreja_ministerios: {
+        Args: { p_church: string }
+        Returns: Json
+      }
       relatorio_link_criar: {
         Args: {
           p_church: string

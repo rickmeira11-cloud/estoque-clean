@@ -9,8 +9,8 @@ import StatusBadge from '@/components/ui/StatusBadge'
 import Table from '@/components/ui/Table'
 import { useProfile } from '@/hooks/useProfile'
 import { createClient } from '@/lib/supabase/client'
-import { RELATORIOS, type Relatorio } from '@/lib/relatorio-publico/filtros'
-import { ROTULOS_RELATORIO, VALIDADE_MAXIMA_DIAS, VALIDADE_PADRAO_DIAS, statusDoLink, urlDoLink, type StatusLink } from '@/lib/relatorio-publico/admin'
+import { type Relatorio } from '@/lib/relatorio-publico/filtros'
+import { ESCOPO_INICIAL, GRUPOS_RELATORIO, ROTULOS_RELATORIO, VALIDADE_MAXIMA_DIAS, VALIDADE_PADRAO_DIAS, statusDoLink, urlDoLink, type StatusLink } from '@/lib/relatorio-publico/admin'
 
 type Link = {
   id: string; nome: string; escopo: string[]; created_at: string; expires_at: string; renovado_em: string | null
@@ -110,7 +110,7 @@ export default function RelatoriosPublicosPage() {
 
 function NovoLink({ churchId, onClose, onCriado }: { churchId: string; onClose: () => void; onCriado: (nome: string, url: string) => void }) {
   const [nome, setNome] = useState('')
-  const [escopo, setEscopo] = useState<Relatorio[]>([...RELATORIOS])
+  const [escopo, setEscopo] = useState<Relatorio[]>([...ESCOPO_INICIAL])
   const [dias, setDias] = useState(VALIDADE_PADRAO_DIAS)
   const [salvando, setSalvando] = useState(false)
   const [erro, setErro] = useState('')
@@ -141,12 +141,18 @@ function NovoLink({ churchId, onClose, onCriado }: { churchId: string; onClose: 
         </div>
         <div>
           <span className="ui-label">Relatórios liberados *</span>
-          {RELATORIOS.map(r => (
-            <label key={r} style={{ display: 'flex', gap: 8, alignItems: 'center', padding: '4px 0' }}>
-              <input type="checkbox" checked={escopo.includes(r)} onChange={e => setEscopo(s => e.target.checked ? [...s, r] : s.filter(x => x !== r))} />
-              {ROTULOS_RELATORIO[r]}
-            </label>
+          {GRUPOS_RELATORIO.map(g => (
+            <fieldset key={g.titulo} style={{ border: 'none', padding: 0, margin: '0 0 8px' }}>
+              <legend className="ui-hint" style={{ margin: '4px 0' }}>{g.titulo}</legend>
+              {g.itens.map(r => (
+                <label key={r} style={{ display: 'flex', gap: 8, alignItems: 'center', padding: '4px 0' }}>
+                  <input type="checkbox" checked={escopo.includes(r)} onChange={e => setEscopo(s => e.target.checked ? [...s, r] : s.filter(x => x !== r))} />
+                  {ROTULOS_RELATORIO[r]}
+                </label>
+              ))}
+            </fieldset>
           ))}
+          <div className="ui-hint">Os de Igreja mostram só contagens; categorias com menos de 5 pessoas são somadas em "Outros". Quem tem o link vê esses números: marque só o necessário.</div>
         </div>
         <div>
           <label className="ui-label" htmlFor="rp-dias">Validade</label>

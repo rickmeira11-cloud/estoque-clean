@@ -35,9 +35,16 @@ describe('token', () => {
 })
 
 describe('lerRequisicao (lista fechada)', () => {
-  it('aceita os 4 relatorios e o indice', () => {
-    for (const r of ['estoque_saldo', 'estoque_movimentacoes', 'patrimonio_resumo', 'presenca_cultos', 'indice']) {
+  it('aceita os 8 relatorios e o indice', () => {
+    for (const r of ['estoque_saldo', 'estoque_movimentacoes', 'patrimonio_resumo', 'presenca_cultos', 'igreja_membros', 'igreja_ministerios', 'igreja_grupos', 'igreja_eventos', 'indice']) {
       expect(lerRequisicao({ token: T, relatorio: r })).toEqual({ token: T, relatorio: r })
+    }
+  })
+  it('periodo vale em igreja_eventos e e descartado nos demais relatorios da Igreja', () => {
+    expect(lerRequisicao({ token: T, relatorio: 'igreja_eventos', inicio: '2026-12-01', fim: '2026-12-30' })).toEqual({ token: T, relatorio: 'igreja_eventos', inicio: '2026-12-01', fim: '2026-12-30' })
+    expect(lerRequisicao({ token: T, relatorio: 'igreja_eventos', inicio: '2025-01-01', fim: '2026-12-30' })).toBeNull() // mais de 366 dias
+    for (const r of ['igreja_membros', 'igreja_ministerios', 'igreja_grupos']) {
+      expect(lerRequisicao({ token: T, relatorio: r, inicio: '2026-12-01', fim: '2026-12-30' })).toEqual({ token: T, relatorio: r })
     }
   })
   it('recusa corpo, token e relatorio fora da lista', () => {

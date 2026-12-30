@@ -74,6 +74,18 @@ describe('POST /api/p/dados', () => {
     expect(j.ok).toBe(true); expect(j.meta.escopo).toEqual(['estoque_saldo']); expect(j.dados).toBeUndefined()
     expect(estado.chamadas.map(c => c.fn)).toEqual(['relatorio_link_resolver'])
   })
+  it('Igreja: cada relatorio chama a sua funcao so com a igreja do link; so eventos recebe periodo', async () => {
+    estado.link = { nome: 'Painel', escopo: ['igreja_membros', 'igreja_ministerios', 'igreja_grupos', 'igreja_eventos'], expires_at: '2027-01-30T00:00:00Z' }
+    for (const [rel, fn] of [['igreja_membros', 'relatorio_igreja_membros'], ['igreja_ministerios', 'relatorio_igreja_ministerios'], ['igreja_grupos', 'relatorio_igreja_grupos']] as const) {
+      estado.chamadas.length = 0
+      const r = await pedir({ token: TOKEN, relatorio: rel, inicio: '2026-12-01', fim: '2026-12-30', church_id: 'outra' })
+      expect(r.status).toBe(200)
+      expect(chamou(fn)?.args).toEqual({ p_church: 'igreja-do-link' })
+    }
+    estado.chamadas.length = 0
+    await pedir({ token: TOKEN, relatorio: 'igreja_eventos', inicio: '2026-12-01', fim: '2026-12-30' })
+    expect(chamou('relatorio_igreja_eventos')?.args).toEqual({ p_church: 'igreja-do-link', p_inicio: '2026-12-01', p_fim: '2026-12-30' })
+  })
   it('periodo vai so para os relatorios com periodo', async () => {
     await pedir({ token: TOKEN, relatorio: 'presenca_cultos', inicio: '2026-10-01', fim: '2026-12-01' })
     expect(chamou('relatorio_presenca_cultos')?.args).toEqual({ p_church: 'igreja-do-link', p_inicio: '2026-10-01', p_fim: '2026-12-01' })

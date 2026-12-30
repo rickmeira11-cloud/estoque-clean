@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { lerCriacao, lerAcao, statusDoLink, urlDoLink, erroDoBanco, mesmaOrigem, idValido } from '@/lib/relatorio-publico/admin'
+import { RELATORIOS } from '@/lib/relatorio-publico/filtros'
+import { ESCOPO_INICIAL, GRUPOS_RELATORIO, ROTULOS_RELATORIO, lerCriacao, lerAcao, statusDoLink, urlDoLink, erroDoBanco, mesmaOrigem, idValido } from '@/lib/relatorio-publico/admin'
 
 const IGREJA = '8db14705-9da8-4844-8b01-a73845297831'
 const ok = { church_id: IGREJA, nome: '  Painel  ', escopo: ['estoque_saldo', 'presenca_cultos'], dias: 30 }
@@ -13,6 +14,18 @@ describe('lerCriacao', () => {
       { ...ok, nome: 5 }, { ...ok, escopo: [] }, { ...ok, escopo: 'estoque_saldo' }, { ...ok, escopo: ['membros'] }, { ...ok, escopo: ['estoque_saldo', 'indice'] },
       { ...ok, dias: 0 }, { ...ok, dias: 91 }, { ...ok, dias: 1.5 }, { ...ok, dias: '30' }, { ...ok, dias: null }]
     for (const r of ruins) expect(lerCriacao(r).ok).toBe(false)
+  })
+  it('aceita os relatorios da Igreja, que nao vem marcados de inicio', () => {
+    const r = lerCriacao({ ...ok, escopo: ['igreja_membros', 'igreja_eventos'] })
+    expect(r.ok && r.valor.escopo).toEqual(['igreja_membros', 'igreja_eventos'])
+    expect(ESCOPO_INICIAL.some(e => e.startsWith('igreja_'))).toBe(false)
+    expect(ESCOPO_INICIAL.length).toBe(4)
+    expect(lerCriacao({ ...ok, escopo: ['igreja_membros', 'membros'] }).ok).toBe(false)
+  })
+  it('todo relatorio tem rotulo e pertence a exatamente um grupo do modal', () => {
+    const todos = GRUPOS_RELATORIO.flatMap(g => [...g.itens])
+    expect([...todos].sort()).toEqual([...RELATORIOS].sort())
+    for (const r of RELATORIOS) expect(ROTULOS_RELATORIO[r]).toBeTruthy()
   })
   it('limites de validade: 1 e 90 passam', () => {
     expect(lerCriacao({ ...ok, dias: 1 }).ok).toBe(true)

@@ -13,7 +13,7 @@ import { RELATORIOS, type Relatorio } from '@/lib/relatorio-publico/filtros'
 import { FONTES, kpisDe, linhasDa, OPCOES_PERIODO, periodoDe, type OpcaoPeriodo, type Visao, type Visual } from '@/lib/relatorio-publico/visoes'
 import { todayInSaoPaulo } from '@/lib/datas'
 
-const COM_PERIODO: Relatorio[] = ['estoque_movimentacoes', 'presenca_cultos']
+const COM_PERIODO: Relatorio[] = ['estoque_movimentacoes', 'presenca_cultos', 'igreja_eventos']
 type Fase = 'carregando' | 'ok' | 'indisponivel' | 'erro'
 type Ajuste = { dimensao: string; visual: Visual }
 const fmtData = (iso: string) => new Date(iso).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' })
@@ -60,7 +60,8 @@ export default function PainelPublico() {
 
   // Sem token no endereco: indisponivel, sem chamar a rota
   const fase: Fase = !montado ? 'carregando' : !token ? 'indisponivel' : faseConsulta
-  const escopo = (meta?.escopo ?? []).filter((e): e is Relatorio => (RELATORIOS as readonly string[]).includes(e))
+  // Na ordem do catálogo (estoque, patrimônio, cultos, Igreja), não na ordem em que o link foi marcado
+  const escopo = RELATORIOS.filter(r => (meta?.escopo ?? []).includes(r))
 
   useEffect(() => { // abriu ou atualizou: le todos os relatorios liberados
     if (fase === 'ok' && meta) escopo.forEach(rel => { void carregar(rel, periodo) })
@@ -132,11 +133,11 @@ export default function PainelPublico() {
             <Card key={rel} className="ui-panel" aria-label={fonte.rotulo}>
               <div className="ui-panel-head" style={{ flexWrap: 'wrap' }}>
                 <h2 className="ui-panel-title">{fonte.rotulo}</h2>
-                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', minWidth: 0 }}>
                   {fonte.dimensoes.length > 1 && (
-                    <div className="ui-segment" role="group" aria-label={`Agrupar ${fonte.rotulo} por`}>
+                    <div role="group" aria-label={`Agrupar ${fonte.rotulo} por`} style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                       {fonte.dimensoes.map(x => (
-                        <button key={x.key} type="button" aria-pressed={dim.key === x.key}
+                        <button key={x.key} type="button" className="ui-pill" aria-pressed={dim.key === x.key}
                           onClick={() => setAjustes(s => ({ ...s, [rel]: { dimensao: x.key, visual: x.visualPadrao } }))}>{x.label}</button>
                       ))}
                     </div>
@@ -175,7 +176,7 @@ export default function PainelPublico() {
         ))}
       </div>
 
-      <p className="ui-hint" style={{ marginTop: 24 }}>Números agregados: sem nomes de pessoas e sem valores em reais. Quem tem este link vê estes relatórios; não compartilhe com quem não deve vê-los.</p>
+      <p className="ui-hint" style={{ marginTop: 24 }}>Números agregados: sem nomes de pessoas e sem valores em reais.{escopo.some(r => r.startsWith('igreja_')) && ' Nos relatórios da Igreja, categorias com menos de 5 pessoas aparecem somadas em "Outros".'} Quem tem este link vê estes relatórios; não compartilhe com quem não deve vê-los.</p>
 
       {construtor && escopo.length > 0 && (
         <Construtor fontes={escopo} dados={dados} onClose={() => setConstrutor(false)}

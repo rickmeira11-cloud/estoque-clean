@@ -25,6 +25,22 @@ export const FONTES: Record<Relatorio, Fonte> = {
     { key: 'categoria', label: 'Categoria', medidas: [m('unidades', 'Unidades'), m('registros', 'Registros')], padrao: ['unidades'], visualPadrao: 'barras' },
     { key: 'situacao', label: 'Situação', medidas: [m('unidades', 'Unidades'), m('registros', 'Registros')], padrao: ['unidades'], visualPadrao: 'barras' },
   ] },
+  igreja_membros: { rotulo: 'Igreja: membros', dimensoes: [
+    { key: 'faixa', label: 'Faixa etária', medidas: [m('valor', 'Membros')], padrao: ['valor'], visualPadrao: 'barras' },
+    { key: 'bairro', label: 'Bairro', medidas: [m('valor', 'Membros')], padrao: ['valor'], visualPadrao: 'barras' },
+    { key: 'cobertura', label: 'Ministério e 2ou+', medidas: [m('valor', 'Membros')], padrao: ['valor'], visualPadrao: 'barras' },
+    { key: 'comunicacao', label: 'Aceita comunicação', medidas: [m('valor', 'Membros')], padrao: ['valor'], visualPadrao: 'barras' },
+    { key: 'crescimento', label: 'Novos por mês', medidas: [m('novos', 'Novos membros')], padrao: ['novos'], visualPadrao: 'linha' },
+  ] },
+  igreja_ministerios: { rotulo: 'Igreja: ministérios', dimensoes: [
+    { key: 'ministerio', label: 'Ministério', medidas: [m('valor', 'Membros')], padrao: ['valor'], visualPadrao: 'barras' },
+  ] },
+  igreja_grupos: { rotulo: 'Igreja: 2ou+', dimensoes: [
+    { key: 'grupo', label: '2ou+', medidas: [m('valor', 'Membros')], padrao: ['valor'], visualPadrao: 'barras' },
+  ] },
+  igreja_eventos: { rotulo: 'Igreja: eventos', dimensoes: [
+    { key: 'tipo', label: 'Tipo de evento', medidas: [m('valor', 'Eventos')], padrao: ['valor'], visualPadrao: 'barras' },
+  ] },
   presenca_cultos: { rotulo: 'Presença nos cultos', dimensoes: [
     { key: 'culto', label: 'Culto', medidas: [m('adultos', 'Adultos'), m('criancas', 'Crianças'), m('total', 'Total (congregação)'), m('servindo', 'Servindo')], padrao: ['adultos', 'criancas'], visualPadrao: 'linha' },
   ] },
@@ -46,6 +62,10 @@ export function formatarNumero(n: number | null): string {
   return n.toLocaleString('pt-BR', { maximumFractionDigits: 1 })
 }
 
+// Listas {nome, valor} dos relatorios da Igreja (o banco ja somou as categorias pequenas em "Outros")
+const nomeValor = (v: unknown): Linha[] => lista(v).map(x => ({ nome: texto(x.nome), valor: numero(x.valor) }))
+const mesCurto = (mes: unknown): string => (typeof mes === 'string' && mes.length >= 7 ? `${mes.slice(5, 7)}/${mes.slice(2, 4)}` : '—')
+
 /** Linhas de uma dimensao: `nome` + uma coluna por medida. Chave desconhecida ou dado ausente devolve lista vazia. */
 export function linhasDa(fonte: Relatorio, dimensao: string, dados: unknown): Linha[] {
   const d = objeto(dados)
@@ -63,6 +83,16 @@ export function linhasDa(fonte: Relatorio, dimensao: string, dados: unknown): Li
       unidades: numero(x.unidades), registros: numero(x.registros),
     }))
   }
+  if (fonte === 'igreja_membros') {
+    if (dimensao === 'faixa') return nomeValor(d.por_faixa_etaria)
+    if (dimensao === 'bairro') return nomeValor(d.por_bairro)
+    if (dimensao === 'cobertura') return nomeValor(d.cobertura)
+    if (dimensao === 'comunicacao') return nomeValor(d.comunicacao)
+    if (dimensao === 'crescimento') return lista(d.crescimento).map(x => ({ nome: mesCurto(x.mes), novos: numero(x.novos) }))
+  }
+  if (fonte === 'igreja_ministerios' && dimensao === 'ministerio') return nomeValor(d.por_ministerio)
+  if (fonte === 'igreja_grupos' && dimensao === 'grupo') return nomeValor(d.por_grupo)
+  if (fonte === 'igreja_eventos' && dimensao === 'tipo') return nomeValor(d.por_tipo)
   if (fonte === 'presenca_cultos' && dimensao === 'culto') {
     return lista(d.cultos).map(x => ({
       nome: `${diaMes(x.dia)}${typeof x.turno === 'string' && x.turno ? ' ' + x.turno : ''}`,
@@ -86,6 +116,17 @@ export function kpisDe(fonte: Relatorio, dados: unknown): Kpi[] {
       { rotulo: 'Entradas', valor: formatarNumero(soma('entradas')) }, { rotulo: 'Saídas', valor: formatarNumero(soma('saidas')) }]
     case 'patrimonio_resumo': return [
       { rotulo: 'Bens cadastrados', valor: formatarNumero(numero(t.registros)) }, { rotulo: 'Unidades', valor: formatarNumero(numero(t.unidades)) }]
+    case 'igreja_membros': return [
+      { rotulo: 'Membros ativos', valor: formatarNumero(numero(t.ativos)) }, { rotulo: 'Inativos', valor: formatarNumero(numero(t.inativos)) },
+      { rotulo: 'Sem ministério', valor: formatarNumero(numero(t.sem_ministerio)) }, { rotulo: 'Sem 2ou+', valor: formatarNumero(numero(t.sem_grupo)) }]
+    case 'igreja_ministerios': return [
+      { rotulo: 'Ministérios ativos', valor: formatarNumero(numero(t.ativos)) }, { rotulo: 'Sem líder', valor: formatarNumero(numero(t.sem_lider)) },
+      { rotulo: 'Sem nenhum membro', valor: formatarNumero(numero(t.vazios)) }, { rotulo: 'Membros servindo', valor: formatarNumero(numero(t.membros_servindo)) }]
+    case 'igreja_grupos': return [
+      { rotulo: '2ou+ ativos', valor: formatarNumero(numero(t.ativos)) }, { rotulo: 'Membros em 2ou+', valor: formatarNumero(numero(t.membros_em_grupos)) },
+      { rotulo: 'Sem líder', valor: formatarNumero(numero(t.sem_lider)) }, { rotulo: 'Potencial de liderança', valor: formatarNumero(numero(t.potencial_lideranca)) }]
+    case 'igreja_eventos': return [
+      { rotulo: 'Eventos no período', valor: formatarNumero(numero(t.eventos)) }, { rotulo: 'Batizados no período', valor: formatarNumero(numeroOuNulo(t.batizados)) }]
     case 'presenca_cultos': return [
       { rotulo: 'Cultos', valor: formatarNumero(numero(r.cultos)) }, { rotulo: 'Média de adultos', valor: formatarNumero(numero(r.media_adultos)) },
       { rotulo: 'Média de crianças', valor: formatarNumero(numero(r.media_criancas)) }, { rotulo: 'Média servindo', valor: formatarNumero(numeroOuNulo(r.media_servindo)) }]

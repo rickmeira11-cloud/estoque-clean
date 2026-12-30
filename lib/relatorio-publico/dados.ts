@@ -12,7 +12,11 @@ export async function buscarRelatorio(sb: Cliente, relatorio: Relatorio, churchI
     relatorio === 'estoque_saldo' ? await sb.rpc('relatorio_estoque_saldo', { p_church: churchId })
     : relatorio === 'estoque_movimentacoes' ? await sb.rpc('relatorio_estoque_movimentacoes', { p_church: churchId, ...periodo })
     : relatorio === 'patrimonio_resumo' ? await sb.rpc('relatorio_patrimonio_resumo', { p_church: churchId })
-    : await sb.rpc('relatorio_presenca_cultos', { p_church: churchId, ...periodo })
+    : relatorio === 'presenca_cultos' ? await sb.rpc('relatorio_presenca_cultos', { p_church: churchId, ...periodo })
+    : relatorio === 'igreja_membros' ? await sb.rpc('relatorio_igreja_membros', { p_church: churchId })
+    : relatorio === 'igreja_ministerios' ? await sb.rpc('relatorio_igreja_ministerios', { p_church: churchId })
+    : relatorio === 'igreja_grupos' ? await sb.rpc('relatorio_igreja_grupos', { p_church: churchId })
+    : await sb.rpc('relatorio_igreja_eventos', { p_church: churchId, ...periodo })
   return { dados: data ?? null, erro: error ? error.code || 'erro' : null }
 }
 
