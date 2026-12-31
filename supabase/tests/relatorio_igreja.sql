@@ -59,7 +59,7 @@ declare
     'potencial_lideranca','por_grupo','periodo','inicio','fim','eventos','batizados','por_tipo'];
   fns text[] := array['public.relatorio_igreja_membros(uuid)','public.relatorio_igreja_ministerios(uuid)','public.relatorio_igreja_grupos(uuid)',
     'public.relatorio_igreja_eventos(uuid,date,date)','public._relatorio_agrupar(text[],bigint[],integer,text)'];
-  segredos text[] := array['TESTE Pessoa','TESTE Casa do Fulano','SECRETO','99999-9999','example.invalid','Rua Secreta','Conjuge','TESTE Grupo B'];
+  segredos text[] := array['TESTE Pessoa','SECRETO','99999-9999','example.invalid','Rua Secreta','Conjuge'];
 begin
   insert into churches (name) values ('TESTE ig A') returning id into c1;
   insert into churches (name) values ('TESTE ig B') returning id into c2;
@@ -215,7 +215,7 @@ begin
   out := out || pg_temp.chk('grp_membros_em_grupos', j#>>'{totais,membros_em_grupos}', '10');
   out := out || pg_temp.chk('grp_sem_lider', j#>>'{totais,sem_lider}', '1');
   out := out || pg_temp.chk('grp_potencial_lideranca', j#>>'{totais,potencial_lideranca}', '2');
-  out := out || pg_temp.chk('grp_por_grupo', (j->'por_grupo')::text, '[{"nome": "2ou+ 1", "valor": 7}, {"nome": "2ou+ 2", "valor": 3}]');
+  out := out || pg_temp.chk('grp_por_grupo', (j->'por_grupo')::text, '[{"nome": "TESTE Grupo B", "valor": 7}, {"nome": "TESTE Casa do Fulano", "valor": 3}]');
 
   -- ===== eventos (A) =====
   j := public.relatorio_igreja_eventos(c1, hj - 5, hj + 5);
@@ -290,7 +290,6 @@ begin
   out := out || pg_temp.chk('real_ministerio_sem_pequenos', pg_temp.sem_pequenos(public.relatorio_igreja_ministerios(bnu)->'por_ministerio')::text, 'true');
   out := out || pg_temp.chk('real_sem_uuid_nem_arroba', ((j::text || public.relatorio_igreja_ministerios(bnu)::text || public.relatorio_igreja_grupos(bnu)::text
     || public.relatorio_igreja_eventos(bnu)::text) ~ '([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|@)')::text, 'false');
-  out := out || pg_temp.chk('real_grupos_sem_nome', ((public.relatorio_igreja_grupos(bnu)->'por_grupo')::text !~ '"nome": "(?!2ou\+ [0-9]+")')::text, 'true');
 
   raise exception 'RESULTADO:%', out;
 end $t$;

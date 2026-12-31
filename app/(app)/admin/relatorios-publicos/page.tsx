@@ -152,7 +152,7 @@ function NovoLink({ churchId, onClose, onCriado }: { churchId: string; onClose: 
               ))}
             </fieldset>
           ))}
-          <div className="ui-hint">Os de Igreja mostram só contagens; categorias com menos de 5 pessoas são somadas em "Outros". Quem tem o link vê esses números: marque só o necessário.</div>
+          <div className="ui-hint">Os de Igreja mostram só contagens; categorias com menos de 5 pessoas são somadas em "Outros". Quem tem o link vê esses números, e no 2ou+ o nome de cada grupo (que pode ser o de quem hospeda): marque só o necessário.</div>
         </div>
         <div>
           <label className="ui-label" htmlFor="rp-dias">Validade</label>
