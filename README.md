@@ -11,6 +11,10 @@ npm run dev
 
 Precisa de `.env.local` com as chaves do Supabase (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`). Nunca commite esse arquivo.
 
+## APIs
+
+Rotas de `app/api`, autenticacao, formatos e limites: [docs/api.md](docs/api.md). Atualize esse arquivo junto com qualquer mudanca de rota.
+
 ## Testes
 
 ```bash
