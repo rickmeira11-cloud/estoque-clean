@@ -1,9 +1,18 @@
 import { NextRequest, NextResponse } from 'next/server'
 
+import { requireMember } from '@/lib/api-auth'
+import { chaveNfeValida } from '@/lib/nfe-chave'
+
+const CHURCH_ID = '8db14705-9da8-4844-8b01-a73845297831'
+
 export async function GET(req: NextRequest) {
+  // Antes só a página /nfe exigia login: a API estava aberta e fazia o servidor consultar a SEFAZ para qualquer visitante
+  const { error } = await requireMember(CHURCH_ID)
+  if (error) return error
+
   const chave = req.nextUrl.searchParams.get('chave')
 
-  if (!chave || chave.length !== 44) {
+  if (!chaveNfeValida(chave)) {
     return NextResponse.json({ error: 'Chave inválida — deve ter 44 dígitos' }, { status: 400 })
   }
 
