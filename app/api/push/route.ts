@@ -5,7 +5,7 @@ import { requireAdmin, requireMember } from '@/lib/api-auth'
 import { safeNotificationPath } from '@/lib/user-permissions'
 import type { Database } from '@/lib/supabase/database.types'
 import { mensagemDeErro, statusDoErro } from '@/lib/erro'
-import { inscricaoValida } from '@/lib/inscricao-push'
+import { endpointDePushConfiavel, inscricaoValida } from '@/lib/inscricao-push'
 
 const CHURCH_ID = '8db14705-9da8-4844-8b01-a73845297831'
 
@@ -31,7 +31,7 @@ export async function POST(req: NextRequest) {
     let sent = 0; let failed = 0
     await Promise.all(subs.map(async (s) => {
       try {
-        if (!inscricaoValida(s.subscription)) throw new Error('inscrição inválida')
+        if (!inscricaoValida(s.subscription) || !endpointDePushConfiavel(s.subscription.endpoint)) throw new Error('inscrição inválida')
         await webpush.default.sendNotification(s.subscription, payload); sent++
       }
       catch (err) {
@@ -56,7 +56,7 @@ export async function PUT(req: NextRequest) {
 
   try {
     const { subscription } = await req.json()
-    if (!subscription?.endpoint) return NextResponse.json({ ok: false, error: 'Inscrição inválida' }, { status: 400 })
+    if (!inscricaoValida(subscription) || !endpointDePushConfiavel(subscription.endpoint)) return NextResponse.json({ ok: false, error: 'Inscrição inválida' }, { status: 400 })
     const sb = createClient<Database>(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!)
     const { error: saveErr } = await sb.from('push_subscriptions').upsert({ church_id: CHURCH_ID, user_id: userId, subscription, updated_at: new Date().toISOString() }, { onConflict: 'user_id' })
     if (saveErr) return NextResponse.json({ ok: false, error: saveErr.message }, { status: 500 })

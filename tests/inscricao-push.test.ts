@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { inscricaoValida } from '@/lib/inscricao-push'
+import { endpointDePushConfiavel, inscricaoValida } from '@/lib/inscricao-push'
 
 const ok = { endpoint: 'https://push.example.invalid/abc', keys: { p256dh: 'chave-publica', auth: 'segredo' } }
 
@@ -23,5 +23,20 @@ describe('inscricaoValida', () => {
     expect(inscricaoValida({ ...ok, keys: { auth: 'x' } })).toBe(false)
     expect(inscricaoValida({ ...ok, keys: { p256dh: '', auth: 'x' } })).toBe(false)
     expect(inscricaoValida({ ...ok, keys: { p256dh: 'x', auth: 1 } })).toBe(false)
+  })
+})
+
+describe('endpointDePushConfiavel', () => {
+  it('aceita os servicos de push dos navegadores', () => {
+    for (const u of ['https://fcm.googleapis.com/fcm/send/abc', 'https://updates.push.services.mozilla.com/wpush/v2/abc', 'https://web.push.apple.com/abc',
+      'https://wns2-par02p.notify.windows.com/w/?token=abc', 'https://jmt17.push.apple.com/3/device/abc', 'https://FCM.googleapis.com:443/x']) expect(endpointDePushConfiavel(u)).toBe(true)
+  })
+  it('recusa destino proprio, rede interna, http, portas e credenciais', () => {
+    for (const u of ['https://push.example.invalid/abc', 'http://fcm.googleapis.com/x', 'https://169.254.169.254/latest/meta-data', 'https://localhost/x',
+      'https://fcm.googleapis.com:8443/x', 'https://user:pw@fcm.googleapis.com/x', 'https://fcm.googleapis.com.evil.invalid/x', 'https://evilfcm.googleapis.com.invalid/x',
+      'https://notify.windows.com/x', 'https://x.notify.windows.com.evil.invalid/x', 'https://evil.invalid/fcm.googleapis.com', 'ftp://fcm.googleapis.com/x']) expect(endpointDePushConfiavel(u)).toBe(false)
+  })
+  it('recusa o que nao e texto de URL', () => {
+    for (const v of [null, undefined, 5, {}, [], '', 'nao e url', 'https://fcm.googleapis.com/' + 'a'.repeat(2000)] as unknown[]) expect(endpointDePushConfiavel(v)).toBe(false)
   })
 })
