@@ -56,7 +56,7 @@ Tenta baixar o XML da nota no portal da SEFAZ. `chave` precisa ter exatamente 44
 | `/api/events/sync` (07:15) | cron ou admin | Sincroniza eventos a partir do calendario (mural) |
 | `/api/whatsapp` (07:30) | cron (`CRON_SECRET`) | Alerta de estoque/validade, com envio de push |
 | `/api/patrimonio/sync-planilha` | admin vinculado | Importa a planilha de patrimonio (`PATRIMONIO_SHEET_CSV_URL`) |
-| `/api/eventos-recorrentes` | cron ou admin | Cria eventos das regras recorrentes. **Nao esta agendado em `vercel.json`**; nenhuma tela o chama |
+| `/api/eventos-recorrentes` (07:45 UTC, segunda e sexta) | cron ou admin | Cria os eventos das regras de `/admin/eventos-recorrentes` para os proximos 7 dias (ou `lead_days`, se maior). Idempotente: ignora evento que ja existe com o mesmo nome e data. Avisa por WhatsApp o que criou |
 
 ## Usuarios e senha
 

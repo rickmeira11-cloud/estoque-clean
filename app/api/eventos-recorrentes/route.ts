@@ -4,7 +4,8 @@ import { createClient } from '@supabase/supabase-js'
 import { requireAdmin } from '@/lib/api-auth'
 import type { Database } from '@/lib/supabase/database.types'
 import { mensagemDeErro } from '@/lib/erro'
-import type { Tables } from '@/lib/supabase/database.types'
+import { todayInSaoPaulo } from '@/lib/datas'
+import { datasDoHorizonte, deveCriar } from '@/lib/eventos-recorrentes'
 
 const CHURCH_ID = '8db14705-9da8-4844-8b01-a73845297831'
 
@@ -12,32 +13,6 @@ const CHURCH_ID = '8db14705-9da8-4844-8b01-a73845297831'
 export async function GET(request: Request) {
   if (request.headers.get('Authorization')) return POST(request)
   return Response.json({ ok: true, message: 'Job de eventos recorrentes. Use POST para executar.' })
-}
-
-function shouldCreate(rule: Tables<'recurring_events'>, target: Date): boolean {
-  const targetWeekday = target.getDay()
-  if (rule.weekday !== targetWeekday) return false
-
-  if (rule.frequency === 'semanal') return true
-
-  if (rule.frequency === 'quinzenal') {
-    if (!rule.anchor_date) return false
-    const anchor = new Date(rule.anchor_date + 'T00:00:00')
-    const diffDays = Math.round((target.getTime() - anchor.getTime()) / (1000*60*60*24))
-    return diffDays >= 0 && diffDays % 14 === 0
-  }
-
-  if (rule.frequency === 'mensal') {
-    const week = rule.month_week || 1
-    const day = target.getDate()
-    if (week === -1) {
-      const next = new Date(target); next.setDate(day + 7)
-      return next.getMonth() !== target.getMonth()
-    } else {
-      return Math.ceil(day / 7) === week
-    }
-  }
-  return false
 }
 
 export async function POST(request: Request) {
@@ -62,36 +37,33 @@ export async function POST(request: Request) {
 
     const created: string[] = []
 
+    const hoje = todayInSaoPaulo()
     for (const rule of rules) {
-      const lead = rule.lead_days || 2
-      const target = new Date()
-      target.setDate(target.getDate() + lead)
-      target.setHours(0, 0, 0, 0)
-      const targetDate = target.toISOString().split('T')[0]
+      for (const targetDate of datasDoHorizonte(hoje, rule.lead_days)) {
+        if (!deveCriar(rule, targetDate)) continue
 
-      if (!shouldCreate(rule, target)) continue
+        const { data: existing } = await sb
+          .from('events')
+          .select('id')
+          .eq('church_id', CHURCH_ID)
+          .eq('name', rule.name)
+          .eq('event_date', targetDate)
+          .maybeSingle()
 
-      const { data: existing } = await sb
-        .from('events')
-        .select('id')
-        .eq('church_id', CHURCH_ID)
-        .eq('name', rule.name)
-        .eq('event_date', targetDate)
-        .maybeSingle()
+        if (existing) continue
 
-      if (existing) continue
+        const { error } = await sb.from('events').insert({
+          church_id:     CHURCH_ID,
+          name:          rule.name,
+          event_date:    targetDate,
+          event_time:    rule.event_time || null,
+          event_type_id: rule.event_type_id || null,
+          description:   rule.description || null,
+          is_active:     true,
+        })
 
-      const { error } = await sb.from('events').insert({
-        church_id:     CHURCH_ID,
-        name:          rule.name,
-        event_date:    targetDate,
-        event_time:    rule.event_time || null,
-        event_type_id: rule.event_type_id || null,
-        description:   rule.description || null,
-        is_active:     true,
-      })
-
-      if (!error) created.push(rule.name + ' (' + new Date(targetDate + 'T12:00:00').toLocaleDateString('pt-BR') + ')')
+        if (!error) created.push(rule.name + ' (' + new Date(targetDate + 'T12:00:00').toLocaleDateString('pt-BR') + ')')
+      }
     }
 
     if (created.length > 0) {

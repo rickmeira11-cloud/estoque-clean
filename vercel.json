@@ -11,6 +11,10 @@
     {
       "path": "/api/whatsapp",
       "schedule": "30 7 * * *"
+    },
+    {
+      "path": "/api/eventos-recorrentes",
+      "schedule": "45 7 * * 1,5"
     }
   ]
 }
